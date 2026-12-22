@@ -1,0 +1,31 @@
+name: Task
+description: Spec writing, Figma design, architecture, infra, or refactoring
+labels: ["task"]
+body:
+  - type: input
+    id: traces_to
+    attributes:
+      label: Traces to
+      description: Optional references from docs/ (VIS, CON, DES, ARC, ADR)
+      placeholder: "[VIS-004], [DES-002], [ARC-102]"
+    validations:
+      required: false
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & Context
+      placeholder: "What needs to be done and why?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of Done
+      value: |
+        - [ ] Target artifact created/updated in `docs/`, Figma, or infra
+        - [ ] Cross-references follow `docs/README.md` link matrix
+        - [ ] Resolved any related Open Questions and updated `docs/NOW.md`
+    validations:
+      required: true

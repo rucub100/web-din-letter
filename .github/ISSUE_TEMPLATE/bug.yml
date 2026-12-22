@@ -1,0 +1,39 @@
+name: Bug
+description: Defect or deviation from an existing specification
+labels: ["bug"]
+body:
+  - type: input
+    id: traces_to
+    attributes:
+      label: Violates / Traces to
+      description: Required reference to the violated spec or test (REQ, NFR, UC, TC)
+      placeholder: "[REQ-003], [TC-001]"
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs. Actual Behavior
+      placeholder: "Expected: ...\nActual: ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: false
+
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of Done
+      value: |
+        - [ ] Regression test added with `// verifies: [REQ-XXX], [TC-XXX]`
+        - [ ] Clarified `REQ-XXX` / `TC-XXX` in `docs/` if bug exposed an edge case
+        - [ ] Updated `docs/NOW.md`
+    validations:
+      required: false
