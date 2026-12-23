@@ -7,7 +7,7 @@ body:
     attributes:
       label: Traces to
       description: Optional references from docs/ (VIS, CON, DES, ARC, ADR)
-      placeholder: "[VIS-004], [DES-002], [ARC-102]"
+      placeholder: "[VIS-101], [DES-002], [ARC-102]"
     validations:
       required: false
 
@@ -26,6 +26,6 @@ body:
       value: |
         - [ ] Target artifact created/updated in `docs/`, Figma, or infra
         - [ ] Cross-references follow `docs/README.md` link matrix
-        - [ ] Resolved any related Open Questions and updated `docs/NOW.md`
+        - [ ] Resolved any related Open Questions
     validations:
       required: true

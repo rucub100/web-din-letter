@@ -13,8 +13,6 @@
 
 ---
 
-## Test Cases
-
-### TC-001: <Scenario / Verification Title>
+## TC-001: <Scenario / Verification Title>
 
 <!-- Copy item structure from ../TEMPLATES.md#04-testing -->
