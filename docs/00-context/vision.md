@@ -1,6 +1,8 @@
 # Vision & Scope
 
-> **DAG Rule:** `VIS-XXX` — may reference `[DOM-XXX]` only.
+> **DAG Rule:** `VIS-XXX` — may reference `[DOM-XXX]` and older `[VIS-XXX]` (`^`) only.  
+> **Numbering:** `VIS-001..099` core vision & scope | `VIS-101+` incremental milestones (`M1`, `M2`, …).  
+> **Template:** [`../TEMPLATES.md`](../TEMPLATES.md#00-context)
 
 ## VIS-001: Problem & Vision
 
@@ -19,7 +21,14 @@
 
 - <Explicitly excluded feature or scope boundary>
 
-## VIS-005: Milestones
+## VIS-101: M1 — <Milestone Name>
 
-- **M1 — <Milestone Name>:** <Minimal deliverable slice>
-- **M2 — <Milestone Name>:** <Next incremental slice>
+- **Traces to:** `[VIS-003]`
+- **Scope:** <Minimal deliverable MVP slice>
+- **Exit Criteria:** <Observable milestone completion criteria>
+
+## VIS-102: M2 — <Milestone Name>
+
+- **Traces to:** `[VIS-003]`
+- **Scope:** <Next incremental slice>
+- **Exit Criteria:** <Observable milestone completion criteria>

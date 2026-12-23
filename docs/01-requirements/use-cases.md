@@ -5,7 +5,7 @@
 
 ## UC-001: <Use Case Title>
 
-- **Traces to:** `[VIS-001]`
+- **Traces to:** `[VIS-101]`
 - **Actor:** <Primary actor>
 - **Preconditions:** <Required state before flow starts>
 

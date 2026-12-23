@@ -10,7 +10,7 @@ Web application for creating **DIN 5008** compliant letters.
 All specifications, designs, and architectural decisions live in [`docs/`](docs/README.md):
 
 - **Current state:** [`docs/NOW.md`](docs/NOW.md)
-- **Rules & traceability matrix:** [`docs/README.md`](docs/README.md)
+- **Process, rules & traceability matrix:** [`docs/README.md`](docs/README.md)
 - **Vision & context:** [`docs/00-context/vision.md`](docs/00-context/vision.md)
 
 Active work items are tracked via GitHub Issues linked to the corresponding items in `docs/`.

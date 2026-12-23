@@ -34,6 +34,5 @@ body:
       value: |
         - [ ] Regression test added with `// verifies: [REQ-XXX], [TC-XXX]`
         - [ ] Clarified `REQ-XXX` / `TC-XXX` in `docs/` if bug exposed an edge case
-        - [ ] Updated `docs/NOW.md`
     validations:
       required: false

@@ -27,6 +27,5 @@ body:
         - [ ] Behavior matches referenced [REQ-XXX] / [DES-XXX]
         - [ ] Test added with `// verifies: [REQ-XXX], [TC-XXX]`
         - [ ] Updated affected `docs/` (`REQ`/`DAT`/`ARC`) or added `ADR-XXX` if implementation diverged
-        - [ ] Updated `docs/NOW.md`
     validations:
       required: true

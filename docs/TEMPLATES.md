@@ -10,18 +10,29 @@ _(Excluded from ID validation / traceability checks.)_
 ### `DOM-XXX` — Glossary Term (`00-context/glossary.md`)
 
 ```markdown
-## DOM-XXX: <Term / Core Entity>
+## DOM-XXX: <Canonical German DIN 5008 Term>
 
-- **Definition:** <Clear, technology-agnostic explanation.>
-- **Aliases:** <Optional alternative domain-standard names. or>
+- **English / Code term:** `<camelCaseOrEnglishTerm>`
+- **Definition (EN):** <Clear, technology-agnostic explanation in English (no duplicated mm specs).>
+- **Definition (DE):** <Klare, technologieunabhängige Erklärung gemäß DIN 5008.>
+- **Aliases:** <Optional alternative or domain-specific names.>
+- **Related:** `[DOM-YYY]` _(optional peer references within glossary)_
 ```
 
-### `VIS-XXX` — Vision / Scope Item (`00-context/vision.md`)
+### `VIS-XXX` — Vision / Scope (`VIS-001..099`) & Milestones (`VIS-101+`) (`00-context/vision.md`)
 
 ```markdown
-## VIS-XXX: <Section Goals Milestones Non-Goals Target Title Users Vision | —>
+## VIS-XXX: <Vision | Target Users | Goals | Non-Goals>
 
-- <Concise `[DOM-XXX]` referencing relevant. statement(s), where>
+- <Concise statement(s), referencing `[DOM-XXX]` where relevant.>
+```
+
+```markdown
+## VIS-101: M1 — <Milestone Name>
+
+- **Traces to:** `[VIS-003]` _(optional — older `VIS` ID only)_, `[DOM-XXX]` _(optional)_
+- **Scope:** <Minimal deliverable slice and outcome.>
+- **Exit Criteria:** <What defines milestone completion.>
 ```
 
 ---
@@ -35,8 +46,8 @@ _(Excluded from ID validation / traceability checks.)_
 
 - **Traces to:** `[VIS-XXX]` _(Primary)_, `[DOM-XXX]` _(Allowed)_
 - **Category:** Technical | Standard | Legal | Budget | Hosting
-- **Statement:** <Hard / MUST NOT. limit using>
-- **Rationale:** <Why constraint is non-negotiable. this>
+- **Statement:** <Hard limit using MUST / MUST NOT.>
+- **Rationale:** <Why this constraint is non-negotiable.>
 ```
 
 ### `UC-XXX` — Use Case (`01-requirements/use-cases.md`)
@@ -44,9 +55,9 @@ _(Excluded from ID validation / traceability checks.)_
 ```markdown
 ## UC-XXX: <Use Case Title>
 
-- **Traces to:** `[VIS-XXX]` _(Primary)_, `[DOM-XXX]`, `[CON-XXX]` _(Allowed)_
+- **Traces to:** `[VIS-101]` _(Primary — milestone or vision)_, `[DOM-XXX]`, `[CON-XXX]` _(Allowed)_
 - **Actor:** <Primary actor>
-- **Preconditions:** <Required before flow starts state>
+- **Preconditions:** <Required state before flow starts>
 
 ### Main Flow
 
@@ -55,12 +66,12 @@ _(Excluded from ID validation / traceability checks.)_
 
 ### Alternative / Exception Flows _(optional)_
 
-- **A1 (<Branch>):** <Step X alternate path →>
-- **E1 (<Error>):** <Step X error handling →>
+- **A1 (<Branch Name>):** <Step X → alternate path>
+- **E1 (<Error Name>):** <Step X → error handling>
 
 ### Postconditions _(optional)_
 
-- <Observable after completion state>
+- <Observable state after completion>
 ```
 
 ### `REQ-XXX` — Functional Requirement (`01-requirements/functional.md`)
@@ -70,7 +81,7 @@ _(Excluded from ID validation / traceability checks.)_
 
 - **Traces to:** `[UC-XXX]` _(Primary; or `[VIS-XXX]`/`[CON-XXX]` for system-initiated rules)_
 - **Statement:** The system SHALL <single, atomic, testable behavior>.
-- **Notes / Edge Cases:** <Optional `REQ-XXX.1`, `REQ-XXX.2`. boundary or rules sub-items>
+- **Notes / Edge Cases:** <Optional boundary rules, tolerances, or DIN 5008 geometry table.>
 ```
 
 ### `NFR-XXX` — Non-Functional Requirement (`01-requirements/non-functional.md`)
@@ -90,28 +101,28 @@ _(Excluded from ID validation / traceability checks.)_
 ### `DES-XXX` — Design Artifact (`02-design/index.md`)
 
 ```markdown
-## DES-XXX: <Screen / Design Flow System Title>
+## DES-XXX: <Screen / Flow / Design System Title>
 
 - **Traces to:** `[UC-XXX]`, `[REQ-XXX]` _(Primary)_ | `[DOM-XXX]`, `[VIS-XXX]`, `[CON-XXX]`, `[NFR-XXX]` _(Allowed)_
 - **Type:** Design System | Flow | Wireframe | High-Fi Screen | Component
-- **Figma:** <Link frame or page specific to>
+- **Figma:** <Link to specific Figma frame or page>
 - **Assets:** `assets/<filename.svg>` _(optional lightweight export)_
-- **Notes:** <Key (empty/loading/error), details. interaction layout or rules, states>
+- **Notes:** <Key layout rules, interaction details, or states (empty/loading/error).>
 ```
 
 ---
 
 ## 03-architecture
 
-### `ARC-XXX` — Architecture View (`03-architecture/overview.md` or `infrastructure.md`)
+### `ARC-XXX` — Architecture View (`03-architecture/overview.md` `ARC-001..099` or `infrastructure.md` `ARC-101..199`)
 
 ```markdown
-## ARC-XXX: <View Containers Context Cross-Cutting Deployment Flow Runtime System Title e.g. | —>
+## ARC-XXX: <View Title — e.g., System Context | Containers | Runtime Flow | Cross-Cutting | Deployment>
 
 - **Traces to:** `[CON-XXX]`, `[REQ-XXX]`, `[NFR-XXX]` _(Primary)_ | `[DOM-XXX]`, `[VIS-XXX]`, `[UC-XXX]`, `[DES-XXX]` _(Allowed)_
 - **State:** Target Blueprint | As-Built
 
-<Short and boundaries. explaining prose scope>
+<Short prose explaining scope and boundaries.>
 
 <!-- Optional Mermaid diagram (flowchart / sequenceDiagram) + component responsibility table -->
 ```
@@ -119,16 +130,16 @@ _(Excluded from ID validation / traceability checks.)_
 ### `API-XXX` / `DAT-XXX` — Interface or Data Contract (`03-architecture/contracts/<name>.md`)
 
 ```markdown
-## DAT-XXX: <Schema / Interface Model Title> _(or `API-XXX`)_
+## DAT-XXX: <Schema / Interface / Model Title> _(or `API-XXX`)_
 
 - **Traces to:** `[DOM-XXX]`, `[REQ-XXX]`, `[ARC-XXX]` _(Primary)_ | `[CON-XXX]`, `[NFR-XXX]`, `[DES-XXX]` _(Allowed)_
 - **Kind:** Data Schema | State Shape | Internal Interface | External API | Event
 - **Definition:**
   <!-- Paste TypeScript interface, JSON Schema, OpenAPI snippet, or field table -->
-- **Invariants / Constraints:** <Validation backward-compatibility notes. rules, versioning,>
+- **Invariants / Constraints:** <Validation rules, versioning, backward-compatibility notes.>
 ```
 
-### `ADR-XXX` — Architecture Decision Record (`03-architecture/adr/XXXX-short-slug.md`)
+### `ADR-XXX` — Architecture Decision Record (`03-architecture/adr/XXX-short-slug.md`)
 
 ```markdown
 # ADR-XXX: <Short Decision Title>
@@ -149,12 +160,12 @@ _(Excluded from ID validation / traceability checks.)_
 
 ## Decision
 
-<Chosen and core option rationale.>
+<Chosen option and core rationale.>
 
 ## Consequences
 
 - **Positive:** <Expected benefits>
-- **Trade-offs:** <Accepted debt downsides, or risks, tech>
+- **Trade-offs:** <Accepted downsides, risks, or tech debt>
 ```
 
 ---
@@ -164,13 +175,13 @@ _(Excluded from ID validation / traceability checks.)_
 ### `TC-XXX` — Test Case (`04-testing/test-plan.md`)
 
 ```markdown
-## TC-XXX: <Scenario / Title Verification>
+## TC-XXX: <Scenario / Verification Title>
 
 - **Traces to:** `[UC-XXX]`, `[REQ-XXX]`, `[NFR-XXX]`, `[API-XXX]`/`[DAT-XXX]` _(Primary)_ | `[DOM-XXX]`, `[CON-XXX]`, `[DES-XXX]` _(Allowed)_
 - **Level:** Unit | Integration | E2E | Visual | Manual
-- **Preconditions:** <Optional fixture or setup test>
+- **Preconditions:** <Optional test setup or fixture>
 - **Given:** <Initial state>
 - **When:** <Action or trigger>
 - **Then:** <Observable, verifiable outcome>
-- **Automated Verification:** <Optional [REQ-XXX]`[TC-XXX],`// note source tag test verifies: with —>
+- **Automated Verification:** <Optional note — tag test source with `// verifies: [REQ-XXX], [TC-XXX]`>
 ```

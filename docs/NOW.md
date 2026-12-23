@@ -1,23 +1,25 @@
-# NOW — Session Save Game for fast context reload
+# NOW — Optional Session Checkpoint
 
-**Updated:** 2026-12-22  
+> Lightweight context reload for switching focus, completing milestones, or handing off sessions (not a per-issue DoD requirement).
+
+**Updated:** 2026-12-23  
 **Branch:** `feat/spec-first`  
 **Phase:** `00-context`  
-**Active Milestone:** `[VIS-001]` _(TBD)_
+**Active Milestone:** `[VIS-101]` _(TBD)_
 
 ## Current Focus
 
-Bootstrapping the spec-first documentation structure before moving into requirements and Figma design.
+Spec-first documentation rules, templates, and traceability matrix are finalized. Ready to author `00-context` (`glossary.md` and `vision.md`) for Milestone 1 (`[VIS-101]`).
 
 ## Next Exact Steps
 
-1. Finalize `docs/README.md` (add ID registry & reference rules above the matrix).
-2. Draft `docs/00-context/glossary.md` (`DOM-XXX` core DIN 5008 terms).
-3. Draft `docs/00-context/vision.md` (`VIS-XXX` goals, non-goals, milestones).
+1. Draft `docs/00-context/glossary.md` (`DOM-XXX` German DIN 5008 terms with EN/DE definitions & English code names).
+2. Draft `docs/00-context/vision.md` (`VIS-001..004` and milestone definitions `VIS-101+`).
+3. Move into `01-requirements` (`CON`, `UC`, `REQ`, `NFR`) for `[VIS-101]`.
 
 ## Open Questions / Decisions Needed
 
-- Support both DIN 5008 Form A and Form B in Milestone 1, or start with Form B?
+- Support both DIN 5008 Form A and Form B in `[VIS-101]`, or start with Form B?
 - Target PDF generation approach (browser print CSS vs. client-side PDF library)?
 
 ## Active Links / Context
@@ -27,5 +29,5 @@ Bootstrapping the spec-first documentation structure before moving into requirem
 
 ## Recently Completed
 
-- Created `docs/` hierarchy and link matrix.
+- Created `docs/` hierarchy, process rules, language conventions, templates, and link matrix.
 - Added `.github/ISSUE_TEMPLATE/` (`story.yml`, `bug.yml`, `task.yml`, `config.yml`).
