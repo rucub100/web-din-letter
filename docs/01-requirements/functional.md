@@ -99,3 +99,18 @@
   - **Long values:** If a value (e.g., a long email address) exceeds the remaining width at `10 pt`, the system SHALL scale that value down as far as `8 pt` to fit on one line; if it still exceeds the available width at `8 pt`, it SHALL wrap within the value column and SHALL NOT overflow the `75 mm` width.
   - **Standard labels:** `Bezugszeichen [DOM-026]` (*Ihr Zeichen*, *Ihre Nachricht vom*, *Unser Zeichen*, *Unsere Nachricht vom*); `Kommunikationsangaben [DOM-027]` (*Name*, *Telefon*, *E-Mail*, *Internet* / *Telefax*).
   - **Date format:** ISO 8601 (`YYYY-MM-DD`).
+
+## REQ-010: Text Area Core Structure and Vertical Spacing
+
+- **Traces to:** `[VIS-101]`, `[CON-004]`, `[DOM-010]`, `[DOM-011]`, `[DOM-012]`, `[DOM-013]`, `[DOM-014]`, `[DOM-023]`
+- **Statement:** The system SHALL render the core `Textfeld [DOM-023]` elements left-aligned within its `165 mm` width in the vertical order `Betreff [DOM-010]`, `Anrede [DOM-011]`, `Brieftext [DOM-012]`, `Grußformel [DOM-013]`, and `Unterschriftenblock [DOM-014]`, enforcing the blank-line spacing below (where `1` blank line equals `1×` the active `Textfeld [DOM-023]` line height).
+- **Notes / Edge Cases:**
+
+  | Element / Transition | Spacing / Rule |
+  | --- | --- |
+  | `Betreff [DOM-010]` | Rendered in bold without a `"Betreff:"` prefix; may wrap to multiple lines |
+  | `Betreff [DOM-010]` → `Anrede [DOM-011]` | `2` blank lines |
+  | `Anrede [DOM-011]` → `Brieftext [DOM-012]` | `1` blank line |
+  | Between paragraphs in `Brieftext [DOM-012]` | `1` blank line |
+  | `Brieftext [DOM-012]` → `Grußformel [DOM-013]` | `1` blank line |
+  | `Grußformel [DOM-013]` → printed signer name in `Unterschriftenblock [DOM-014]` | `3` blank lines (handwritten signature space) |
