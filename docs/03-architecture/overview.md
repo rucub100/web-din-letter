@@ -3,18 +3,14 @@
 > **DAG Rule:** `ARC-XXX` — Primary: `[CON-XXX]`, `[REQ-XXX]`, `[NFR-XXX]` | Allowed: `[DOM-XXX]`, `[VIS-XXX]`, `[UC-XXX]`, `[DES-XXX]`  
 > **Template:** [`../TEMPLATES.md`](../TEMPLATES.md#03-architecture)
 
-## ARC-001: System Context (C4 Level 1)
+## ARC-001: Cross-Cutting Concepts
 
-<!-- Users, external systems, and system boundary. Copy fields from ../TEMPLATES.md#03-architecture -->
+- **Traces to:** `[CON-001]`, `[CON-002]`, `[CON-005]`, `[REQ-014]`, `[NFR-002]`
+- **State:** Target Blueprint
 
-## ARC-002: Containers & Building Blocks (C4 Level 2)
+Cross-cutting runtime and asset policies shared across all application modules.
 
-<!-- Major modules/packages, tech stack choices, and component responsibilities -->
+### Font & Static Asset Delivery
 
-## ARC-003: Runtime & Data Flow
-
-<!-- Core execution flows and interactions between building blocks (e.g., Mermaid sequence diagram) -->
-
-## ARC-004: Cross-Cutting Concepts
-
-<!-- Shared patterns: state management, error handling, validation, logging, i18n -->
+- All letter typefaces (regular and bold weights) are bundled and self-hosted as static assets within the web application build output (no external font CDNs, no runtime fallback to OS-installed system fonts).
+- The exact same bundled font files serve the browser live preview, CSS print output, and client-side document export so glyph metrics, line wrapping, and ISO/IEC 10646 coverage remain identical across platforms.

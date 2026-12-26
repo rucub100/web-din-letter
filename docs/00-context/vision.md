@@ -29,6 +29,7 @@
 - **Physical mail / postal dispatch:** No integration with print-and-mail services.
 - **Legal advice or content liability:** Ensures _formal_ DIN 5008 compliance only, not the legal validity of letter content.
 - **Enterprise SLAs, warranty, or liability:** The application is provided free of charge, **"as is"**, without warranty, SLA, availability guarantees, commercial support, or liability of any kind.
+- **Mobile / small-screen authoring:** The application targets desktop-class viewports large enough to comfortably edit and preview an A4 letter; smartphones and narrow mobile viewports are not supported.
 
 ## VIS-101: M1 — Minimal Single-Page Letter
 
