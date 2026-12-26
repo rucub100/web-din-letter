@@ -67,7 +67,7 @@
 - **English / Code term:** `informationBlock`
 - **Definition (EN):** Layout zone on the right side of the first page, adjacent to the address field, containing sender metadata such as reference codes (*Bezugszeichen*), contact details (*Kommunikationsangaben*), and the date.
 - **Definition (DE):** Rechts neben dem Anschriftfeld angeordneter Layoutbereich auf der ersten Seite für Absender-Metadaten wie Bezugszeichen, Kommunikationsangaben und Datum.
-- **Related:** `[DOM-002]`, `[DOM-003]`, `[DOM-005]`
+- **Related:** `[DOM-002]`, `[DOM-003]`, `[DOM-005]`, `[DOM-026]`, `[DOM-027]`
 
 ## DOM-010: Betreff
 
@@ -173,3 +173,17 @@
 - **Definition (DE):** Seitenangabe zwischen dem Textfeld und der Fußzeile bei mehrseitigen Briefen zur Kennzeichnung der Seitenfolge (entfällt bei einseitigen Briefen).
 - **Aliases:** Seitenangabe, Seitenzahl
 - **Related:** `[DOM-023]`, `[DOM-024]`
+
+## DOM-026: Bezugszeichen
+
+- **English / Code term:** `referenceCodes`
+- **Definition (EN):** Structured reference metadata in the information block linking correspondence to prior letters or internal files (e.g., recipient reference, recipient message date, sender reference, sender message date).
+- **Definition (DE):** Strukturierte Zuordnungsangaben im Informationsblock zur Verknüpfung mit vorheriger Korrespondenz oder Vorgängen (z. B. *Ihr Zeichen*, *Ihre Nachricht vom*, *Unser Zeichen*, *Unsere Nachricht vom*).
+- **Related:** `[DOM-009]`
+
+## DOM-027: Kommunikationsangaben
+
+- **English / Code term:** `contactDetails`
+- **Definition (EN):** Sender contact details in the information block enabling direct follow-up (e.g., contact person, telephone, email, website).
+- **Definition (DE):** Kontaktdaten des Absenders im Informationsblock für direkte Rückfragen (z. B. Ansprechperson, Telefon, E-Mail, Internet).
+- **Related:** `[DOM-009]`
