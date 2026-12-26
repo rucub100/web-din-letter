@@ -51,3 +51,51 @@
   - **`Fußzeile [DOM-024]`:** Fixed horizontal bounds `x = 25 mm`, width `165 mm` (aligned with `Textfeld [DOM-023]`). Anchored `5 mm` above the bottom paper edge (`y_footerBottom = 292 mm`) for print-technical margins; height is not fixed and grows upward with content (`y_footerTop = 292 mm - height`; empty in `[VIS-101]`).
   - **`Seitennummerierung [DOM-025]`:** Omitted on single-page letters (including `[VIS-101]`). When present on multi-page letters, horizontally aligned with `Textfeld [DOM-023]` (`x = 25 mm`, width `165 mm`) and positioned directly above `Fußzeile [DOM-024]` with `1` blank line vertical clearance.
   - **`Textfeld [DOM-023]`:** Fixed horizontal bounds `x = 25 mm`, width `165 mm` (`20 mm` right margin). Top edge starts `2` blank lines (at the active `Textfeld [DOM-023]` line height) below the lower of `Anschriftfeld [DOM-005]` (`y = 90 mm`) and `Informationsblock [DOM-009]` (`y_infoBottom`). Bottom edge stays at least `20 mm` above the bottom paper edge (`y <= 277 mm`) and ends at least `1` blank line above `Seitennummerierung [DOM-025]` or `Fußzeile [DOM-024]`, whichever is higher.
+
+## REQ-006: Form A Page and Zone Geometry
+
+- **Traces to:** `[VIS-003]`, `[CON-003]`, `[CON-004]`, `[CON-006]`, `[DOM-002]`, `[DOM-004]`, `[DOM-005]`, `[DOM-006]`, `[DOM-008]`, `[DOM-009]`, `[DOM-018]`, `[DOM-019]`, `[DOM-020]`, `[DOM-023]`, `[DOM-024]`, `[DOM-025]`
+- **Statement:** When a letter uses `Form A [DOM-002]`, the system SHALL position and size all letter zones and marks on ISO 216 A4 (`210 mm × 297 mm`, origin `(0, 0)` at top-left) according to the fixed geometry table and relative zone rules below, within a rendered/exported tolerance of `±0.5 mm`.
+- **Notes / Edge Cases:**
+
+  **Fixed-Position Zones & Marks**
+
+  | Zone / Mark | `x` (mm) | `y` (mm) | Width (mm) | Height (mm) | Notes |
+  | --- | ---: | ---: | ---: | ---: | --- |
+  | `Heftrand [DOM-018]` | `0` | `0` | `25` | `297` | Left content margin (`x = 25 mm`) |
+  | `Briefkopf [DOM-004]` | `0` | `0` | `210` | `27` | Raised top zone (`y = 0..27 mm`) |
+  | `Anschriftfeld [DOM-005]` | `20` | `27` | `85` | `45` | Outer container with `5 mm` left inset (`y = 27..72 mm`) |
+  | `Zusatz- und Vermerkzone [DOM-006]` | `25` | `27` | `80` | `17.7` | Upper sub-zone of `[DOM-005]` (`y = 27.0..44.7 mm`) |
+  | `Anschriftzone [DOM-008]` | `25` | `44.7` | `80` | `27.3` | Lower sub-zone of `[DOM-005]` (`y = 44.7..72.0 mm`) |
+  | `Falzmarken [DOM-019]` (upper) | `5` | `87` | `5` | — | Horizontal hairline (`x = 5..10 mm`) |
+  | `Lochmarke [DOM-020]` | `5` | `148.5` | `8` | — | Vertical page center (`x = 5..13 mm`) |
+  | `Falzmarken [DOM-019]` (lower) | `5` | `192` | `5` | — | Horizontal hairline (`x = 5..10 mm`) |
+
+  **Relative / Dynamic Zones**
+
+  - **`Informationsblock [DOM-009]`:** Fixed origin `x = 125 mm`, `y = 32 mm`, fixed width `75 mm` (`10 mm` from right page edge); height grows dynamically downward with content (`y_infoBottom = 32 mm + height`) and may extend below `y = 72 mm`.
+  - **`Fußzeile [DOM-024]`:** Fixed horizontal bounds `x = 25 mm`, width `165 mm` (aligned with `Textfeld [DOM-023]`). Anchored `5 mm` above the bottom paper edge (`y_footerBottom = 292 mm`) for print-technical margins; height is not fixed and grows upward with content (`y_footerTop = 292 mm - height`).
+  - **`Seitennummerierung [DOM-025]`:** Omitted on single-page letters. When present on multi-page letters, horizontally aligned with `Textfeld [DOM-023]` (`x = 25 mm`, width `165 mm`) and positioned directly above `Fußzeile [DOM-024]` with `1` blank line vertical clearance.
+  - **`Textfeld [DOM-023]`:** Fixed horizontal bounds `x = 25 mm`, width `165 mm` (`20 mm` right margin). Top edge starts `2` blank lines (at the active `Textfeld [DOM-023]` line height) below the lower of `Anschriftfeld [DOM-005]` (`y = 72 mm`) and `Informationsblock [DOM-009]` (`y_infoBottom`). Bottom edge stays at least `20 mm` above the bottom paper edge (`y <= 277 mm`) and ends at least `1` blank line above `Seitennummerierung [DOM-025]` or `Fußzeile [DOM-024]`, whichever is higher.
+
+## REQ-007: Endorsement Zone Typography and Line Rules
+
+- **Traces to:** `[VIS-101]`, `[CON-004]`, `[CON-006]`, `[DOM-005]`, `[DOM-006]`, `[DOM-007]`
+- **Statement:** The system SHALL format `Zusatz- und Vermerkzone [DOM-006]` left-aligned and bottom-aligned within its `80 mm × 17.7 mm` bounds at `8 pt` font size and `10 pt` (`≈ 3.53 mm`) line height, permitting at most `5` lines total, with `Rücksendeangabe [DOM-007]` (when present) occupying at most `1` single line above any postal endorsements.
+- **Notes / Edge Cases:** `5 × 10 pt ≈ 17.64 mm ≤ 17.7 mm`. Bottom alignment places occupied lines immediately above `Anschriftzone [DOM-008]` with unused lines remaining blank at the top. Content exceeding `5` lines or the `80 mm` line width SHALL NOT overflow into `Briefkopf [DOM-004]` or `Anschriftzone [DOM-008]`.
+
+## REQ-008: Recipient Address Zone Typography and Line Rules
+
+- **Traces to:** `[VIS-101]`, `[CON-004]`, `[CON-006]`, `[DOM-005]`, `[DOM-008]`
+- **Statement:** The system SHALL format `Anschriftzone [DOM-008]` left-aligned and top-aligned within its `80 mm × 27.3 mm` bounds using the active base font size capped at `11 pt` (`10 pt` or `11 pt`) and a fixed line height of `4.55 mm` (`≈ 12.90 pt`), permitting at most `6` lines and disallowing blank lines within the recipient address.
+- **Notes / Edge Cases:** `6 × 4.55 mm = 27.3 mm` fills `Anschriftzone [DOM-008]` without overflowing `Anschriftfeld [DOM-005]`. Disallowing blank lines enforces the DIN 5008:2020-03 rule against empty lines between street and postal code/city. Content exceeding `6` lines or the `80 mm` line width SHALL NOT overflow outside `Anschriftzone [DOM-008]`.
+
+## REQ-009: Information Block Content, Typography, and Layout
+
+- **Traces to:** `[VIS-101]`, `[CON-004]`, `[CON-006]`, `[DOM-009]`, `[DOM-026]`, `[DOM-027]`
+- **Statement:** The system SHALL format `Informationsblock [DOM-009]` left-aligned within its `75 mm` width at `12 pt` (`≈ 4.23 mm`) line height, placing `8 pt` labels (*Leitwörter*) and `10 pt` values on the same line aligned to a shared secondary alignment line (*neue Fluchtlinie*) positioned at least one whitespace after the longest rendered label.
+- **Notes / Edge Cases:**
+  - **Grouping & collapse:** Optional `Bezugszeichen [DOM-026]`, optional `Kommunikationsangaben [DOM-027]`, and the letter date appear in that vertical order with `1` blank line between populated groups; empty fields and empty groups SHALL collapse without blank labels or extra blank lines.
+  - **Long values:** If a value (e.g., a long email address) exceeds the remaining width at `10 pt`, the system SHALL scale that value down as far as `8 pt` to fit on one line; if it still exceeds the available width at `8 pt`, it SHALL wrap within the value column and SHALL NOT overflow the `75 mm` width.
+  - **Standard labels:** `Bezugszeichen [DOM-026]` (*Ihr Zeichen*, *Ihre Nachricht vom*, *Unser Zeichen*, *Unsere Nachricht vom*); `Kommunikationsangaben [DOM-027]` (*Name*, *Telefon*, *E-Mail*, *Internet* / *Telefax*).
+  - **Date format:** ISO 8601 (`YYYY-MM-DD`).
