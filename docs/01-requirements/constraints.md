@@ -37,3 +37,10 @@
 - **Category:** Legal
 - **Statement:** The project MUST be licensed under **GNU AGPL-3.0-or-later** (`AGPL-3.0-or-later`). All bundled third-party dependencies, fonts, and assets MUST be license-compatible with `AGPL-3.0-or-later` (proprietary or incompatible licenses such as `GPL-2.0-only` MUST NOT be used). Hosted deployments MUST provide users a visible link to the Corresponding Source in accordance with AGPL-3.0 Section 13.
 - **Rationale:** Strong network copyleft ensures the application and any modified hosted derivatives remain free and open-source, while also providing the standard "as is", no-warranty, and no-liability legal terms.
+
+## CON-006: Normative Measurement Units (mm & DTP pt)
+
+- **Traces to:** `[VIS-003]`
+- **Category:** Standard
+- **Statement:** All spatial layout dimensions, coordinates, and tolerances MUST be specified and computed in metric millimeters (`mm`), and all typographic font sizes MUST use DTP points (`pt`, defined as `1 pt = 1/72 in = 25.4/72 mm ≈ 0.3528 mm`). Legacy typographic units (such as Didot points) or screen-dependent pixel units (`px`) MUST NOT be used as normative letter units.
+- **Rationale:** DIN 5008 defines physical letter geometry in millimeters while digital typography and PDF/CSS print engines use DTP points; fixing both units globally prevents conversion drift and avoids repeating unit definitions in individual requirements.

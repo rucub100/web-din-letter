@@ -9,16 +9,16 @@
 
 ## Current Focus
 
-Context (`VIS-001..004`, `VIS-101`, `DOM-001..022`), core constraints (`CON-001..005`), and `AGPL-3.0-or-later` licensing are complete. Next up: `[VIS-101]` requirements (`UC`, `REQ`, `NFR`).
+Context (`VIS-001..004`, `VIS-101`, `DOM-001..025`), constraints (`CON-001..006`), and initial `[VIS-101]` typography/layout requirements (`REQ-001..005`) are complete. Next up: remaining `[VIS-101]` requirements (`REQ-006+`, `UC`, `NFR`).
 
 ## Next Exact Steps
 
-1. Draft `docs/01-requirements/use-cases.md` (`UC-XXX`) for `[VIS-101]`.
-2. Draft `docs/01-requirements/functional.md` (`REQ-XXX`) and `docs/01-requirements/non-functional.md` (`NFR-XXX`) for `[VIS-101]`.
+1. Continue `docs/01-requirements/functional.md` (`REQ-006+`) for `[VIS-101]` (authoring, zone typography/guardrails, live preview, print/download).
+2. Draft `docs/01-requirements/use-cases.md` (`UC-XXX`) and `docs/01-requirements/non-functional.md` (`NFR-XXX`) for `[VIS-101]`.
 
 ## Open Questions / Decisions Needed
 
-- <TBD>
+- `Anschriftfeld [DOM-005]` typography/line-height rule (`Anschriftzone [DOM-008]` max `4.55 mm/line` vs. `10/11/12 pt` base font size; `Zusatz- und Vermerkzone [DOM-006]` `8 pt` / `10 pt` line pitch).
 
 ## Active Links / Context
 
@@ -27,7 +27,7 @@ Context (`VIS-001..004`, `VIS-101`, `DOM-001..022`), core constraints (`CON-001.
 
 ## Recently Completed
 
-- Authored `DOM-001..022` DIN 5008 domain glossary in `docs/00-context/glossary.md`.
-- Authored `VIS-001..004` and `VIS-101` in `docs/00-context/vision.md`.
-- Authored `CON-001..005` in `docs/01-requirements/constraints.md`.
-- Added GNU `AGPL-3.0-or-later` `LICENSE` and `README.md` License section.
+- Extended `docs/00-context/glossary.md` with `DOM-023` (`Textfeld`), `DOM-024` (`Fußzeile`), and `DOM-025` (`Seitennummerierung`).
+- Added `CON-006` (normative `mm` and DTP `pt` units) to `docs/01-requirements/constraints.md`.
+- Authored `REQ-001..005` (base font size default & supported set, text area line height, Form B default template, and Form B page/zone geometry) in `docs/01-requirements/functional.md`.
+- Authored `VIS-001..004`, `VIS-101`, `DOM-001..022`, `CON-001..005`, and `AGPL-3.0-or-later` licensing.

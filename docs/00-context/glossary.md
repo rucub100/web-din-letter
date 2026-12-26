@@ -150,3 +150,26 @@
 - **English / Code term:** `promotionalElements`
 - **Definition (EN):** Optional promotional or supplemental remarks placed at the end of a letter below the closing (e.g., a *PS* / postscript or promotional notice).
 - **Definition (DE):** Optionale werbliche oder ergänzende Hinweise am Ende eines Briefes unterhalb des Briefschlusses (z. B. *PS* / Postskriptum oder Werbehinweis).
+
+## DOM-023: Textfeld
+
+- **English / Code term:** `textArea`
+- **Definition (EN):** Main content container of a letter spanning from the subject through the closing and optional supplemental remarks, bounded by the binding margin and page margins, and excluding the letterhead, address field, information block, footer, and page numbering.
+- **Definition (DE):** Hauptinhaltsbereich eines Briefes vom Betreff über den Brieftext und Briefschluss bis zu optionalen abschließenden Vermerken, begrenzt durch Heftrand und Seitenränder, ohne Briefkopf, Anschriftfeld, Informationsblock, Fußzeile und Seitennummerierung.
+- **Aliases:** Textbereich, Schreibfeld
+- **Related:** `[DOM-010]`, `[DOM-011]`, `[DOM-012]`, `[DOM-013]`, `[DOM-014]`, `[DOM-015]`, `[DOM-016]`, `[DOM-018]`, `[DOM-021]`, `[DOM-022]`
+
+## DOM-024: Fußzeile
+
+- **English / Code term:** `footer`
+- **Definition (EN):** Bottom layout zone of a letter page reserved for business disclosures, positioned below the text area and any page numbering, and above the bottom page margin.
+- **Definition (DE):** Unterer Layoutbereich einer Briefseite für Geschäftsangaben, positioniert unterhalb des Textfeldes und einer eventuellen Seitennummerierung sowie oberhalb des unteren Seitenrandes.
+- **Related:** `[DOM-017]`, `[DOM-023]`
+
+## DOM-025: Seitennummerierung
+
+- **English / Code term:** `pageNumbering`
+- **Definition (EN):** Page number indicator positioned between the text area and the footer on multi-page letters to identify the page sequence (omitted on single-page letters).
+- **Definition (DE):** Seitenangabe zwischen dem Textfeld und der Fußzeile bei mehrseitigen Briefen zur Kennzeichnung der Seitenfolge (entfällt bei einseitigen Briefen).
+- **Aliases:** Seitenangabe, Seitenzahl
+- **Related:** `[DOM-023]`, `[DOM-024]`
