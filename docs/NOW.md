@@ -2,25 +2,23 @@
 
 > Lightweight context reload for switching focus, completing milestones, or handing off sessions (not a per-issue DoD requirement).
 
-**Updated:** 2026-12-23  
+**Updated:** 2026-12-26  
 **Branch:** `feat/spec-first`  
-**Phase:** `00-context`  
-**Active Milestone:** `[VIS-101]` _(TBD)_
+**Phase:** `00-context` / `01-requirements`  
+**Active Milestone:** `[VIS-101]` — M1: Minimal Single-Page Letter
 
 ## Current Focus
 
-Spec-first documentation rules, templates, and traceability matrix are finalized. Ready to author `00-context` (`glossary.md` and `vision.md`) for Milestone 1 (`[VIS-101]`).
+Vision (`VIS-001..004`, `VIS-101`), core constraints (`CON-001..005`), and `AGPL-3.0-or-later` licensing are complete. Next up: DIN 5008 domain glossary (`DOM-XXX`) and `[VIS-101]` requirements (`UC`, `REQ`, `NFR`).
 
 ## Next Exact Steps
 
-1. Draft `docs/00-context/glossary.md` (`DOM-XXX` German DIN 5008 terms with EN/DE definitions & English code names).
-2. Draft `docs/00-context/vision.md` (`VIS-001..004` and milestone definitions `VIS-101+`).
-3. Move into `01-requirements` (`CON`, `UC`, `REQ`, `NFR`) for `[VIS-101]`.
+1. Draft `docs/00-context/glossary.md` (`DOM-XXX` DIN 5008 terms).
+2. Draft `docs/01-requirements/` (`UC`, `REQ`, `NFR`) for `[VIS-101]`.
 
 ## Open Questions / Decisions Needed
 
-- Support both DIN 5008 Form A and Form B in `[VIS-101]`, or start with Form B?
-- Target PDF generation approach (browser print CSS vs. client-side PDF library)?
+- <TBD>
 
 ## Active Links / Context
 
@@ -29,5 +27,6 @@ Spec-first documentation rules, templates, and traceability matrix are finalized
 
 ## Recently Completed
 
-- Created `docs/` hierarchy, process rules, language conventions, templates, and link matrix.
-- Added `.github/ISSUE_TEMPLATE/` (`story.yml`, `bug.yml`, `task.yml`, `config.yml`).
+- Authored `VIS-001..004` and `VIS-101` in `docs/00-context/vision.md`.
+- Authored `CON-001..005` in `docs/01-requirements/constraints.md`.
+- Added GNU `AGPL-3.0-or-later` `LICENSE` and `README.md` License section.

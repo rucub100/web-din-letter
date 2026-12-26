@@ -3,11 +3,37 @@
 > **DAG Rule:** `CON-XXX` — Primary: `[VIS-XXX]` | Allowed: `[DOM-XXX]`  
 > **Template:** [`../TEMPLATES.md`](../TEMPLATES.md#01-requirements)
 
-## CON-001: <Constraint Title>
+## CON-001: ISO/IEC 10646 Character Set
+
+- **Traces to:** `[VIS-003]`
+- **Category:** Standard
+- **Statement:** All text content, internal data representations, persisted files, and exported documents MUST use characters from ISO/IEC 10646 (Unicode) only, encoded as UTF-8 for storage and interchange. Legacy or proprietary character encodings (such as ISO-8859-1 or Windows-1252) MUST NOT be used.
+- **Rationale:** DIN 5008 mandates ISO/IEC 10646 as the character set (_Zeichensatz_), guaranteeing unambiguous representation of German and international characters, typographic punctuation, and special spaces (e.g., non-breaking spaces) without codepage drift.
+
+## CON-002: Zero-Cost Static Hosting
 
 - **Traces to:** `[VIS-001]`
-- **Category:** <Technical | Standard | Legal | Budget | Hosting>
-- **Statement:** <Hard limit using MUST / MUST NOT.>
-- **Rationale:** <Why this constraint is non-negotiable.>
+- **Category:** Hosting
+- **Statement:** The application MUST be built and deployed as a purely static, client-side web application compatible with free static hosting (e.g., GitHub Pages) and MUST NOT depend on paid backend servers, managed databases, or recurring-cost cloud services.
+- **Rationale:** The project is free and open-source with zero operating budget; static client-side delivery keeps hosting cost at zero and eliminates ongoing server maintenance.
 
-## CON-002: <Constraint Title>
+## CON-003: ISO 216 A4 Paper Format Only
+
+- **Traces to:** `[VIS-003]`
+- **Category:** Standard
+- **Statement:** All letters, previews, and printed or exported outputs MUST strictly use ISO 216 A4 portrait paper format. Other paper formats (such as US Letter or A5) MUST NOT be supported.
+- **Rationale:** DIN 5008 letter layouts are defined for A4 portrait paper; restricting the application to A4 prevents layout distortion and guarantees compatibility with standard German envelopes and printers.
+
+## CON-004: DIN 5008:2020-03 Normative Baseline
+
+- **Traces to:** `[VIS-003]`
+- **Category:** Standard
+- **Statement:** All letter layout, geometry, structural, and formatting rules MUST conform to **DIN 5008:2020-03** (_Schreib- und Gestaltungsregeln für die Text- und Informationsverarbeitung_). Superseded editions (such as DIN 5008:2011) MUST NOT be used as the normative baseline.
+- **Rationale:** Different editions of DIN 5008 differ in layout and formatting details; pinning a single normative edition gives all downstream requirements and verification cases an unambiguous standard reference.
+
+## CON-005: AGPL-3.0-or-later Licensing & Dependency Compatibility
+
+- **Traces to:** `[VIS-001]`
+- **Category:** Legal
+- **Statement:** The project MUST be licensed under **GNU AGPL-3.0-or-later** (`AGPL-3.0-or-later`). All bundled third-party dependencies, fonts, and assets MUST be license-compatible with `AGPL-3.0-or-later` (proprietary or incompatible licenses such as `GPL-2.0-only` MUST NOT be used). Hosted deployments MUST provide users a visible link to the Corresponding Source in accordance with AGPL-3.0 Section 13.
+- **Rationale:** Strong network copyleft ensures the application and any modified hosted derivatives remain free and open-source, while also providing the standard "as is", no-warranty, and no-liability legal terms.
