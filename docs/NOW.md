@@ -4,17 +4,17 @@
 
 **Updated:** 2026-12-26  
 **Branch:** `feat/spec-first`  
-**Phase:** `00-context` / `01-requirements`  
+**Phase:** `01-requirements`  
 **Active Milestone:** `[VIS-101]` — M1: Minimal Single-Page Letter
 
 ## Current Focus
 
-Vision (`VIS-001..004`, `VIS-101`), core constraints (`CON-001..005`), and `AGPL-3.0-or-later` licensing are complete. Next up: DIN 5008 domain glossary (`DOM-XXX`) and `[VIS-101]` requirements (`UC`, `REQ`, `NFR`).
+Context (`VIS-001..004`, `VIS-101`, `DOM-001..022`), core constraints (`CON-001..005`), and `AGPL-3.0-or-later` licensing are complete. Next up: `[VIS-101]` requirements (`UC`, `REQ`, `NFR`).
 
 ## Next Exact Steps
 
-1. Draft `docs/00-context/glossary.md` (`DOM-XXX` DIN 5008 terms).
-2. Draft `docs/01-requirements/` (`UC`, `REQ`, `NFR`) for `[VIS-101]`.
+1. Draft `docs/01-requirements/use-cases.md` (`UC-XXX`) for `[VIS-101]`.
+2. Draft `docs/01-requirements/functional.md` (`REQ-XXX`) and `docs/01-requirements/non-functional.md` (`NFR-XXX`) for `[VIS-101]`.
 
 ## Open Questions / Decisions Needed
 
@@ -27,6 +27,7 @@ Vision (`VIS-001..004`, `VIS-101`), core constraints (`CON-001..005`), and `AGPL
 
 ## Recently Completed
 
+- Authored `DOM-001..022` DIN 5008 domain glossary in `docs/00-context/glossary.md`.
 - Authored `VIS-001..004` and `VIS-101` in `docs/00-context/vision.md`.
 - Authored `CON-001..005` in `docs/01-requirements/constraints.md`.
 - Added GNU `AGPL-3.0-or-later` `LICENSE` and `README.md` License section.
