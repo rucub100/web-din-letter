@@ -19,13 +19,13 @@
 
 - **E1 (Zone Capacity Exceeded):** During step 2, if input exceeds a fixed zone's line or width capacity, the system enforces the zone boundary and prevents layout overflow.
 - **E2 (Single-Page Capacity Reached):** During step 2, if additional input in `Textfeld [DOM-023]` would exceed the single-page vertical boundary, the system prevents overflow beyond one page and notifies the user that the single-page limit has been reached.
-- **E3 (Small Viewport):** At step 1 or on resize, if the viewport is narrower than supported, the system displays a non-blocking warning while keeping authoring accessible.
+- **E3 (Small Viewport):** At step 1 or on resize, if the viewport is narrower than supported, the system displays a blocking small-viewport notice while preserving the in-memory letter state, and automatically resumes authoring once the viewport is widened to the supported minimum.
 
 ### Postconditions
 
 - A DIN 5008-compliant single-page letter exists in browser memory and is accurately reflected in the live preview.
 
-## UC-002: Print or Download a Letter
+## UC-002: Print or Save a Letter via Browser Print
 
 - **Traces to:** `[VIS-101]`, `[VIS-003]`, `[DOM-003]`, `[CON-001]`, `[CON-003]`, `[CON-004]`
 - **Actor:** Letter Author
@@ -33,15 +33,14 @@
 
 ### Main Flow
 
-1. The user initiates downloading the composed letter.
-2. The system generates a print-ready ISO 216 A4 document locally in the browser matching the live preview's DIN 5008 layout and typography.
-3. The browser downloads the generated file to the user's device without transmitting letter content over the network.
+1. The user initiates printing the composed letter.
+2. The system prepares an ISO 216 A4 portrait print representation excluding all application UI chrome, sets a suggested document title for browser Save-as-PDF filenames, and opens the browser's print dialog.
+3. Using the browser's print dialog, the user prints the letter to a physical printer or saves it as a local PDF without transmitting letter content over the network.
 
 ### Alternative / Exception Flows
 
-- **A1 (Print via Browser):** At step 1, the user initiates printing instead of downloading; the system prepares an A4 print representation excluding application UI chrome and opens the browser's print dialog.
-- **E1 (Export Interrupted or Failed):** If the user cancels the print dialog or local document generation fails, the system preserves the composed letter in memory and notifies the user on failure.
+- **E1 (Print Canceled):** If the user cancels the print dialog, the system restores the application document title and preserves the composed letter in memory without changes.
 
 ### Postconditions
 
-- A DIN 5008-compliant A4 copy of the letter has been downloaded or sent to the user's printer, and the in-memory letter state remains unchanged.
+- A DIN 5008-compliant A4 copy of the letter has been sent to the user's printer or saved via browser Print-to-PDF, and the in-memory letter state remains unchanged.

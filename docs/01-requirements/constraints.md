@@ -44,3 +44,10 @@
 - **Category:** Standard
 - **Statement:** All spatial layout dimensions, coordinates, and tolerances MUST be specified and computed in metric millimeters (`mm`), and all typographic font sizes MUST use DTP points (`pt`, defined as `1 pt = 1/72 in = 25.4/72 mm ≈ 0.3528 mm`). Legacy typographic units (such as Didot points) or screen-dependent pixel units (`px`) MUST NOT be used as normative letter units.
 - **Rationale:** DIN 5008 defines physical letter geometry in millimeters while digital typography and PDF/CSS print engines use DTP points; fixing both units globally prevents conversion drift and avoids repeating unit definitions in individual requirements.
+
+## CON-007: German-Only Application Language
+
+- **Traces to:** `[VIS-002]`, `[VIS-004]`
+- **Category:** Standard
+- **Statement:** The application user interface, built-in DIN 5008 labels (*Leitwörter*), user notifications, and document language metadata (`lang="de"`) MUST be in German (`de`). Other application UI languages MUST NOT be supported.
+- **Rationale:** DIN 5008 is a German correspondence standard with German normative terminology and labels; targeting German exclusively keeps the authoring UI aligned with the standard and avoids premature localization complexity.

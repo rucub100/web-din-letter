@@ -2,25 +2,25 @@
 
 > Lightweight context reload for switching focus, completing milestones, or handing off sessions (not a per-issue DoD requirement).
 
-**Updated:** 2026-12-26  
+**Updated:** 2026-12-29  
 **Branch:** `feat/spec-first`  
-**Phase:** `01-requirements` complete → next: `02-design` / `03-architecture`  
+**Phase:** `02-design` in progress → next: `03-architecture`  
 **Active Milestone:** `[VIS-101]` — M1: Minimal Single-Page Letter
 
 ## Current Focus
 
-Baseline specification for `[VIS-101]` across `00-context` (`VIS-001..004`, `VIS-101`, `DOM-001..027`) and `01-requirements` (`CON-001..006`, `UC-001..002`, `REQ-001..017`, `NFR-001..003`) is complete, along with initial font-bundling architecture (`ARC-001`, `ADR-001`).
+Baseline specification for `[VIS-101]` across `00-context` (`VIS-001..004`, `VIS-101`, `DOM-001..027`), `01-requirements` (`CON-001..007`, `UC-001..002`, `REQ-001..016`, `NFR-001..003`), `02-design` (`DES-001..002`), and initial architecture decisions (`ARC-001`, `ADR-001`, `ADR-002`) is in place.
 
 ## Next Exact Steps
 
-1. Author `02-design/index.md` (`DES-XXX`) for `[VIS-101]` (desktop layout, authoring & live preview flow, typography choice).
-2. Complete `03-architecture` (`ARC-002+` System Context / Containers / Runtime Flow, `ARC-101+` infra, `DAT-XXX` letter model & Form B geometry contracts, `ADR-002+` tech stack & PDF engine).
-3. Author `04-testing/test-plan.md` (`TC-XXX`) verifying `REQ-001..017` and `NFR-001..003` before M1 implementation.
+1. Decide the concrete bundled sans-serif typeface (`REQ-014` / `ADR-001`).
+2. Complete `03-architecture` (`ARC-002+` System Context / Containers / Runtime Flow, `ARC-101+` infra, `DAT-XXX` letter model & Form B geometry contracts, `ADR-003+` frontend tech stack).
+3. Author `04-testing/test-plan.md` (`TC-XXX`) verifying `REQ-001..016` and `NFR-001..003` before M1 implementation.
 
 ## Open Questions / Decisions Needed
 
 - Concrete bundled sans-serif typeface selection (e.g., *Inter* vs. *Liberation Sans* vs. *Noto Sans*) — to be decided in `02-design` / `ADR-XXX`.
-- Client-side PDF generation library / approach — to be decided in `03-architecture/adr/`.
+- Frontend framework / tech stack — to be decided in `03-architecture/adr/`.
 
 ## Active Links / Context
 

@@ -11,12 +11,12 @@
 
 ## NFR-002: Local-First Privacy & Zero Network Egress
 
-- **Traces to:** `[VIS-003]`, `[VIS-004]`, `[VIS-101]`, `[CON-002]`, `[UC-001]`, `[UC-002]`, `[REQ-014]`, `[REQ-017]`
+- **Traces to:** `[VIS-003]`, `[VIS-004]`, `[VIS-101]`, `[CON-002]`, `[UC-001]`, `[UC-002]`, `[REQ-014]`, `[REQ-016]`
 - **Category:** Privacy
-- **Target:** After initial static asset load, the system SHALL transmit zero bytes of user-entered letter content, analytics, telemetry, or third-party requests over the network during authoring, live preview, printing, and PDF download (verifiable via browser network inspection showing `0` outbound requests).
+- **Target:** After initial static asset load, the system SHALL transmit zero bytes of user-entered letter content, analytics, telemetry, or third-party requests over the network during authoring, live preview, and printing (verifiable via browser network inspection showing `0` outbound requests).
 
 ## NFR-003: Authoring UI Accessibility
 
 - **Traces to:** `[VIS-001]`, `[VIS-101]`, `[UC-001]`, `[UC-002]`
 - **Category:** Accessibility
-- **Target:** The authoring UI SHALL conform to WCAG 2.1 Level AA for text contrast, accessible form labels, visible focus indicators, and full keyboard operability for composing, printing, and downloading a letter (excluding the DIN 5008 letter paper preview itself, whose typography is governed by DIN 5008).
+- **Target:** The authoring UI SHALL conform to WCAG 2.1 Level AA for text contrast, accessible form labels, visible focus indicators, and full keyboard operability for composing and printing a letter (excluding the DIN 5008 letter paper preview itself, whose typography is governed by DIN 5008).
