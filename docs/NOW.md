@@ -8,7 +8,7 @@
 ## Current State
 
 - Done: `00-context` (`VIS`, `DOM`), `01-requirements` (`CON`, `UC`, `REQ`, `NFR`), `02-design` (`DES-001..002`).
-- In progress: `03-architecture` (`ARC-001`, `ARC-101`, `ADR-001..003`).
+- In progress: `03-architecture` (`ARC-001..002`, `ARC-101`, `ADR-001..003`).
 
 ## Next Steps
 

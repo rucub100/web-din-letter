@@ -21,3 +21,30 @@ Cross-cutting runtime, modularization, and asset policies shared across the appl
 
 - All letter typefaces (regular and bold weights) are bundled and self-hosted as static assets (no external font CDNs, no runtime fallback to OS-installed system fonts).
 - The exact same bundled font files serve the browser live preview and CSS print output (including browser Save as PDF) so glyph metrics, line wrapping, and ISO/IEC 10646 coverage remain identical across platforms.
+
+## ARC-002: Frontend Structure & Data Flow
+
+- **Traces to:** `[CON-002]`, `[REQ-005]`, `[REQ-011]`, `[REQ-012]`, `[REQ-015]`, `[REQ-016]`, `[NFR-001]`, `[NFR-003]`, `[VIS-101]`, `[DES-002]`
+- **State:** Target Blueprint
+
+Suggested unidirectional frontend layout (pure model + `EventTarget` store + cohesive Light-DOM Web Components):
+
+```text
+web-din-letter/
+├── docs/               # Specification & design docs
+├── src/                # Static app published directly to GitHub Pages
+│   ├── index.html      # Entry shell (lang="de")
+│   ├── main.js         # Registers components, wires store and print action
+│   ├── store.js        # Central letter state (native EventTarget)
+│   ├── letter/         # Pure JS (zero DOM): model, Form B geometry, normalization, print filename
+│   ├── components/     # Light-DOM Web Components (authoring sidebar, A4 sheet, viewport guard)
+│   ├── styles/         # UI styles, @font-face, DIN 5008 A4 & @media print CSS
+│   └── fonts/          # Self-hosted WOFF2 font + license
+├── tests/              # Automated tests (excluded from deployment)
+└── jsconfig.json       # JSDoc // @ts-check configuration (noEmit)
+```
+
+- **Unidirectional flow:** Components send edits to `store.js`, which updates state and notifies subscribers via native `EventTarget`.
+- **Pure rules (`letter/`):** Letter defaults, DIN 5008 geometry, normalization, and print-title formatting stay pure with zero DOM imports.
+- **Cohesive A4 sheet component:** Owns both the canonical `210 mm × 297 mm` DOM (shared by preview and `@media print`) and DOM fit/overflow measurement (`[REQ-012]`).
+- **Direct print helper:** Lightweight `document.title` swap + `window.print()` + `afterprint` restore without extra abstraction (`[REQ-016]`).
