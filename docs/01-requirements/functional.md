@@ -150,10 +150,11 @@
 ## REQ-014: Consistent Bundled Sans-Serif Typeface
 
 - **Traces to:** `[UC-001]`, `[UC-002]`, `[VIS-003]`, `[VIS-101]`, `[CON-001]`, `[CON-004]`, `[CON-005]`
-- **Statement:** The system SHALL render all letter text using a single bundled, proportional, sans-serif Unicode typeface (regular and bold weights) consistently across the live preview and browser print output (including browser Save as PDF).
+- **Statement:** The system SHALL render all letter text using a single bundled, proportional, sans-serif Unicode typeface (regular and bold weights) consistently across the live preview and browser print output (including browser Save as PDF), initializing new letters with `IBM Plex Sans`.
 - **Notes / Edge Cases:**
-  - Bundling the typeface locally ensures identical glyph metrics and line wrapping across operating systems, browsers, physical print, and browser Save-as-PDF output, with zero external font-CDN requests.
-  - The bundled typeface SHALL cover German Latin characters and standard ISO/IEC 10646 typographic punctuation (`[CON-001]`) and SHALL be license-compatible with `AGPL-3.0-or-later` (`[CON-005]`).
+  - **Curated typeface set:** When typeface selection is supported, the system SHALL restrict selection to the curated bundled set (`IBM Plex Sans`, `Source Sans 3`, `Libertinus Sans`, `Arimo`, `Noto Sans`) and SHALL use a single typeface across the entire letter.
+  - Bundling typefaces locally ensures identical glyph metrics and line wrapping across operating systems, browsers, physical print, and browser Save-as-PDF output, with zero external font-CDN requests.
+  - Every bundled typeface SHALL cover German Latin characters and standard ISO/IEC 10646 typographic punctuation (`[CON-001]`) and SHALL be license-compatible with `AGPL-3.0-or-later` (`[CON-005]`).
 
 ## REQ-015: Live A4 Letter Preview
 
