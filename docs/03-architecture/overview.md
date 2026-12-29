@@ -19,8 +19,8 @@ Cross-cutting runtime, modularization, and asset policies shared across the appl
 
 ### Font & Static Asset Delivery
 
-- All letter typefaces (regular and bold weights) are bundled and self-hosted as static assets (no external font CDNs, no runtime fallback to OS-installed system fonts).
-- The exact same bundled font files serve the browser live preview and CSS print output (including browser Save as PDF) so glyph metrics, line wrapping, and ISO/IEC 10646 coverage remain identical across platforms.
+- All letter typefaces (static `Regular` `400` and `Bold` `700` upright weights in WOFF2 format; no variable fonts) are bundled and self-hosted under `src/fonts/<family>/` alongside their SIL OFL 1.1 `OFL.txt` license files (no external font CDNs, no runtime fallback to OS-installed system fonts).
+- The exact same bundled WOFF2 files serve the browser live preview and CSS print output (including browser Save as PDF) so glyph metrics, line wrapping, and ISO/IEC 10646 coverage remain identical across platforms.
 
 ## ARC-002: Frontend Structure & Data Flow
 
@@ -39,7 +39,7 @@ web-din-letter/
 │   ├── letter/         # Pure JS (zero DOM): model, Form B geometry, normalization, print filename
 │   ├── components/     # Light-DOM Web Components (authoring sidebar, A4 sheet, viewport guard)
 │   ├── styles/         # UI styles, @font-face, DIN 5008 A4 & @media print CSS
-│   └── fonts/          # Self-hosted WOFF2 font + license
+│   └── fonts/          # Self-hosted static WOFF2 font families + OFL.txt licenses
 ├── tests/              # Automated tests (excluded from deployment)
 └── jsconfig.json       # JSDoc // @ts-check configuration (noEmit)
 ```

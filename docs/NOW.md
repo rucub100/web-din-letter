@@ -12,15 +12,15 @@
 
 ## Next Steps
 
-1. Select bundled sans-serif typeface (`REQ-014` / `ADR-001`).
-2. Author `03-architecture/contracts/` (`DAT-XXX` letter model & Form B geometry) and remaining `ARC` views if needed.
-3. Author `04-testing/test-plan.md` (`TC-XXX`) before M1 code.
+1. Author `03-architecture/contracts/` (`DAT-XXX` letter model & Form B geometry) and remaining `ARC` views if needed.
+2. Author `04-testing/test-plan.md` (`TC-XXX`) before M1 code.
 
 ## Open Decisions
 
-- Bundled sans-serif typeface (*Liberation Sans* vs. *Inter* vs. *Noto Sans*).
+- None currently.
 
 ## Recently Completed
 
+- Selected and bundled the curated 5-font static WOFF2 catalog (`IBM Plex Sans` default + `Source Sans 3`, `Libertinus Sans`, `Arimo`, `Noto Sans`) with per-family `OFL.txt` licenses in `src/fonts/`, and updated `REQ-014`, `ARC-001..002`, and `ADR-001`.
 - Aligned `ADR-001` with browser print / Save-as-PDF (`ADR-002`).
 - Accepted `ADR-003` and updated `ARC-001` (vanilla ESM, Light-DOM Web Components, JSDoc) and `ARC-101` (GitHub Pages).
