@@ -30,9 +30,10 @@
 - **Legal advice or content liability:** Ensures _formal_ DIN 5008 compliance only, not the legal validity of letter content.
 - **Enterprise SLAs, warranty, or liability:** The application is provided free of charge, **"as is"**, without warranty, SLA, availability guarantees, commercial support, or liability of any kind.
 - **Mobile / small-screen authoring:** The application targets desktop-class viewports large enough to comfortably edit and preview an A4 letter; smartphones and narrow mobile viewports are not supported.
+- **Multi-language / non-German UI localization:** Because the application implements the German DIN 5008 standard, the user interface and built-in standard labels are German-only; other UI languages and runtime localization are out of scope.
 
 ## VIS-101: M1 — Minimal Single-Page Letter
 
 - **Traces to:** `[VIS-003]`
-- **Scope:** End-to-end authoring of a single-page DIN 5008 letter using a single template and a plain-text letter body (no rich-text formatting), with live preview and print or download capability.
-- **Exit Criteria:** A user can open the web application, compose a complete single-page DIN 5008 letter in plain text, view an accurate live preview, and print or download the compliant letter.
+- **Scope:** End-to-end authoring of a single-page DIN 5008 letter using a single template and a plain-text letter body (no rich-text formatting), with live preview and browser print capability (including browser Save as PDF).
+- **Exit Criteria:** A user can open the web application, compose a complete single-page DIN 5008 letter in plain text, view an accurate live preview, and print or save the compliant letter as PDF via the browser print dialog.

@@ -24,7 +24,7 @@ This repository follows a **spec-first**, **iterative**, and **incremental** wor
 
 - **`DOM` means Domain**.
 - **German `DOM-XXX` terms, English everywhere else:** Because **DIN 5008** is a German standard, all `DOM-XXX` entries in [`00-context/glossary.md`](00-context/glossary.md) use the canonical **German DIN 5008 term** as their heading, provide definitions in **both English and German**, and declare an explicit **English / Code term** mapping.
-- **Spec prose:** All other documents (`VIS`, `CON`, `UC`, `REQ`, `NFR`, `DES`, `ARC`, `ADR`, `TC`) are written in **English**, referencing German domain terms via their ID (e.g., `Anschriftfeld [DOM-003]`).
+- **Spec prose:** All other documents (`VIS`, `CON`, `UC`, `REQ`, `NFR`, `DES`, `ARC`, `ADR`, `TC`) are written in **English**, referencing German domain terms via their ID (e.g., `Anschriftfeld [DOM-005]`).
 - **Contracts & code:** `DAT-XXX`/`API-XXX` schemas and all implementation identifiers use **English**, following the canonical `English / Code term` defined in [`00-context/glossary.md`](00-context/glossary.md) to avoid translation drift.
 - **Single source of truth for DIN 5008 measurements:**
   - `DOM-XXX`: conceptual definitions and structural relationships (no duplicated layout numbers).

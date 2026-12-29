@@ -184,6 +184,6 @@
 ## DOM-027: Kommunikationsangaben
 
 - **English / Code term:** `contactDetails`
-- **Definition (EN):** Sender contact details in the information block enabling direct follow-up (e.g., contact person, telephone, email, website).
-- **Definition (DE):** Kontaktdaten des Absenders im Informationsblock für direkte Rückfragen (z. B. Ansprechperson, Telefon, E-Mail, Internet).
+- **Definition (EN):** Sender contact details in the information block enabling direct follow-up (e.g., contact person, telephone, fax, email, website).
+- **Definition (DE):** Kontaktdaten des Absenders im Informationsblock für direkte Rückfragen (z. B. Ansprechperson, Telefon, Telefax, E-Mail, Internet).
 - **Related:** `[DOM-009]`
