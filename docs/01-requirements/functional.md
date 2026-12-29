@@ -83,6 +83,7 @@
 - **Statement:** The system SHALL format `Zusatz- und Vermerkzone [DOM-006]` left-aligned and bottom-aligned within its `80 mm × 17.7 mm` bounds at `8 pt` font size and `10 pt` (`≈ 3.53 mm`) line height, permitting at most `5` lines total, with `Rücksendeangabe [DOM-007]` (when present) occupying at most `1` single line above any postal endorsements.
 - **Notes / Edge Cases:**
   - `5 × 10 pt ≈ 17.64 mm ≤ 17.7 mm`. Bottom alignment places occupied lines immediately above `Anschriftzone [DOM-008]` with unused lines remaining blank at the top. When `Rücksendeangabe [DOM-007]` is present (`1` line), at most `4` lines remain for postal endorsements.
+  - **Auto / custom `Rücksendeangabe [DOM-007]`:** `Rücksendeangabe [DOM-007]` may be disabled (`off`), auto-composed from sender address details using a middle dot `'·'` (`U+00B7`, default, formatted as `' · '`) or comma `','` (formatted as `', '`), or entered as custom single-line text.
   - **Long `Rücksendeangabe [DOM-007]`:** If `Rücksendeangabe [DOM-007]` exceeds the `80 mm` line width at `8 pt`, the system SHALL scale its font size down as far as `6 pt` to fit on a single line.
   - **Overflow guard:** Content exceeding `5` lines total or the `80 mm` line width SHALL NOT overflow into `Briefkopf [DOM-004]` or `Anschriftzone [DOM-008]`.
 
@@ -140,10 +141,11 @@
 
 ## REQ-013: Plain-Text Authoring and Input Normalization
 
-- **Traces to:** `[UC-001]`, `[VIS-101]`, `[CON-001]`, `[CON-004]`, `[DOM-005]`, `[DOM-009]`, `[DOM-012]`, `[DOM-014]`, `[DOM-023]`
+- **Traces to:** `[UC-001]`, `[VIS-101]`, `[CON-001]`, `[CON-004]`, `[DOM-005]`, `[DOM-009]`, `[DOM-012]`, `[DOM-013]`, `[DOM-014]`, `[DOM-023]`
 - **Statement:** The system SHALL provide plain-text authoring for `Anschriftfeld [DOM-005]`, `Informationsblock [DOM-009]`, and the core `Textfeld [DOM-023]` elements, stripping any pasted rich-text formatting to plain UTF-8 text and disallowing manual inline styling.
 - **Notes / Edge Cases:**
   - **Default date:** New letters SHALL initialize the `Informationsblock [DOM-009]` date to the user's current local date in ISO 8601 (`YYYY-MM-DD`) format, remaining editable by the user.
+  - **Default complimentary close:** New letters SHALL initialize `Grußformel [DOM-013]` to `"Mit freundlichen Grüßen"`, remaining editable by the user.
   - **Paragraph spacing in `Brieftext [DOM-012]`:** Blank lines collapse like CSS vertical margins: a single newline starts a new line, and one or more blank lines collapse into a single blank line (paragraph break).
   - **`Unterschriftenblock [DOM-014]`:** Accepts the printed signer name as plain text.
 
