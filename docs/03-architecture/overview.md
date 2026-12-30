@@ -52,4 +52,4 @@ web-din-letter/
 - **Unidirectional flow:** Components send edits to `store.js`, which updates state and notifies subscribers via native `EventTarget`.
 - **Pure rules (`letter/`):** Letter defaults, DIN 5008 geometry, normalization, and print-title formatting stay pure with zero DOM imports.
 - **Cohesive A4 sheet component:** Owns both the canonical `210 mm × 297 mm` DOM (shared by preview and `@media print`) and DOM fit/overflow measurement (`[REQ-012]`).
-- **Direct print helper:** Lightweight `document.title` swap + `window.print()` + `afterprint` restore without extra abstraction (`[REQ-016]`).
+- **Direct print helper:** Lightweight `document.title` swap wired to `beforeprint` / `afterprint` plus `window.print()` so both the `Drucken` button and browser-initiated printing (`Ctrl+P`) set the sanitized Save-as-PDF filename and restore the original title without extra abstraction (`[REQ-016]`).

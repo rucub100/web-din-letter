@@ -17,7 +17,7 @@
 
 ### Alternative / Exception Flows
 
-- **E1 (Zone Capacity Exceeded):** During step 2, if input exceeds a fixed zone's line or width capacity, the system enforces the zone boundary and prevents layout overflow.
+- **E1 (Zone Capacity Exceeded):** During step 2, if input exceeds a zone's line, width, or height capacity, the system enforces the zone boundary, prevents layout overflow, and notifies the user.
 - **E2 (Single-Page Capacity Reached):** During step 2, if additional input in `Textfeld [DOM-023]` would exceed the single-page vertical boundary, the system prevents overflow beyond one page and notifies the user that the single-page limit has been reached.
 - **E3 (Small Viewport):** At step 1 or on resize, if the viewport is narrower than supported, the system displays a blocking small-viewport notice while preserving the in-memory letter state, and automatically resumes authoring once the viewport is widened to the supported minimum.
 

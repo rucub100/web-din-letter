@@ -168,10 +168,10 @@
   | `typography.lineHeightFactor` | `1.3` | Fixed (`[REQ-003]`) |
   | `pageMarks.{foldMarks, punchMark}` | `true`, `true` | Fixed on (`[REQ-015]`); UI toggles later |
   | `pageNumbering.format` | `'pageOfTotal'` | Inactive on 1-page M1 (`[DOM-025]`) |
-  | `sender` | `{ name: '', additionalLines: [], streetOrPoBox: '', postalCode: '', city: '' }` | Editable (`[DES-002]`) |
+  | `sender` | `{ name: '', additionalLines: [], streetOrPoBox: '', postalCode: '', city: '' }` | `name`, `streetOrPoBox`, `postalCode`, `city` editable (`[DES-002]`); `additionalLines` deferred |
   | `addressField.endorsementZone.returnAddress` | `{ mode: 'auto', delimiter: '·' }` | Editable (`[REQ-007]`, `[DES-002]`) |
   | `addressField.endorsementZone.endorsements` | `[]` | Editable (`[REQ-007]`) |
-  | `addressField.recipientAddressZone` | `{ mode: 'domestic', addresseeLines: [], district: '', streetOrPoBox: '', postalCode: '', city: '' }` | Editable (`[REQ-008]`) |
+  | `addressField.recipientAddressZone` | `{ mode: 'domestic', addresseeLines: [], district: '', streetOrPoBox: '', postalCode: '', city: '' }` | Domestic core (`addresseeLines`, `streetOrPoBox`, `postalCode`, `city`) editable (`[REQ-008]`); `district` and `'international'` deferred |
   | `informationBlock` | `{ mode: 'standard', referenceCodes: { all '' }, contactDetails: { all '' }, date: todayIsoDate }` | `'standard'` editable (`[REQ-009]`, `[REQ-013]`); `'custom'` later |
   | `textArea.subject` | `''` | Editable (`[REQ-010]`, `[REQ-013]`) |
   | `textArea.subjectBold` | `true` | Fixed `true` (`[REQ-010]`); toggle later |
@@ -193,16 +193,16 @@
   3. **Plain-text normalization (`[CON-001]`, `[REQ-013]`):** Line endings normalize to `\n` (`\r\n` / `\r` → `\n`). Single-line fields strip line breaks. In `letterBody`, consecutive blank lines (`\n{3,}`) collapse to a single blank line (`\n\n`) on render, and leading/trailing blank lines are ignored.
   4. **Optional elements (empty-collapse vs. explicit flags):** Empty strings (`''`) and empty arrays (`[]`) represent omitted optional elements (`endorsements`, `subject`, `salutation`, `complimentaryClose`, `companyName`, `signers`, `enclosureNote.items`, `distributionNote.items`, empty `informationBlock` entries/groups) without redundant `enabled` booleans. Explicit mode/boolean flags are reserved for auto-derived or non-text elements (`returnAddress`, `pageMarks`, `handwrittenSignature`).
   5. **Auto `Rücksendeangabe [DOM-007]` composition (`[REQ-007]`):** When `returnAddress.mode === 'auto'`, the rendered line joins the non-empty parts of `[sender.name, sender.streetOrPoBox, [sender.postalCode, sender.city].filter(Boolean).join(' ')]` using `' · '` (when `delimiter === '·'`) or `', '` (when `delimiter === ','`). If all parts are empty, no return address line is rendered.
-  6. **Endorsement zone capacity (`[REQ-007]`):** `(renderedReturnAddressLine !== '' ? 1 : 0) + nonEmptyEndorsements.length <= 5`.
+  6. **Endorsement zone capacity (`[REQ-007]`):** Total rendered visual lines (wrapping within `80 mm`) MUST NOT exceed `5` (`<= 4` visual lines for endorsements when `renderedReturnAddressLine !== ''`).
   7. **Recipient address zone order & capacity (`[REQ-008]`):**
      - `mode === 'domestic'`: renders non-empty lines strictly in order `[...addresseeLines, district, streetOrPoBox, [postalCode, city].filter(Boolean).join(' ')]`.
      - `mode === 'international'`: renders non-empty lines strictly in order `[...lines, country.toUpperCase()]`.
-     - In both modes, blank lines are disallowed and total rendered lines MUST NOT exceed `6`.
+     - In both modes, blank lines are disallowed and total rendered visual lines (wrapping within `80 mm`) MUST NOT exceed `6`.
   8. **Information block (`[REQ-009]`):**
      - `mode === 'standard'` projects to at most `3` groups in canonical DIN 5008 order (`referenceCodes`, `contactDetails`, `date`), omitting empty entries and empty groups.
      - `mode === 'custom'` renders non-empty `groups` (ignoring entries with both empty `label` and empty `value`), separated by `1` blank line between populated groups.
      - In `mode === 'standard'`, `date`, `yourMessageDate`, and `ourMessageDate` MUST be either `''` or a valid ISO 8601 calendar date (`YYYY-MM-DD`).
      - Print filename date (`[REQ-016]`) reads `informationBlock.date` in `'standard'` mode, or the first `'Datum'` entry matching `YYYY-MM-DD` in `'custom'` mode (falling back to empty date).
   9. **Page numbering (`[DOM-025]`):** Rendered if and only if total page count `> 1` (never rendered on single-page letters). Format `'pageOfTotal'` renders `"Seite <n> von <total>"`; `'ellipsisAndDashes'` renders `"..."` on page 1 and `"- <n> -"` on pages `2..total`.
-  10. **Signature block (`[DOM-014]`, `[REQ-010]`):** When `handwrittenSignature === true`, `signatureSpaceLines >= 3` (integer). `prefixPosition` applies uniformly at the `signatureBlock` level across all signers; in a multi-signer horizontal grid, each signer occupies their own column cell so `'aboveSignature'` places each signer's `prefix` in their own column directly above their signature space, while `'inline'` prefixes their printed `name` below the signature space.
+  10. **Signature block (`[DOM-014]`, `[REQ-010]`):** When `handwrittenSignature === true`, `signatureSpaceLines >= 3` (integer), and whenever `complimentaryClose` is non-empty those `signatureSpaceLines` blank lines are reserved below `complimentaryClose` even if all signer names are empty. `prefixPosition` applies uniformly at the `signatureBlock` level across all signers; in a multi-signer horizontal grid, each signer occupies their own column cell so `'aboveSignature'` places each signer's `prefix` in their own column directly above their signature space, while `'inline'` prefixes their printed `name` below the signature space.
   11. **Omitted zones in `v1`:** `letterhead [DOM-004]`, `footer [DOM-024]` / `businessDetails [DOM-017]`, and `promotionalElements [DOM-022]` are omitted in M1 and will extend `Letter` additively in future milestones.
