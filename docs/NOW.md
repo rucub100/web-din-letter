@@ -2,24 +2,28 @@
 
 **Updated:** 2026-12-30  
 **Branch:** `feat/spec-first`  
-**Phase:** `03-architecture/contracts/` (`DAT-001..003` done → next: `DAT-004`) & `04-testing`  
+**Phase:** M1 baseline spec complete (`00-context` → `04-testing`) → ready for M1 implementation  
 **Active Milestone:** `[VIS-101]` — M1: Minimal Single-Page Letter
 
 ## Current State
 
-- Done: `00-context` (`VIS`, `DOM`), `01-requirements` (`CON`, `UC`, `REQ`, `NFR`), `02-design` (`DES-001..002`).
-- In progress: `03-architecture` (`ARC-001..002`, `ARC-101`, `ADR-001..003`, `DAT-001..003`).
+- Done: `00-context` (`VIS`, `DOM`), `01-requirements` (`CON`, `UC`, `REQ`, `NFR`), `02-design` (`DES-001..002`), `03-architecture` (`ARC-001..002`, `ARC-101`, `ADR-001..004`, `DAT-001..003`), `04-testing` (`TC-001..013`).
+- Baseline M1 specification (`00-context` → `04-testing`) is complete.
 
 ## Next Steps
 
-1. Author `03-architecture/contracts/` (`DAT-004`: single-page capacity guardrail & store mutation contract for `[REQ-012]`).
-2. Author `04-testing/test-plan.md` (`TC-XXX`) before M1 code.
+1. Start M1 (`[VIS-101]`) implementation slices and automated verification.
 
 ## Open Decisions
 
 - None currently.
 
 ## Recently Completed
+
+- Finalized `04-testing/test-plan.md` (strategy aligned with `ADR-004` + strictly black-box `TC-001..013` covering all M1 requirements, boundary conditions, and recovery flows).
+- Updated `ARC-002` (`03-architecture/overview.md`) with the dev-only verification layout (`tests/unit/`, `tests/e2e/`, `tests/server.js`, `package.json`, `playwright.config.js`).
+- Accepted `ADR-004` (dev-only verification stack: `node:test`, Playwright with numeric `mm` geometry + `toHaveScreenshot()`, `pdfjs-dist`, `@axe-core/playwright`, `tsc --noEmit`, built-in `node:http` static server).
+- Dropped `DAT-004` as unnecessary internal implementation detail (guardrail behavior and component ownership are already covered by `REQ-012` and `ARC-002`).
 
 - Authored `03-architecture/contracts/form-b-geometry.md` (`DAT-002`: Form B geometry, duplex-ready margins, universal 5 mm printable margin, `informationBlock` height cap, continuation top margin, and typography constants) and `03-architecture/contracts/font-catalog.md` (`DAT-003`: bundled static WOFF2 font catalog).
 - Authored `03-architecture/contracts/letter-model.md` (`DAT-001`: versioned `Letter` document schema with defaults and invariants) and aligned `REQ-007` and `REQ-013`.
