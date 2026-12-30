@@ -31,17 +31,22 @@ Suggested unidirectional frontend layout (pure model + `EventTarget` store + coh
 
 ```text
 web-din-letter/
-├── docs/               # Specification & design docs
-├── src/                # Static app published directly to GitHub Pages
-│   ├── index.html      # Entry shell (lang="de")
-│   ├── main.js         # Registers components, wires store and print action
-│   ├── store.js        # Central letter state (native EventTarget)
-│   ├── letter/         # Pure JS (zero DOM): model, Form B geometry, normalization, print filename
-│   ├── components/     # Light-DOM Web Components (authoring sidebar, A4 sheet, viewport guard)
-│   ├── styles/         # UI styles, @font-face, DIN 5008 A4 & @media print CSS
-│   └── fonts/          # Self-hosted static WOFF2 font families + OFL.txt licenses
-├── tests/              # Automated tests (excluded from deployment)
-└── jsconfig.json       # JSDoc // @ts-check configuration (noEmit)
+├── docs/                  # Specification & design docs
+├── src/                   # Static app published directly to GitHub Pages
+│   ├── index.html         # Entry shell (lang="de")
+│   ├── main.js            # Registers components, wires store and print action
+│   ├── store.js           # Central letter state (native EventTarget)
+│   ├── letter/            # Pure JS (zero DOM): model, Form B geometry, normalization, print filename
+│   ├── components/        # Light-DOM Web Components (authoring sidebar, A4 sheet, viewport guard)
+│   ├── styles/            # UI styles, @font-face, DIN 5008 A4 & @media print CSS
+│   └── fonts/             # Self-hosted static WOFF2 font families + OFL.txt licenses
+├── tests/                 # Dev-only verification (excluded from deployment)
+│   ├── unit/              # node:test suites for pure src/letter/ modules
+│   ├── e2e/               # Playwright integration, E2E, visual, PDF & a11y specs (+ snapshots)
+│   └── server.js          # Minimal built-in node:http static server (manual testing & Playwright webServer)
+├── package.json           # Dev-only dependencies & scripts ("type": "module")
+├── playwright.config.js   # Playwright config (browsers, snapshots, webServer)
+└── jsconfig.json          # JSDoc // @ts-check configuration (noEmit)
 ```
 
 - **Unidirectional flow:** Components send edits to `store.js`, which updates state and notifies subscribers via native `EventTarget`.
