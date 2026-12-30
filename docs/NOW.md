@@ -13,10 +13,11 @@
 ## Next Steps
 
 1. Start M1 (`[VIS-101]`) implementation slices and automated verification (`TC-001..012`).
+2. After M1 is feature-complete: set up CI (`typecheck`, `test:unit`, `test:e2e`) and GitHub Pages static deployment (`[ARC-101]`).
 
 ## Open Decisions
 
-- None currently.
+- **UI icons (TODO):** Evaluate whether to self-host an icon set (e.g., Google Material Symbols or inline SVGs, strictly self-hosted per `[NFR-002]` and license-compatible with `AGPL-3.0-or-later` per `[CON-005]`) for UI controls (print, step arrows, viewport warning); may warrant a spec / `ARC-001` update once decided.
 
 ## Recently Completed
 
