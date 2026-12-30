@@ -20,6 +20,7 @@
 
 ## Recently Completed
 
+- Completed pre-M1 spec readiness review and cross-reference reconciliation (`REQ-007..010`, `REQ-012`, `REQ-016`, `UC-001`, `DES-002`, `ARC-002`, `DAT-001`, `TC-001`, `TC-003..007`, `TC-010`): normative `85 mm` `Informationsblock` cap + overflow notices, visual-line wrapping & `6 pt` return-address overflow rules, deterministic Save-as-PDF filename sanitization + `beforeprint`/`afterprint` hook, reserved handwritten signature space when signer name is empty, native `<input type="date">` + unit date validation split, and aligned M1 UI scope.
 - Finalized `04-testing/test-plan.md` (strategy aligned with `ADR-004` + strictly black-box `TC-001..013` covering all M1 requirements, boundary conditions, and recovery flows).
 - Updated `ARC-002` (`03-architecture/overview.md`) with the dev-only verification layout (`tests/unit/`, `tests/e2e/`, `tests/server.js`, `package.json`, `playwright.config.js`).
 - Accepted `ADR-004` (dev-only verification stack: `node:test`, Playwright with numeric `mm` geometry + `toHaveScreenshot()`, `pdfjs-dist`, `@axe-core/playwright`, `tsc --noEmit`, built-in `node:http` static server).

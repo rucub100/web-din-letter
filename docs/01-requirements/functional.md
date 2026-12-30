@@ -79,19 +79,19 @@
 
 ## REQ-007: Endorsement Zone Typography and Line Rules
 
-- **Traces to:** `[UC-001]`, `[VIS-101]`, `[CON-004]`, `[CON-006]`, `[DOM-005]`, `[DOM-006]`, `[DOM-007]`
-- **Statement:** The system SHALL format `Zusatz- und Vermerkzone [DOM-006]` left-aligned and bottom-aligned within its `80 mm × 17.7 mm` bounds at `8 pt` font size and `10 pt` (`≈ 3.53 mm`) line height, permitting at most `5` lines total, with `Rücksendeangabe [DOM-007]` (when present) occupying at most `1` single line above any postal endorsements.
+- **Traces to:** `[UC-001]`, `[VIS-101]`, `[CON-004]`, `[CON-006]`, `[CON-007]`, `[DOM-005]`, `[DOM-006]`, `[DOM-007]`
+- **Statement:** The system SHALL format `Zusatz- und Vermerkzone [DOM-006]` left-aligned and bottom-aligned within its `80 mm × 17.7 mm` bounds at `8 pt` font size and `10 pt` (`≈ 3.53 mm`) line height, permitting at most `5` rendered visual lines total, with `Rücksendeangabe [DOM-007]` (when present) occupying at most `1` single line above any postal endorsements.
 - **Notes / Edge Cases:**
-  - `5 × 10 pt ≈ 17.64 mm ≤ 17.7 mm`. Bottom alignment places occupied lines immediately above `Anschriftzone [DOM-008]` with unused lines remaining blank at the top. When `Rücksendeangabe [DOM-007]` is present (`1` line), at most `4` lines remain for postal endorsements.
+  - `5 × 10 pt ≈ 17.64 mm ≤ 17.7 mm`. Bottom alignment places occupied lines immediately above `Anschriftzone [DOM-008]` with unused lines remaining blank at the top. When `Rücksendeangabe [DOM-007]` is present (`1` line), at most `4` rendered visual lines remain for postal endorsements.
   - **Auto / custom `Rücksendeangabe [DOM-007]`:** `Rücksendeangabe [DOM-007]` may be disabled (`off`), auto-composed from sender address details using a middle dot `'·'` (`U+00B7`, default, formatted as `' · '`) or comma `','` (formatted as `', '`), or entered as custom single-line text.
-  - **Long `Rücksendeangabe [DOM-007]`:** If `Rücksendeangabe [DOM-007]` exceeds the `80 mm` line width at `8 pt`, the system SHALL scale its font size down as far as `6 pt` to fit on a single line.
-  - **Overflow guard:** Content exceeding `5` lines total or the `80 mm` line width SHALL NOT overflow into `Briefkopf [DOM-004]` or `Anschriftzone [DOM-008]`.
+  - **Long `Rücksendeangabe [DOM-007]`:** If `Rücksendeangabe [DOM-007]` exceeds the `80 mm` line width at `8 pt`, the system SHALL scale its font size down as far as `6 pt` to fit on a single line. If it still exceeds `80 mm` at `6 pt`: in `custom` mode, additional input SHALL be rejected or capped with a German capacity notice; in `auto` mode, sender editing SHALL NOT be blocked, and the system SHALL display a German warning and cleanly clip the rendered line within `80 mm` without overflowing the zone.
+  - **Endorsement wrapping & overflow guard:** Long endorsement lines wrap within the `80 mm` width and count rendered visual lines toward the `5`-line cap. Input that would push total rendered visual lines past `5` SHALL be rejected or capped with a German capacity notice, and content SHALL NOT overflow into `Briefkopf [DOM-004]` or `Anschriftzone [DOM-008]`.
 
 ## REQ-008: Recipient Address Zone Typography and Line Rules
 
-- **Traces to:** `[UC-001]`, `[VIS-101]`, `[CON-004]`, `[CON-006]`, `[DOM-005]`, `[DOM-008]`
-- **Statement:** The system SHALL format `Anschriftzone [DOM-008]` left-aligned and top-aligned within its `80 mm × 27.3 mm` bounds using the active base font size capped at `11 pt` (`10 pt` or `11 pt`) and a fixed line height of `4.55 mm` (`≈ 12.90 pt`), permitting at most `6` lines and disallowing blank lines within the recipient address.
-- **Notes / Edge Cases:** `6 × 4.55 mm = 27.3 mm` fills `Anschriftzone [DOM-008]` without overflowing `Anschriftfeld [DOM-005]`. Disallowing blank lines enforces the DIN 5008:2020-03 rule against empty lines between street and postal code/city. Content exceeding `6` lines or the `80 mm` line width SHALL NOT overflow outside `Anschriftzone [DOM-008]`.
+- **Traces to:** `[UC-001]`, `[VIS-101]`, `[CON-004]`, `[CON-006]`, `[CON-007]`, `[DOM-005]`, `[DOM-008]`
+- **Statement:** The system SHALL format `Anschriftzone [DOM-008]` left-aligned and top-aligned within its `80 mm × 27.3 mm` bounds using the active base font size capped at `11 pt` (`10 pt` or `11 pt`) and a fixed line height of `4.55 mm` (`≈ 12.90 pt`), permitting at most `6` rendered visual lines and disallowing blank lines within the recipient address.
+- **Notes / Edge Cases:** `6 × 4.55 mm = 27.3 mm` fills `Anschriftzone [DOM-008]` without overflowing `Anschriftfeld [DOM-005]`. Disallowing blank lines enforces the DIN 5008:2020-03 rule against empty lines between street and postal code/city. Long address lines wrap within the `80 mm` width and count rendered visual lines toward the `6`-line cap. Input that would push total rendered visual lines past `6` SHALL be rejected or capped with a German capacity notice, and content SHALL NOT overflow outside `Anschriftzone [DOM-008]`.
 
 ## REQ-009: Information Block Content, Typography, and Layout
 
@@ -104,8 +104,8 @@
     3. Date row: *Datum*
   - **Grouping & collapse:** Populated groups appear in the exact order above with `1` blank line between populated groups; empty fields and empty groups SHALL collapse without blank labels or extra blank lines.
   - **Long values:** If a value (e.g., a long email address) exceeds the remaining width at `10 pt`, the system SHALL scale that value down as far as `8 pt` to fit on one line; if it still exceeds the available width at `8 pt`, it SHALL wrap within the value column (breaking spaceless tokens as needed) and SHALL NOT overflow the `75 mm` width.
-  - **Date format:** ISO 8601 (`YYYY-MM-DD`) for *Datum* as well as date values in *Ihre Nachricht vom* and *Unsere Nachricht vom*.
-  - **Vertical capacity (standard & custom):** `Informationsblock [DOM-009]` SHALL NOT overflow the bottom page boundary (`y ≤ 277 mm`); when a custom `Informationsblock [DOM-009]` is supported in future milestones, it SHALL enforce an upper line limit preventing page overflow.
+  - **Date format:** ISO 8601 (`YYYY-MM-DD`) for *Datum* as well as date values in *Ihre Nachricht vom* and *Unsere Nachricht vom* (empty or valid calendar date only).
+  - **Vertical capacity (standard & custom):** `Informationsblock [DOM-009]` height SHALL NOT exceed `85 mm` (`≈ 20` lines at `12 pt`, capping `y_infoBottom ≤ 135 mm` on `Form B [DOM-003]`) and SHALL NOT overflow the bottom page boundary (`y ≤ 277 mm`). Input or wrapping that would push `Informationsblock [DOM-009]` past `85 mm` SHALL be rejected or capped with a German capacity notice.
 
 ## REQ-010: Text Area Core Structure and Vertical Spacing
 
@@ -123,7 +123,7 @@
   | `Brieftext [DOM-012]` → `Grußformel [DOM-013]` | `1` blank line |
   | `Grußformel [DOM-013]` → printed signer name in `Unterschriftenblock [DOM-014]` | At least `3` blank lines (handwritten signature space; additional blank lines are permitted) |
 
-  - **Vertical spacing collapse:** Adjacent blank-line gaps and omitted/empty elements collapse like CSS vertical margins rather than stacking empty space, except handwritten signature space after `Grußformel [DOM-013]` SHALL reserve at least `3` blank lines.
+  - **Vertical spacing collapse:** Adjacent blank-line gaps and omitted/empty elements collapse like CSS vertical margins rather than stacking empty space, except handwritten signature space after `Grußformel [DOM-013]` SHALL always reserve at least `3` blank lines whenever `Grußformel [DOM-013]` is present and handwritten signature space is active (counting toward the `y ≤ 277 mm` boundary even when the printed signer name in `Unterschriftenblock [DOM-014]` is empty).
 
 ## REQ-011: Small Viewport Notice
 
@@ -133,8 +133,8 @@
 
 ## REQ-012: Single-Page Vertical Capacity Guardrail
 
-- **Traces to:** `[UC-001]`, `[VIS-101]`, `[CON-003]`, `[CON-004]`, `[CON-006]`, `[DOM-009]`, `[DOM-023]`
-- **Statement:** In single-page mode (`[VIS-101]`), the system SHALL enforce the single-page bottom boundary (`y ≤ 277 mm`) across `Informationsblock [DOM-009]` and `Textfeld [DOM-023]` by preventing input or layout changes that would push content beyond one page, and SHALL notify the user when the single-page limit is reached.
+- **Traces to:** `[UC-001]`, `[VIS-101]`, `[CON-003]`, `[CON-004]`, `[CON-006]`, `[CON-007]`, `[DOM-009]`, `[DOM-023]`
+- **Statement:** In single-page mode (`[VIS-101]`), the system SHALL enforce the single-page bottom boundary (`y ≤ 277 mm`) across `Informationsblock [DOM-009]` and `Textfeld [DOM-023]` (including reserved handwritten signature space below `Grußformel [DOM-013]`) by preventing input or layout changes that would push content beyond one page, and SHALL notify the user in German when the single-page limit is reached.
 - **Notes / Edge Cases:**
   - **Typing / pasting:** Additional input (including pasted text) that would push `Informationsblock [DOM-009]` or `Textfeld [DOM-023]` content past `y = 277 mm` SHALL be rejected or capped at the maximum fitting text without overflowing the page.
   - **Indirect overflow (no silent data loss):** The system SHALL NOT silently delete or truncate already-entered content if expanding `Informationsblock [DOM-009]` would push `Textfeld [DOM-023]` past `y = 277 mm`; instead, it SHALL prevent that expansion and inform the user that the single-page capacity would be exceeded.
@@ -173,6 +173,10 @@
 - **Notes / Edge Cases:**
   - **Page margins:** The print representation SHALL use zero outer print-page margins (`@page { size: A4 portrait; margin: 0; }`) so zone coordinates map directly to physical paper coordinates and browser-injected headers/footers do not shift content.
   - **Vector text & marks:** Letter text, `Falzmarken [DOM-019]`, and `Lochmarke [DOM-020]` SHALL remain DOM/CSS text and vector graphics (never rasterized bitmaps), ensuring selectable UTF-8 text and embedded fonts when saved via browser Print-to-PDF.
-  - **Suggested Save-as-PDF filename:** While the print dialog is active, the system SHALL temporarily set the document title to a sanitized filename derived from the letter date (`YYYY-MM-DD`) and `Betreff [DOM-010]` (e.g., `2026-12-29_kuendigung`), falling back to `YYYY-MM-DD_brief` (or `brief` if date is empty), and restore the original page title afterward.
+  - **Suggested Save-as-PDF filename:** While printing is active (whether initiated via the UI print action or browser print such as `Ctrl+P`), the system SHALL temporarily set `document.title` to a sanitized filename derived from the letter date (`YYYY-MM-DD`) and `Betreff [DOM-010]`, and restore the original page title afterward (`afterprint`). Subject sanitization SHALL transliterate German characters (`ä`/`ö`/`ü`/`ß` → `ae`/`oe`/`ue`/`ss`, case-insensitive), strip remaining Unicode diacritics via NFKD normalization, lowercase, replace runs of non-`[a-z0-9]` characters with `'_'`, trim leading and trailing `'_'`, and cap the slug at `60` characters (trimming any trailing `'_'` after truncation). Filename composition:
+    - valid date + non-empty slug → `<YYYY-MM-DD>_<slug>` (e.g., `2026-12-29_kuendigung_mietvertrag`),
+    - valid date + empty slug → `<YYYY-MM-DD>_brief`,
+    - empty date + non-empty slug → `<slug>`,
+    - empty date + empty slug → `brief`.
   - **State preservation:** Completing or canceling the print dialog SHALL NOT alter or clear the in-memory letter state.
   - **Scaling assumption:** Physical `±0.5 mm` accuracy on paper and Save-as-PDF assumes `100%` ("Actual Size") browser print scaling rather than printer "Fit to Page" shrinking.
