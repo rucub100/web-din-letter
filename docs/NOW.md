@@ -1,18 +1,18 @@
 # NOW
 
 **Updated:** 2026-12-30  
-**Branch:** `feat/spec-first`  
-**Phase:** M1 baseline spec complete (`00-context` → `04-testing`) → ready for M1 implementation  
+**Branch:** `main`  
+**Phase:** M1 bootstrap complete → ready for M1 implementation slices  
 **Active Milestone:** `[VIS-101]` — M1: Minimal Single-Page Letter
 
 ## Current State
 
 - Done: `00-context` (`VIS`, `DOM`), `01-requirements` (`CON`, `UC`, `REQ`, `NFR`), `02-design` (`DES-001..002`), `03-architecture` (`ARC-001..002`, `ARC-101`, `ADR-001..004`, `DAT-001..003`), `04-testing` (`TC-001..013`).
-- Baseline M1 specification (`00-context` → `04-testing`) is complete.
+- Bootstrapped dev-only verification stack (`package.json`, `jsconfig.json`, `playwright.config.js`, `tests/server.js`, smoke tests) and initial `src/` skeleton (`src/index.html`, `ARC-002` layout); `typecheck`, `test:unit`, `test:e2e`, and `serve` all pass.
 
 ## Next Steps
 
-1. Start M1 (`[VIS-101]`) implementation slices and automated verification.
+1. Start M1 (`[VIS-101]`) implementation slices and automated verification (`TC-001..012`).
 
 ## Open Decisions
 
@@ -20,6 +20,7 @@
 
 ## Recently Completed
 
+- Bootstrapped local dev/test harness and `src/` skeleton (`package.json`, `.gitignore`, `jsconfig.json`, `playwright.config.js`, `tests/server.js` serving `/web-din-letter/`, `src/index.html`, `ARC-002` folders, and unit/E2E smoke tests), and documented local dev setup in `README.md`.
 - Completed pre-M1 spec readiness review and cross-reference reconciliation (`REQ-007..010`, `REQ-012`, `REQ-016`, `UC-001`, `DES-002`, `ARC-002`, `DAT-001`, `TC-001`, `TC-003..007`, `TC-010`): normative `85 mm` `Informationsblock` cap + overflow notices, visual-line wrapping & `6 pt` return-address overflow rules, deterministic Save-as-PDF filename sanitization + `beforeprint`/`afterprint` hook, reserved handwritten signature space when signer name is empty, native `<input type="date">` + unit date validation split, and aligned M1 UI scope.
 - Finalized `04-testing/test-plan.md` (strategy aligned with `ADR-004` + strictly black-box `TC-001..013` covering all M1 requirements, boundary conditions, and recovery flows).
 - Updated `ARC-002` (`03-architecture/overview.md`) with the dev-only verification layout (`tests/unit/`, `tests/e2e/`, `tests/server.js`, `package.json`, `playwright.config.js`).
