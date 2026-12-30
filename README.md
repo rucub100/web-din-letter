@@ -1,9 +1,9 @@
 # web-din-letter
 
-Web application for creating **DIN 5008** compliant letters.
+Web application for creating **DIN 5008**-compliant letters.
 
-> **Status (`feat/spec-first`):** Spec-first rewrite in progress.  
-> **Live Demo (previous version):** https://rucub100.github.io/web-din-letter/
+> **Status:** Rewrite in progress (M1 baseline specification complete).  
+> **Live Demo (previous version):** <https://rucub100.github.io/web-din-letter/>
 
 ## Documentation
 
@@ -17,7 +17,30 @@ Active work items are tracked via GitHub Issues linked to the corresponding item
 
 ## Development
 
-TBD — setup instructions will be added once the initial spec and architecture ([`docs/03-architecture/overview.md`](docs/03-architecture/overview.md)) are in place.
+The application in `src/` is a zero-build static site (vanilla HTML, CSS, ES Modules, Light-DOM Web Components, and JSDoc). Node.js and `package.json` are strictly dev-only for local serving and automated verification (see [`docs/03-architecture/overview.md`](docs/03-architecture/overview.md) and [`docs/03-architecture/adr/004-dev-only-verification-stack.md`](docs/03-architecture/adr/004-dev-only-verification-stack.md)).
+
+### Prerequisites
+
+- Node.js `>= 22.13` (includes `node:test` and `node:http`)
+
+### Setup
+
+```sh
+npm install
+npx playwright install
+```
+
+### Commands
+
+| Command | Description |
+| --- | --- |
+| `npm run serve` | Start the local static server (`tests/server.js`) serving `src/` |
+| `npm run typecheck` | Run JSDoc static type checking (`tsc --noEmit -p jsconfig.json`) |
+| `npm run test:unit` | Run pure unit tests under `tests/unit/` via `node:test` |
+| `npm run test:e2e` | Run Playwright integration, E2E, visual, PDF, and accessibility specs |
+| `npm test` | Run `typecheck`, `test:unit`, and `test:e2e` in sequence |
+
+See [`docs/04-testing/test-plan.md`](docs/04-testing/test-plan.md) for the verification strategy and manual physical print checks.
 
 ## License
 
