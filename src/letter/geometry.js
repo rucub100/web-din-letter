@@ -206,6 +206,18 @@ export function getTextAreaBottomLimitMm(geometry = FORM_B_GEOMETRY) {
 }
 
 /**
+ * Computes active Anschriftzone font size in pt, capped at 11 pt ([REQ-008], [DAT-002]).
+ *
+ * @param {BaseFontSizePt} [baseFontSizePt=TYPOGRAPHY_RULES.defaultBaseFontSizePt]
+ * @returns {number}
+ */
+export function getRecipientAddressFontSizePt(
+  baseFontSizePt = TYPOGRAPHY_RULES.defaultBaseFontSizePt,
+) {
+  return Math.min(baseFontSizePt, TYPOGRAPHY_RULES.recipientAddressZone.maxFontSizePt);
+}
+
+/**
  * Computes active Textfeld line height in mm (`baseFontSizePt * lineHeightFactor * MM_PER_PT`).
  *
  * @param {BaseFontSizePt} [baseFontSizePt=TYPOGRAPHY_RULES.defaultBaseFontSizePt]

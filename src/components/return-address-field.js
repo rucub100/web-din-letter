@@ -11,6 +11,9 @@ import {
   createSegmentedControl,
   createTextField,
   findLongestFittingPrefix,
+  restoreControlValueWithCaret,
+  setControlLimitState,
+  triggerControlShake,
   updateInlineNotice,
 } from "./form-controls.js";
 
@@ -279,6 +282,7 @@ export class ReturnAddressField extends HTMLElement {
     }
 
     this.#transientNotice = null;
+    setControlLimitState(this.#customInput, false);
 
     /** @type {ReturnAddress} */
     const nextReturnAddress =
@@ -327,12 +331,15 @@ export class ReturnAddressField extends HTMLElement {
     const maxLines = TYPOGRAPHY_RULES.endorsementZone.maxLines;
 
     if (nextText.trim() !== "" && endorsementVisualLines >= maxLines) {
-      input.value = prevText;
+      restoreControlValueWithCaret(input, prevText, nextText, prevText);
       this.#transientNotice = {
         tone: "danger",
         text: "Die Rücksendeangabe passt nicht mehr in die Zusatz- und Vermerkzone, da bereits alle 5 Zeilen belegt sind.",
       };
       this.#renderNotice(letter);
+      setControlLimitState(input, true, this.#noticeEl?.id);
+      triggerControlShake(input);
+      this.#sheet?.pulseZoneLimit("endorsementZone");
       return;
     }
 
@@ -342,25 +349,36 @@ export class ReturnAddressField extends HTMLElement {
       }
       this.#lastCustomText = nextText;
       this.#transientNotice = null;
+      setControlLimitState(input, false);
       this.#commitReturnAddress({ mode: "custom", text: nextText });
       return;
     }
 
-    const isAppendOrEmpty = prevText === "" || nextText.startsWith(prevText);
-    const acceptedText = isAppendOrEmpty
+    const prevLen = Array.from(prevText).length;
+    const nextLen = Array.from(nextText).length;
+    const isBulkAppend =
+      prevText === "" ||
+      (nextText.startsWith(prevText) && nextLen - prevLen > 1);
+    const acceptedText = isBulkAppend
       ? findLongestFittingPrefix(
           nextText,
-          Array.from(prevText).length,
+          prevLen,
           (prefix) => this.#measureReturnAddressFit(prefix).fits,
         )
       : prevText;
 
-    input.value = acceptedText;
+    restoreControlValueWithCaret(input, prevText, nextText, acceptedText);
     this.#lastCustomText = acceptedText;
     this.#transientNotice = {
       tone: "danger",
-      text: "Die Rücksendeangabe überschreitet auch bei 6 pt die Breite von 80 mm. Weitere Eingaben wurden nicht übernommen.",
+      text:
+        acceptedText !== prevText
+          ? "Die Rücksendeangabe überschreitet auch bei 6 pt die Breite von 80 mm. Der eingefügte Text wurde gekürzt."
+          : "Die Rücksendeangabe überschreitet auch bei 6 pt die Breite von 80 mm. Weitere Eingaben wurden nicht übernommen.",
     };
+    setControlLimitState(input, true, this.#noticeEl?.id);
+    triggerControlShake(input);
+    this.#sheet?.pulseZoneLimit("endorsementZone");
 
     if (acceptedText !== prevText) {
       this.#commitReturnAddress({ mode: "custom", text: acceptedText });

@@ -7,6 +7,7 @@ import {
   FORM_B_GEOMETRY,
   MM_PER_PT,
   TYPOGRAPHY_RULES,
+  getRecipientAddressFontSizePt,
   getTextAreaBottomLimitMm,
   getTextAreaLineHeightMm,
   getTextAreaTopMm,
@@ -71,7 +72,7 @@ describe("Form B geometry & typography contracts ([DAT-002], [CON-006], [TC-001]
       ptToMm(TYPOGRAPHY_RULES.endorsementZone.lineHeightPt);
     assert.ok(endorsementMaxHeightMm <= FORM_B_GEOMETRY.endorsementZone.heightMm);
 
-    // 6 x 4.55 mm = 27.3 mm (Anschriftzone)
+    // 6 x 4.55 mm = 27.3 mm (Anschriftzone) & font size capped at 11 pt
     const recipientMaxHeightMm =
       TYPOGRAPHY_RULES.recipientAddressZone.maxLines *
       TYPOGRAPHY_RULES.recipientAddressZone.lineHeightMm;
@@ -79,6 +80,10 @@ describe("Form B geometry & typography contracts ([DAT-002], [CON-006], [TC-001]
       Math.abs(recipientMaxHeightMm - FORM_B_GEOMETRY.recipientAddressZone.heightMm) <
         1e-9,
     );
+    assert.equal(getRecipientAddressFontSizePt(10), 10);
+    assert.equal(getRecipientAddressFontSizePt(11), 11);
+    assert.equal(getRecipientAddressFontSizePt(12), 11);
+    assert.equal(getRecipientAddressFontSizePt(), 11);
 
     // Endorsement + recipient sub-zones partition the 45 mm Anschriftfeld contiguously
     assert.equal(

@@ -1,16 +1,19 @@
 // @ts-check
 
 import { getFontCssStack } from "../letter/fonts.js";
-import { FORM_B_GEOMETRY } from "../letter/geometry.js";
+import { FORM_B_GEOMETRY, TYPOGRAPHY_RULES } from "../letter/geometry.js";
 import { renderEndorsementZone } from "./sheet-endorsement-zone.js";
 import {
   countEndorsementVisualLines,
+  countRecipientVisualLines,
   countVisualLines,
   measureReturnAddressFit,
   measureSingleLineFit,
 } from "./sheet-measure.js";
+import { renderRecipientAddressZone } from "./sheet-recipient-zone.js";
 
 /** @typedef {import('../letter/model.js').Letter} Letter */
+/** @typedef {import('../letter/types.js').BaseFontSizePt} BaseFontSizePt */
 /** @typedef {import('../store.js').LetterStore} LetterStore */
 /** @typedef {import('./sheet-measure.js').SingleLineFitOptions} SingleLineFitOptions */
 /** @typedef {import('./sheet-measure.js').SingleLineFitResult} SingleLineFitResult */
@@ -80,6 +83,9 @@ export class LetterSheet extends HTMLElement {
 
   /** @type {ResizeObserver | null} */
   #resizeObserver = null;
+
+  /** @type {Map<SheetZoneName, number>} */
+  #zonePulseTimers = new Map();
 
   /** @type {boolean} */
   #fontsWatchStarted = false;
@@ -160,6 +166,51 @@ export class LetterSheet extends HTMLElement {
     return countEndorsementVisualLines(this.#measureProbe, lines);
   }
 
+  /**
+   * @param {readonly string[]} lines
+   * @param {BaseFontSizePt} [baseFontSizePt]
+   * @returns {number}
+   */
+  countRecipientVisualLines(lines, baseFontSizePt) {
+    const resolvedBaseFontSizePt =
+      baseFontSizePt ??
+      this.#store?.getLetter().typography.baseFontSizePt ??
+      TYPOGRAPHY_RULES.defaultBaseFontSizePt;
+    return countRecipientVisualLines(
+      this.#measureProbe,
+      lines,
+      resolvedBaseFontSizePt,
+    );
+  }
+
+  /**
+   * Briefly highlights a preview zone border to visually connect a form
+   * capacity limit to its DIN 5008 physical zone (preview-only, stripped in print).
+   *
+   * @param {SheetZoneName} zoneName
+   */
+  pulseZoneLimit(zoneName) {
+    const zoneEl = this.#zones.get(zoneName);
+    if (!zoneEl) {
+      return;
+    }
+
+    const existingTimer = this.#zonePulseTimers.get(zoneName);
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+    }
+
+    zoneEl.classList.remove("sheet-zone--limit-pulse");
+    void zoneEl.offsetWidth;
+    zoneEl.classList.add("sheet-zone--limit-pulse");
+
+    const timer = window.setTimeout(() => {
+      zoneEl.classList.remove("sheet-zone--limit-pulse");
+      this.#zonePulseTimers.delete(zoneName);
+    }, 900);
+    this.#zonePulseTimers.set(zoneName, timer);
+  }
+
   connectedCallback() {
     if (!this.#initialized) {
       this.#buildDom();
@@ -183,6 +234,10 @@ export class LetterSheet extends HTMLElement {
     this.#detachStore();
     this.#resizeObserver?.disconnect();
     this.#resizeObserver = null;
+    for (const timer of this.#zonePulseTimers.values()) {
+      window.clearTimeout(timer);
+    }
+    this.#zonePulseTimers.clear();
   }
 
   #buildDom() {
@@ -350,6 +405,11 @@ export class LetterSheet extends HTMLElement {
     const endorsementZone = this.#zones.get("endorsementZone");
     if (endorsementZone) {
       renderEndorsementZone(endorsementZone, this.#measureProbe, letter);
+    }
+
+    const recipientZone = this.#zones.get("recipientAddressZone");
+    if (recipientZone) {
+      renderRecipientAddressZone(recipientZone, letter);
     }
   }
 

@@ -157,16 +157,26 @@ export function projectReturnAddress(sender, returnAddress) {
 }
 
 /**
+ * Splits plain-text multi-line input into non-empty trimmed lines (UTF-8, REQ-013).
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function parsePlainTextLines(text) {
+  return normalizeLineEndings(text)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+/**
  * Splits plain-text endorsement input into non-empty trimmed lines (DOM-006).
  *
  * @param {string} text
  * @returns {string[]}
  */
 export function parseEndorsementsText(text) {
-  return normalizeLineEndings(text)
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+  return parsePlainTextLines(text);
 }
 
 /**

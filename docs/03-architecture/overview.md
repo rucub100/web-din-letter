@@ -39,7 +39,7 @@ web-din-letter/
 │   ├── store.js           # Central letter state (native EventTarget, immutable snapshots)
 │   ├── letter/            # Pure JS (zero DOM): types, model, Form B geometry, fonts, normalization, print filename
 │   ├── utils/             # Pure shared helpers (zero DOM): local ISO date formatting, deepFreeze
-│   ├── components/        # Light-DOM Web Components (UI primitives: ui-button, ui-tabs, icons, form-controls; shell & forms: authoring-sidebar, address-tab, sender-section, return-address-field, endorsements-field, viewport-guard; A4 sheet: letter-sheet, sheet-measure, sheet-endorsement-zone)
+│   ├── components/        # Light-DOM Web Components
 │   ├── styles/            # UI styles, @font-face, DIN 5008 A4 & @media print CSS
 │   └── fonts/             # Self-hosted static WOFF2 font families + OFL.txt licenses
 ├── tests/                 # Dev-only verification (excluded from deployment)

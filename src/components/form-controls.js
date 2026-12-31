@@ -1,8 +1,12 @@
 // @ts-check
 
-import { sanitizeSingleLine } from "../letter/normalize.js";
+import {
+  normalizeLineEndings,
+  sanitizeSingleLine,
+} from "../letter/normalize.js";
 
 /** @typedef {{ tone: 'warning' | 'danger', text: string }} InlineNotice */
+/** @typedef {'neutral' | 'warning' | 'danger'} CounterTone */
 
 /**
  * @typedef {Object} SegmentedOption
@@ -30,6 +34,27 @@ export function handleSingleLinePaste(event, input) {
   const end = input.selectionEnd ?? input.value.length;
   input.setRangeText(sanitized, start, end, "end");
   input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/**
+ * Normalizes pasted clipboard text for multi-line `<textarea>` controls to
+ * plain UTF-8 text with normalized `\n` line endings (REQ-013).
+ *
+ * @param {ClipboardEvent} event
+ * @param {HTMLTextAreaElement} textarea
+ */
+export function handleMultiLinePaste(event, textarea) {
+  const plainText = event.clipboardData?.getData("text/plain");
+  if (plainText === undefined) {
+    return;
+  }
+
+  event.preventDefault();
+  const normalized = normalizeLineEndings(plainText);
+  const start = textarea.selectionStart ?? textarea.value.length;
+  const end = textarea.selectionEnd ?? textarea.value.length;
+  textarea.setRangeText(normalized, start, end, "end");
+  textarea.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 /**
@@ -124,14 +149,17 @@ export function createTextField(config) {
 }
 
 /**
- * Builds a labeled plain-text `<textarea>` field.
+ * Builds a labeled plain-text `<textarea>` field with optional header accessory (e.g. line counter).
  *
  * @param {{
  *   id: string,
  *   label: string,
  *   rows?: number,
  *   placeholder?: string,
+ *   headerEnd?: HTMLElement,
  *   onInput: (textarea: HTMLTextAreaElement) => void,
+ *   onKeyDown?: (event: KeyboardEvent, textarea: HTMLTextAreaElement) => void,
+ *   onBlur?: (textarea: HTMLTextAreaElement) => void,
  * }} config
  * @returns {{ wrapper: HTMLDivElement, textarea: HTMLTextAreaElement }}
  */
@@ -151,9 +179,28 @@ export function createTextareaField(config) {
   if (config.placeholder) {
     textarea.placeholder = config.placeholder;
   }
+  textarea.addEventListener("paste", (event) =>
+    handleMultiLinePaste(event, textarea),
+  );
   textarea.addEventListener("input", () => config.onInput(textarea));
+  if (config.onKeyDown) {
+    const onKeyDown = config.onKeyDown;
+    textarea.addEventListener("keydown", (event) => onKeyDown(event, textarea));
+  }
+  if (config.onBlur) {
+    const onBlur = config.onBlur;
+    textarea.addEventListener("blur", () => onBlur(textarea));
+  }
 
-  wrapper.append(label, textarea);
+  if (config.headerEnd) {
+    const header = document.createElement("div");
+    header.className = "form-field__header";
+    header.append(label, config.headerEnd);
+    wrapper.append(header, textarea);
+  } else {
+    wrapper.append(label, textarea);
+  }
+
   return { wrapper, textarea };
 }
 
@@ -236,6 +283,7 @@ export function createSegmentedControl(config) {
  */
 export function createInlineNotice(noticeKey) {
   const notice = document.createElement("p");
+  notice.id = `notice-${noticeKey}`;
   notice.className = "form-notice";
   notice.setAttribute("role", "status");
   notice.setAttribute("aria-live", "polite");
@@ -260,4 +308,157 @@ export function updateInlineNotice(element, notice) {
   }
   element.textContent = notice.text;
   element.className = `form-notice form-notice--${notice.tone}`;
+}
+
+/**
+ * Creates a compact live capacity indicator (e.g. `"2 / 6 Zeilen"`).
+ *
+ * @param {string} counterKey
+ * @returns {HTMLSpanElement}
+ */
+export function createLineCounter(counterKey) {
+  const counter = document.createElement("span");
+  counter.className = "form-counter";
+  counter.dataset["counter"] = counterKey;
+  return counter;
+}
+
+/**
+ * Updates a line counter element's text, tone, and optional tooltip.
+ *
+ * @param {HTMLSpanElement | null} element
+ * @param {number} used
+ * @param {number} max
+ * @param {{ tone?: CounterTone, title?: string }} [options]
+ */
+export function updateLineCounter(element, used, max, options = {}) {
+  if (!element) {
+    return;
+  }
+  const tone = options.tone ?? (used >= max ? "warning" : "neutral");
+  element.textContent = `${used} / ${max} Zeilen`;
+  element.className =
+    tone === "neutral" ? "form-counter" : `form-counter form-counter--${tone}`;
+  if (options.title) {
+    element.title = options.title;
+  } else {
+    element.removeAttribute("title");
+  }
+}
+
+/**
+ * Restores a text control's value and caret position without jumping the cursor
+ * to the end when a mid-string or single-keystroke edit is rejected.
+ *
+ * @param {HTMLInputElement | HTMLTextAreaElement} control
+ * @param {string} prevRaw
+ * @param {string} nextRaw
+ * @param {string} acceptedRaw
+ */
+export function restoreControlValueWithCaret(
+  control,
+  prevRaw,
+  nextRaw,
+  acceptedRaw,
+) {
+  const cursorAfter = control.selectionStart ?? nextRaw.length;
+  control.value = acceptedRaw;
+
+  if (document.activeElement !== control) {
+    return;
+  }
+
+  let nextCaret = acceptedRaw.length;
+  if (acceptedRaw === prevRaw) {
+    const insertedLength = Math.max(0, nextRaw.length - prevRaw.length);
+    nextCaret = Math.max(
+      0,
+      Math.min(prevRaw.length, cursorAfter - insertedLength),
+    );
+  }
+  control.setSelectionRange(nextCaret, nextCaret);
+}
+
+/**
+ * Marks or clears an input's capacity-limit error state and ARIA linkage.
+ *
+ * @param {HTMLInputElement | HTMLTextAreaElement | null} control
+ * @param {boolean} isLimit
+ * @param {string} [describedById]
+ */
+export function setControlLimitState(control, isLimit, describedById) {
+  if (!control) {
+    return;
+  }
+  control.classList.toggle("form-control--limit", isLimit);
+  if (isLimit) {
+    control.setAttribute("aria-invalid", "true");
+    if (describedById) {
+      control.setAttribute("aria-describedby", describedById);
+    }
+  } else {
+    control.removeAttribute("aria-invalid");
+    control.removeAttribute("aria-describedby");
+    control.classList.remove("form-control--shake");
+  }
+}
+
+/**
+ * Triggers a brief peripheral-vision shake nudge on a control whose input was
+ * blocked at capacity (reduced to near-zero under `prefers-reduced-motion`).
+ *
+ * @param {HTMLInputElement | HTMLTextAreaElement | null} control
+ */
+export function triggerControlShake(control) {
+  if (!control) {
+    return;
+  }
+  control.classList.remove("form-control--shake");
+  // Force style recalc so consecutive blocked keystrokes re-trigger the animation.
+  void control.offsetWidth;
+  control.classList.add("form-control--shake");
+  control.addEventListener(
+    "animationend",
+    () => control.classList.remove("form-control--shake"),
+    { once: true },
+  );
+}
+
+/**
+ * Determines whether pressing `Enter` in a capped `<textarea>` would exceed
+ * `allowedLines` (either by splitting a line past the cap or by opening an
+ * unusable empty line when already at capacity).
+ *
+ * @param {HTMLTextAreaElement} textarea
+ * @param {(candidateRaw: string) => number} countVisualLines
+ * @param {number} allowedLines
+ * @returns {boolean}
+ */
+export function wouldEnterExceedLineCap(
+  textarea,
+  countVisualLines,
+  allowedLines,
+) {
+  const value = textarea.value;
+  const start = textarea.selectionStart ?? value.length;
+  const end = textarea.selectionEnd ?? value.length;
+  const before = value.slice(0, start);
+  const after = value.slice(end);
+
+  const withNewLine = `${before}\n${after}`;
+  if (countVisualLines(withNewLine) > allowedLines) {
+    return true;
+  }
+
+  const beforeLineStart = before.lastIndexOf("\n") + 1;
+  const afterLineEnd = after.indexOf("\n");
+  const currentLineBefore = before.slice(beforeLineStart);
+  const currentLineAfter =
+    afterLineEnd === -1 ? after : after.slice(0, afterLineEnd);
+
+  if (currentLineBefore.trim() === "" || currentLineAfter.trim() === "") {
+    return countVisualLines(`${before}\nX${after}`) > allowedLines;
+  }
+
+  return false;
 }

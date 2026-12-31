@@ -158,6 +158,56 @@
   .sheet-recipient-zone {
     width: 80mm;
     height: 27.3mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    font-size: min(var(--sheet-base-font-size), 11pt);
+    line-height: 4.55mm;
+    text-align: left;
+    overflow: hidden;
+  }
+
+  .sheet-recipient-lines {
+    width: 100%;
+  }
+
+  .sheet-recipient-line {
+    margin: 0;
+    font-size: inherit;
+    line-height: 4.55mm;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* Preview-only subtle zone pulse when a sidebar capacity limit blocks input */
+  .sheet-zone--limit-pulse {
+    outline: 0.4mm solid var(--color-danger-border);
+    outline-offset: 0.3mm;
+    background-color: rgb(209 67 67 / 0.06);
+    animation: sheet-zone-limit-pulse 900ms ease-out forwards;
+  }
+
+  @keyframes sheet-zone-limit-pulse {
+    0% {
+      outline-color: var(--color-danger-border);
+      background-color: rgb(209 67 67 / 0.08);
+    }
+    70% {
+      outline-color: var(--color-danger-border);
+      background-color: rgb(209 67 67 / 0.05);
+    }
+    100% {
+      outline-color: transparent;
+      background-color: transparent;
+    }
+  }
+
+  @media print {
+    .sheet-zone--limit-pulse {
+      outline: none !important;
+      background-color: transparent !important;
+      animation: none !important;
+    }
   }
 
   /* DOM-009: Informationsblock (x = 125 mm, y = 50 mm, width 75 mm, min-height 40 mm -> y >= 90 mm) */

@@ -10,6 +10,7 @@ import {
   normalizeLetterBody,
   normalizeLineEndings,
   parseEndorsementsText,
+  parsePlainTextLines,
   projectEndorsements,
   projectInformationBlock,
   projectRecipientAddressLines,
@@ -135,6 +136,10 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
   });
 
   it("projects Zusatz- und Vermerkzone endorsements (DOM-006) without blank lines", () => {
+    assert.deepEqual(
+      parsePlainTextLines("  Zeile 1 \r\n\r\n  Zeile 2\u2028Zeile 3\n  "),
+      ["Zeile 1", "Zeile 2", "Zeile 3"],
+    );
     assert.deepEqual(
       parseEndorsementsText("  Einschreiben \r\n\r\n  Persönlich\u2028Nicht nachsenden\n  "),
       ["Einschreiben", "Persönlich", "Nicht nachsenden"],

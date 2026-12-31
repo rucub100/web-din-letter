@@ -1,6 +1,12 @@
 // @ts-check
 
-import { FORM_B_GEOMETRY, TYPOGRAPHY_RULES } from "../letter/geometry.js";
+import {
+  FORM_B_GEOMETRY,
+  getRecipientAddressFontSizePt,
+  TYPOGRAPHY_RULES,
+} from "../letter/geometry.js";
+
+/** @typedef {import('../letter/types.js').BaseFontSizePt} BaseFontSizePt */
 
 /**
  * @typedef {Object} SingleLineFitOptions
@@ -173,5 +179,26 @@ export function countEndorsementVisualLines(probe, lines) {
     widthMm: FORM_B_GEOMETRY.endorsementZone.widthMm,
     fontSizePt: TYPOGRAPHY_RULES.endorsementZone.fontSizePt,
     lineHeightCss: `${TYPOGRAPHY_RULES.endorsementZone.lineHeightPt}pt`,
+  });
+}
+
+/**
+ * Counts rendered visual lines of DOM-008 recipient address lines within 80 mm
+ * at `min(baseFontSizePt, 11 pt)` and fixed `4.55 mm` line height (REQ-008, DAT-002).
+ *
+ * @param {HTMLElement | null} probe
+ * @param {readonly string[]} lines
+ * @param {BaseFontSizePt} [baseFontSizePt=TYPOGRAPHY_RULES.defaultBaseFontSizePt]
+ * @returns {number}
+ */
+export function countRecipientVisualLines(
+  probe,
+  lines,
+  baseFontSizePt = TYPOGRAPHY_RULES.defaultBaseFontSizePt,
+) {
+  return countVisualLines(probe, lines, {
+    widthMm: FORM_B_GEOMETRY.recipientAddressZone.widthMm,
+    fontSizePt: getRecipientAddressFontSizePt(baseFontSizePt),
+    lineHeightCss: `${TYPOGRAPHY_RULES.recipientAddressZone.lineHeightMm}mm`,
   });
 }

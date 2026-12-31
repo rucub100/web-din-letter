@@ -11,6 +11,62 @@
     display: contents;
   }
 
+  recipient-address-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .form-subgroup__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .form-subgroup__title {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.02em;
+    line-height: var(--leading-tight);
+    color: var(--color-text-primary);
+  }
+
+  /* Compact visual-line capacity indicator (e.g. "2 / 6 Zeilen") */
+  .form-counter {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-regular);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-tight);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .form-counter--warning {
+    background-color: var(--color-warning-surface);
+    border-color: var(--color-warning-border);
+    color: var(--color-warning-text);
+    font-weight: var(--weight-bold);
+  }
+
+  .form-counter--danger {
+    background-color: var(--color-danger-surface);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger-text);
+    font-weight: var(--weight-bold);
+  }
+
   .form-stack {
     display: flex;
     flex-direction: column;
@@ -106,6 +162,37 @@
   .form-input:focus-visible,
   .form-textarea:focus-visible {
     border-color: var(--color-focus-ring);
+  }
+
+  .form-control--limit,
+  .form-control--limit:hover:not(:read-only),
+  .form-control--limit:focus-visible {
+    border-color: var(--color-danger-border);
+    background-color: var(--color-danger-surface);
+  }
+
+  .form-control--limit:focus-visible {
+    outline-color: var(--color-danger-border);
+  }
+
+  .form-control--shake {
+    animation: form-limit-shake 220ms ease-in-out;
+  }
+
+  @keyframes form-limit-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-3px);
+    }
+    55% {
+      transform: translateX(3px);
+    }
+    80% {
+      transform: translateX(-2px);
+    }
   }
 
   .form-input--readonly {

@@ -5,6 +5,10 @@ import {
   registerEndorsementsField,
 } from "./endorsements-field.js";
 import {
+  RecipientAddressFields,
+  registerRecipientAddressFields,
+} from "./recipient-address-fields.js";
+import {
   registerReturnAddressField,
   ReturnAddressField,
 } from "./return-address-field.js";
@@ -15,7 +19,8 @@ import { registerSenderSection, SenderSection } from "./sender-section.js";
 
 /**
  * Thin Light-DOM coordinator composing the `Anschrift` tab sections
- * (`<sender-section>`, `<return-address-field>`, and `<endorsements-field>`).
+ * (`<sender-section>`, `<return-address-field>`, `<endorsements-field>`,
+ * and `<recipient-address-fields>`).
  */
 export class AddressTab extends HTMLElement {
   /** @type {LetterStore | null} */
@@ -35,6 +40,9 @@ export class AddressTab extends HTMLElement {
 
   /** @type {EndorsementsField | null} */
   #endorsementsField = null;
+
+  /** @type {RecipientAddressFields | null} */
+  #recipientAddressFields = null;
 
   /** @returns {LetterStore | null} */
   get store() {
@@ -87,13 +95,22 @@ export class AddressTab extends HTMLElement {
     const endorsementsField = /** @type {EndorsementsField} */ (
       document.createElement("endorsements-field")
     );
+    const recipientAddressFields = /** @type {RecipientAddressFields} */ (
+      document.createElement("recipient-address-fields")
+    );
 
-    addressFieldset.append(legend, returnAddressField, endorsementsField);
+    addressFieldset.append(
+      legend,
+      returnAddressField,
+      endorsementsField,
+      recipientAddressFields,
+    );
     stack.append(senderSection, addressFieldset);
 
     this.#senderSection = senderSection;
     this.#returnAddressField = returnAddressField;
     this.#endorsementsField = endorsementsField;
+    this.#recipientAddressFields = recipientAddressFields;
     this.replaceChildren(stack);
   }
 
@@ -109,6 +126,10 @@ export class AddressTab extends HTMLElement {
       this.#endorsementsField.store = this.#store;
       this.#endorsementsField.sheet = this.#sheet;
     }
+    if (this.#recipientAddressFields) {
+      this.#recipientAddressFields.store = this.#store;
+      this.#recipientAddressFields.sheet = this.#sheet;
+    }
   }
 }
 
@@ -116,6 +137,7 @@ export function registerAddressTab() {
   registerSenderSection();
   registerReturnAddressField();
   registerEndorsementsField();
+  registerRecipientAddressFields();
   if (!customElements.get("address-tab")) {
     customElements.define("address-tab", AddressTab);
   }

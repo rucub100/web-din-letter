@@ -66,13 +66,15 @@ test.describe("Endorsement zone typography, Rücksendeangabe & 5-line overflow g
     await expect(autoPreview).toHaveValue("");
     await expect(returnAddressLocator).toHaveCount(0);
 
+    const senderGroup = page.getByRole("group", { name: "Absenderangaben" });
+
     // Fill sender fields -> live auto-composition with default middle-dot delimiter (' · ')
-    await page.getByLabel("Name / Bezeichnung").fill("Erika Mustermann");
-    await page
+    await senderGroup.getByLabel("Name / Bezeichnung").fill("Erika Mustermann");
+    await senderGroup
       .getByLabel("Straße und Hausnummer / Postfach")
       .fill("Musterstraße 12");
-    await page.getByLabel("Postleitzahl").fill("10115");
-    await page.getByLabel("Ort").fill("Berlin");
+    await senderGroup.getByLabel("Postleitzahl").fill("10115");
+    await senderGroup.getByLabel("Ort").fill("Berlin");
 
     const expectedDot = "Erika Mustermann · Musterstraße 12 · 10115 Berlin";
     await expect(autoPreview).toHaveValue(expectedDot);
@@ -192,15 +194,17 @@ test.describe("Endorsement zone typography, Rücksendeangabe & 5-line overflow g
     const returnAddressLocator = page.locator('[data-element="returnAddress"]');
     const returnNotice = page.locator('[data-notice="returnAddress"]');
 
+    const senderGroup = page.getByRole("group", { name: "Absenderangaben" });
+
     // 1. Auto mode: moderately long sender (> 80 mm at 8 pt, fits between 6 pt and 8 pt)
-    await page
+    await senderGroup
       .getByLabel("Name / Bezeichnung")
       .fill("Dr. Maximiliane Musterfrau-Weber");
-    await page
+    await senderGroup
       .getByLabel("Straße und Hausnummer / Postfach")
       .fill("Hauptstraße 128");
-    await page.getByLabel("Postleitzahl").fill("80331");
-    await page.getByLabel("Ort").fill("München");
+    await senderGroup.getByLabel("Postleitzahl").fill("80331");
+    await senderGroup.getByLabel("Ort").fill("München");
 
     await expect(returnAddressLocator).toBeVisible();
     const shrunkMetrics = await returnAddressLocator.evaluate((el) => ({
@@ -249,7 +253,7 @@ test.describe("Endorsement zone typography, Rücksendeangabe & 5-line overflow g
 
     // Shortening sender clears the auto warning automatically
     await nameInput.fill("Erika Mustermann");
-    await page.getByLabel("Straße und Hausnummer / Postfach").fill("Weg 1");
+    await senderGroup.getByLabel("Straße und Hausnummer / Postfach").fill("Weg 1");
     await expect(returnNotice).toHaveText("");
 
     // 3. Custom mode: input > 80 mm at 6 pt is capped/rejected with German notice and zero overflow
@@ -287,13 +291,18 @@ test.describe("Endorsement zone typography, Rücksendeangabe & 5-line overflow g
   test("counts wrapped endorsement visual lines up to 5 (4 with return address), blocks overflow, and protects mode switches", async ({
     page,
   }) => {
+    const senderGroup = page.getByRole("group", { name: "Absenderangaben" });
     const endorsementsInput = page.getByLabel("Zusätze und Vermerke");
+    const endorsementsCounter = page.locator('[data-counter="endorsements"]');
     const endorsementsNotice = page.locator('[data-notice="endorsements"]');
     const returnNotice = page.locator('[data-notice="returnAddress"]');
 
+    await expect(endorsementsCounter).toHaveText("0 / 5 Zeilen");
+
     // 1. With active return address (1 line), max 4 endorsement visual lines allowed
-    await page.getByLabel("Name / Bezeichnung").fill("Erika Mustermann");
-    await page.getByLabel("Ort").fill("Berlin");
+    await senderGroup.getByLabel("Name / Bezeichnung").fill("Erika Mustermann");
+    await senderGroup.getByLabel("Ort").fill("Berlin");
+    await expect(endorsementsCounter).toHaveText("0 / 4 Zeilen");
 
     // Enter 3 lines where line 1 wraps into 2 visual lines -> total 4 endorsement visual lines (5 total with return address)
     const wrappedFourVisualLines = [
@@ -302,6 +311,7 @@ test.describe("Endorsement zone typography, Rücksendeangabe & 5-line overflow g
       "Vertraulich",
     ].join("\n");
     await endorsementsInput.fill(wrappedFourVisualLines);
+    await expect(endorsementsCounter).toHaveText("4 / 4 Zeilen");
 
     const visualLineCountWithReturn = await page.evaluate(() => {
       const sheet = /** @type {any} */ (document.querySelector("letter-sheet"));
@@ -312,6 +322,15 @@ test.describe("Endorsement zone typography, Rücksendeangabe & 5-line overflow g
     });
     expect(visualLineCountWithReturn).toBe(4);
     await expect(endorsementsNotice).toHaveText("");
+
+    // Pressing Enter at the 4-line cap is blocked immediately without corrupting the last line
+    await endorsementsInput.focus();
+    await endorsementsInput.press("End");
+    await endorsementsInput.press("Enter");
+    await expect(endorsementsInput).toHaveValue(wrappedFourVisualLines);
+    await expect(endorsementsInput).toHaveAttribute("aria-invalid", "true");
+    await expect(endorsementsNotice).toBeVisible();
+    await expect(endorsementsNotice).toContainText("Maximal 5 Zeilen");
 
     // Attempt to add a 5th endorsement visual line -> rejected/capped with German notice
     await endorsementsInput.fill(`${wrappedFourVisualLines}\nZusätzliche Zeile`);
@@ -402,13 +421,13 @@ test.describe("Endorsement zone typography, Rücksendeangabe & 5-line overflow g
 
     // 4. Auto mode with empty sender + 5 endorsement lines -> typing sender does not block,
     // does not delete endorsements, warns in German, suppresses overflow, and restores on shrink
-    await page.getByLabel("Name / Bezeichnung").fill("");
-    await page.getByLabel("Ort").fill("");
+    await senderGroup.getByLabel("Name / Bezeichnung").fill("");
+    await senderGroup.getByLabel("Ort").fill("");
     await endorsementsInput.fill(fiveLines);
     await expect(endorsementsInput).toHaveValue(fiveLines);
 
-    await page.getByLabel("Name / Bezeichnung").fill("Max Mustermann");
-    await expect(page.getByLabel("Name / Bezeichnung")).toHaveValue(
+    await senderGroup.getByLabel("Name / Bezeichnung").fill("Max Mustermann");
+    await expect(senderGroup.getByLabel("Name / Bezeichnung")).toHaveValue(
       "Max Mustermann",
     );
     await expect(endorsementsInput).toHaveValue(fiveLines);
