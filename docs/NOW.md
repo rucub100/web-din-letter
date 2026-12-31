@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-31  
 **Branch:** `main`  
-**Phase:** M1 implementation in progress (domain core + desktop UI shell complete → Form B A4 sheet next)  
+**Phase:** M1 implementation in progress (Form B A4 sheet complete → `Anschrift` tab next)  
 **Active Milestone:** `[VIS-101]` — M1: Minimal Single-Page Letter
 
 ## Current State
@@ -10,11 +10,12 @@
 - Done: `00-context` (`VIS`, `DOM`), `01-requirements` (`CON`, `UC`, `REQ`, `NFR`), `02-design` (`DES-001..002`), `03-architecture` (`ARC-001..002`, `ARC-101`, `ADR-001..004`, `DAT-001..003`), `04-testing` (`TC-001..013`).
 - Bootstrapped dev-only verification stack (`package.json`, `jsconfig.json`, `playwright.config.js`, `tests/server.js`, smoke tests) and initial `src/` skeleton (`src/index.html`, `ARC-002` layout).
 - Completed M1 foundation slice (`#12`): DOM-free `src/letter/` domain core (`types.js`, `model.js`, `geometry.js`, `fonts.js`, `normalize.js`, `print-filename.js`), `src/utils/` (`date.js`, `object.js`), `src/store.js` (`LetterStore` on native `EventTarget`), `src/styles/fonts.css`, and `[TC-001]` unit suites (`tests/unit/*.test.js`).
-- Completed M1 desktop UI shell (`#13`): reusable Light-DOM primitives (`src/components/icons.js`, `ui-button.js`, `ui-tabs.js`), `authoring-sidebar.js` (3-tab navigation, step footer, AGPL-3.0 link), `viewport-guard.js` (`< 1024 px` blocking notice preserving `LetterStore`), layered token-based `src/styles/app.css`, `src/index.html` / `src/main.js`, and `[TC-009]` Playwright E2E spec (`tests/e2e/viewport-guard.spec.js`).
+- Completed M1 desktop UI shell (`#13`): reusable Light-DOM primitives (`src/components/icons.js`, `ui-button.js`, `ui-tabs.js`), `authoring-sidebar.js` (3-tab navigation, step footer, AGPL-3.0 link), `viewport-guard.js` (`< 1024 px` blocking notice preserving `LetterStore`), modular CSS (`app.css` → `tokens.css`, `base.css`, `primitives.css`, `workspace.css`), `src/index.html` / `src/main.js`, and `[TC-009]` Playwright E2E spec (`tests/e2e/viewport-guard.spec.js`).
+- Completed M1 Form B A4 sheet & scale-invariant preview (`#14`): `<letter-sheet>` Light-DOM component (`src/components/letter-sheet.js`), physical `mm`/`pt` `src/styles/letter-sheet.css`, vector SVG `Falzmarken`/`Lochmarke`, preview-only ISO 838 punch-hole aids, `ResizeObserver` zero-reflow scaling, and `[TC-002]`/`[TC-008]` Playwright E2E spec (`tests/e2e/form-b-geometry.spec.js`).
 
 ## Next Steps
 
-1. Implement `#14` (canonical Form B A4 sheet, fold/punch marks & scale-invariant live preview + `[TC-002]` / `[TC-008]`) and subsequent M1 authoring tab, guardrail, and print slices (`#15..22`).
+1. Implement `#15` (sender details, `Rücksendeangabe` & `Zusatz- und Vermerkzone` with 5-line guard in `Anschrift` tab + `[TC-003]`) and subsequent M1 slices (`#16..22`).
 2. After M1 is feature-complete: set up CI (`typecheck`, `test:unit`, `test:e2e`) and GitHub Pages static deployment (`[ARC-101]`).
 3. Address `#23` (design and add self-hosted SVG favicon) when ready.
 
@@ -23,6 +24,8 @@
 - None currently blocking M1 (UI icons resolved: minimal self-hosted inline SVGs in `src/components/icons.js`, recorded in `[ARC-001]`).
 
 ## Recently Completed
+
+- Implemented canonical Form B A4 sheet & scale-invariant live preview (`#14`), split `src/styles/app.css` into focused modular stylesheets (`tokens.css`, `base.css`, `primitives.css`, `workspace.css`, `letter-sheet.css`), and added `[TC-002]`/`[TC-008]` geometry & zero-reflow E2E suite.
 
 - Implemented desktop authoring shell & `< 1024 px` viewport guard (`#13`): reusable Light-DOM UI primitives (`icons.js`, `ui-button.js`, `ui-tabs.js`), `authoring-sidebar.js`, `viewport-guard.js`, layered token-based `src/styles/app.css`, `src/index.html` / `src/main.js` wiring, `[TC-009]` Playwright E2E + WCAG 2.1 AA verification, and `[ARC-001]`/`[ARC-002]` doc updates.
 

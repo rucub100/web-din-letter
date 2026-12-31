@@ -12,6 +12,7 @@
     <title>Web DIN Letter — DIN-5008-Brief</title>
     <link rel="stylesheet" href="styles/fonts.css" />
     <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/letter-sheet.css" />
     <script type="module" src="main.js"></script>
   </head>
   <body>
@@ -21,7 +22,9 @@
         id="preview-stage"
         class="workspace__preview"
         aria-label="Briefvorschau"
-      ></main>
+      >
+        <letter-sheet></letter-sheet>
+      </main>
     </div>
 
     <viewport-guard target="#workspace"></viewport-guard>

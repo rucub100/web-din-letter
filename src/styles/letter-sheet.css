@@ -1,0 +1,133 @@
+/* Canonical DIN 5008:2020-03 Form B A4 sheet geometry & scale-invariant preview.
+ * All normative spatial and typographic measurements strictly use mm and DTP pt (CON-006). */
+
+@layer components {
+  .letter-sheet {
+    --preview-scale: 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Scaled bounding box matching the visually transformed 210 mm x 297 mm sheet */
+  .letter-sheet__viewport {
+    position: relative;
+    width: calc(210mm * var(--preview-scale));
+    height: calc(297mm * var(--preview-scale));
+    flex-shrink: 0;
+  }
+
+  /* Canonical ISO 216 A4 portrait sheet (shared directly by preview and @media print) */
+  .letter-sheet__page {
+    --sheet-font-family: "IBM Plex Sans", sans-serif;
+    --sheet-base-font-size: 11pt;
+    --sheet-line-height-factor: 1.3;
+    --sheet-line-height: calc(
+      var(--sheet-base-font-size) * var(--sheet-line-height-factor)
+    );
+    --sheet-subject-top-blank-lines: 2;
+
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    background-color: #ffffff;
+    color: #000000;
+    font-family: var(--sheet-font-family);
+    font-size: var(--sheet-base-font-size);
+    line-height: var(--sheet-line-height);
+    text-align: left;
+    box-shadow: var(--shadow-sheet);
+    transform: scale(var(--preview-scale));
+    transform-origin: top left;
+  }
+
+  /* ---- Vector Fold & Punch Marks (DOM-019, DOM-020) ---- */
+  .letter-sheet__marks {
+    position: absolute;
+    inset: 0;
+    width: 210mm;
+    height: 297mm;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .letter-sheet__mark {
+    fill: #000000;
+    stroke: none;
+  }
+
+  .letter-sheet__marks [hidden] {
+    display: none;
+  }
+
+  /* ---- Preview-Only ISO 838 Punch-Hole Aids (DES-002; stripped in @media print) ---- */
+  .letter-sheet__preview-aids {
+    position: absolute;
+    inset: 0;
+    width: 210mm;
+    height: 297mm;
+    pointer-events: none;
+  }
+
+  .letter-sheet__punch-hole {
+    fill: var(--color-surface-canvas);
+    stroke: #cfd4dc;
+    stroke-width: 0.3;
+  }
+
+  /* ---- Form B Zones (REQ-005, DAT-002) ---- */
+
+  /* DOM-004: Briefkopf (x = 0, y = 0, 210 mm x 45 mm; reserved empty in M1) */
+  .sheet-letterhead {
+    width: 210mm;
+    height: 45mm;
+  }
+
+  /* Top band starting at y = 45 mm: 20 + 85 + 20 + 75 + 10 = 210 mm */
+  .sheet-header-band {
+    display: grid;
+    grid-template-columns: 20mm 85mm 20mm 75mm 10mm;
+    align-items: start;
+  }
+
+  /* DOM-005: Anschriftfeld (x = 20 mm, y = 45 mm, 85 mm x 45 mm, 5 mm left inset) */
+  .sheet-address-field {
+    grid-column: 2;
+    width: 85mm;
+    height: 45mm;
+    padding-left: 5mm;
+  }
+
+  /* DOM-006: Zusatz- und Vermerkzone (x = 25 mm, y = 45.0..62.7 mm, 80 mm x 17.7 mm) */
+  .sheet-endorsement-zone {
+    width: 80mm;
+    height: 17.7mm;
+  }
+
+  /* DOM-008: Anschriftzone (x = 25 mm, y = 62.7..90.0 mm, 80 mm x 27.3 mm) */
+  .sheet-recipient-zone {
+    width: 80mm;
+    height: 27.3mm;
+  }
+
+  /* DOM-009: Informationsblock (x = 125 mm, y = 50 mm, width 75 mm, min-height 40 mm -> y >= 90 mm) */
+  .sheet-info-block {
+    grid-column: 4;
+    width: 75mm;
+    margin-top: 5mm;
+    min-height: 40mm;
+  }
+
+  /* DOM-023: Textfeld (x = 25 mm, width 165 mm, starts 2 or 3 blank lines below max(90 mm, y_infoBottom)) */
+  .sheet-text-area {
+    width: 165mm;
+    margin-left: 25mm;
+    margin-top: calc(
+      var(--sheet-subject-top-blank-lines) * var(--sheet-line-height)
+    );
+  }
+}
