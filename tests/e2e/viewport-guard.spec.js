@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () => {
-  test("initial load at 1023 px shows blocking German notice and disables workspace", async ({
+  test("initial load at 1023 px shows WCAG-compliant blocking German notice and disables workspace", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1023, height: 800 });
@@ -22,6 +22,21 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
 
     await expect(workspace).toBeHidden();
     await expect(workspace).toHaveJSProperty("inert", true);
+    await expect(workspace).toHaveAttribute("aria-hidden", "true");
+
+    // Keyboard Tab must not reach any control inside the inert workspace
+    await page.keyboard.press("Tab");
+    const focusInsideWorkspace = await page.evaluate(() => {
+      const ws = document.getElementById("workspace");
+      return Boolean(ws && ws.contains(document.activeElement));
+    });
+    expect(focusInsideWorkspace).toBe(false);
+
+    // Narrow-viewport guard screen passes WCAG 2.1 AA
+    const axeResults = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(axeResults.violations).toEqual([]);
   });
 
   test("1023 px <-> 1024 px boundary transition toggles notice and workspace automatically", async ({
@@ -41,6 +56,7 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     await expect(guard).toBeHidden();
     await expect(workspace).toBeVisible();
     await expect(workspace).toHaveJSProperty("inert", false);
+    await expect(workspace).not.toHaveAttribute("aria-hidden", "true");
     await expect(
       page.getByRole("heading", { level: 1, name: "Web DIN Letter" }),
     ).toBeVisible();
@@ -50,6 +66,7 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     await expect(guard).toBeVisible();
     await expect(workspace).toBeHidden();
     await expect(workspace).toHaveJSProperty("inert", true);
+    await expect(workspace).toHaveAttribute("aria-hidden", "true");
   });
 
   test("preserves in-memory LetterStore state and active tab across < 1024 px resize", async ({
@@ -116,42 +133,87 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     });
   });
 
-  test("keyboard-only tab navigation, step footer controls, AGPL link & WCAG 2.1 AA", async ({
+  test("keyboard-only tab & Tab-key step navigation, print-request, AGPL link, bundled fonts & WCAG 2.1 AA", async ({
     page,
   }) => {
     /** @type {string[]} */
     const externalRequests = [];
+    /** @type {string[]} */
+    const failedResponses = [];
+
     page.on("request", (request) => {
       const url = new URL(request.url());
       if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") {
         externalRequests.push(request.url());
       }
     });
+    page.on("response", (response) => {
+      if (response.status() >= 400) {
+        failedResponses.push(`${response.status()} ${response.url()}`);
+      }
+    });
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("./");
 
+    // Verify bundled IBM Plex Sans (400 & 700) actually loaded without broken assets
+    const loadedPlexWeights = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return Array.from(document.fonts)
+        .filter(
+          (font) =>
+            font.family.replace(/['"]/g, "") === "IBM Plex Sans" &&
+            font.status === "loaded",
+        )
+        .map((font) => String(font.weight))
+        .sort();
+    });
+    expect(loadedPlexWeights).toEqual(expect.arrayContaining(["400", "700"]));
+
     const addressTab = page.getByRole("tab", { name: "Anschrift" });
     const infoTab = page.getByRole("tab", { name: "Info" });
     const textTab = page.getByRole("tab", { name: "Text" });
+    const addressPanel = page.locator('[data-tab-slot="address"]');
+    const infoPanel = page.locator('[data-tab-slot="info"]');
+    const textPanel = page.locator('[data-tab-slot="text"]');
+
+    // Verify ARIA tab <-> tabpanel linkage
+    for (const { tab, panel } of [
+      { tab: addressTab, panel: addressPanel },
+      { tab: infoTab, panel: infoPanel },
+      { tab: textTab, panel: textPanel },
+    ]) {
+      const tabId = await tab.getAttribute("id");
+      const panelId = await panel.getAttribute("id");
+      expect(tabId).toBeTruthy();
+      expect(panelId).toBeTruthy();
+      await expect(tab).toHaveAttribute(
+        "aria-controls",
+        /** @type {string} */ (panelId),
+      );
+      await expect(panel).toHaveAttribute(
+        "aria-labelledby",
+        /** @type {string} */ (tabId),
+      );
+    }
 
     // Initial state: Anschrift active
     await expect(addressTab).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator('[data-tab-slot="address"]')).toBeVisible();
-    await expect(page.locator('[data-tab-slot="info"]')).toBeHidden();
-    await expect(page.locator('[data-tab-slot="text"]')).toBeHidden();
+    await expect(addressPanel).toBeVisible();
+    await expect(infoPanel).toBeHidden();
+    await expect(textPanel).toBeHidden();
 
-    // Keyboard navigation on tablist: ArrowRight, ArrowRight, ArrowRight (wrap), End, Home, ArrowLeft (wrap)
+    // Keyboard navigation on tablist: ArrowRight, wrap, End, Home, ArrowLeft wrap
     await addressTab.focus();
     await page.keyboard.press("ArrowRight");
     await expect(infoTab).toBeFocused();
     await expect(infoTab).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator('[data-tab-slot="info"]')).toBeVisible();
+    await expect(infoPanel).toBeVisible();
 
     await page.keyboard.press("ArrowRight");
     await expect(textTab).toBeFocused();
     await expect(textTab).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator('[data-tab-slot="text"]')).toBeVisible();
+    await expect(textPanel).toBeVisible();
 
     await page.keyboard.press("ArrowRight");
     await expect(addressTab).toBeFocused();
@@ -169,42 +231,68 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     await expect(textTab).toBeFocused();
     await expect(textTab).toHaveAttribute("aria-selected", "true");
 
-    // Step footer navigation via keyboard (back to Tab 1 first)
+    // Return to Tab 1 and traverse step footer strictly via Tab + Enter (proves roving tabindex)
     await page.keyboard.press("Home");
     await expect(addressTab).toBeFocused();
 
-    // Tab 1 -> Tab 2 via "Zum Informationsblock"
+    // Tab 1 -> Tab moves straight past inactive tabs to "Zum Informationsblock"
     const toInfoBtn = page.getByRole("button", {
       name: "Zum Informationsblock",
     });
-    await toInfoBtn.focus();
+    await page.keyboard.press("Tab");
+    await expect(toInfoBtn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(infoTab).toHaveAttribute("aria-selected", "true");
     await expect(infoTab).toBeFocused();
 
-    // Tab 2 -> Tab 3 via "Zum Text"
+    // Tab 2 -> Tab reaches "Anschrift" back button, then "Zum Text"
+    const backToAddressBtn = page.getByRole("button", { name: "Anschrift" });
     const toTextBtn = page.getByRole("button", { name: "Zum Text" });
-    await toTextBtn.focus();
+    await page.keyboard.press("Tab");
+    await expect(backToAddressBtn).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(toTextBtn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(textTab).toHaveAttribute("aria-selected", "true");
     await expect(textTab).toBeFocused();
 
-    // Tab 3 shows "Informationsblock" back button and "Drucken" action
-    const printBtn = page.getByRole("button", { name: "Drucken" });
-    await expect(printBtn).toBeVisible();
-
-    // Tab 3 -> Tab 2 via "Informationsblock"
+    // Tab 3 -> Tab reaches "Informationsblock", then "Drucken"
     const backToInfoBtn = page.getByRole("button", {
       name: "Informationsblock",
     });
-    await backToInfoBtn.focus();
+    const printBtn = page.getByRole("button", { name: "Drucken" });
+    await page.keyboard.press("Tab");
+    await expect(backToInfoBtn).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(printBtn).toBeFocused();
+
+    // Activating "Drucken" via keyboard dispatches bubbling print-request event
+    await page.evaluate(() => {
+      let count = 0;
+      document.addEventListener(
+        "print-request",
+        () => {
+          count += 1;
+          document.documentElement.dataset["testPrintRequests"] = String(count);
+        },
+        { once: true },
+      );
+    });
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-test-print-requests",
+      "1",
+    );
+
+    // Step backward via Shift+Tab -> "Informationsblock" -> Enter -> Info -> Tab -> "Anschrift" -> Enter -> Anschrift
+    await page.keyboard.press("Shift+Tab");
+    await expect(backToInfoBtn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(infoTab).toHaveAttribute("aria-selected", "true");
     await expect(infoTab).toBeFocused();
 
-    // Tab 2 -> Tab 1 via "Anschrift"
-    const backToAddressBtn = page.getByRole("button", { name: "Anschrift" });
-    await backToAddressBtn.focus();
+    await page.keyboard.press("Tab");
+    await expect(backToAddressBtn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(addressTab).toHaveAttribute("aria-selected", "true");
     await expect(addressTab).toBeFocused();
@@ -220,9 +308,11 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     );
     await expect(sourceLink).toHaveAttribute("target", "_blank");
     await expect(sourceLink).toHaveAttribute("rel", /noopener/);
+    await expect(sourceLink).toHaveAttribute("rel", /noreferrer/);
 
-    // Zero third-party requests
+    // Zero third-party requests and zero 4xx/5xx asset responses
     expect(externalRequests).toEqual([]);
+    expect(failedResponses).toEqual([]);
 
     // WCAG 2.1 AA check on the desktop authoring shell
     const axeResults = await new AxeBuilder({ page })
