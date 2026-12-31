@@ -157,6 +157,36 @@ export function projectReturnAddress(sender, returnAddress) {
 }
 
 /**
+ * Splits plain-text endorsement input into non-empty trimmed lines (DOM-006).
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function parseEndorsementsText(text) {
+  return normalizeLineEndings(text)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Projects DOM-006 (Zusatz- und Vermerkzone) endorsement entries to non-empty trimmed single lines.
+ *
+ * @param {readonly string[]} endorsements
+ * @returns {string[]}
+ */
+export function projectEndorsements(endorsements) {
+  /** @type {string[]} */
+  const lines = [];
+  for (const entry of endorsements) {
+    for (const part of parseEndorsementsText(entry)) {
+      lines.push(part);
+    }
+  }
+  return lines;
+}
+
+/**
  * Projects DOM-008 (Anschriftzone) to non-empty ordered lines with blank/whitespace lines removed.
  *
  * @param {RecipientAddressZone} recipientAddressZone

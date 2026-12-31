@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-31  
 **Branch:** `main`  
-**Phase:** M1 implementation in progress (Form B A4 sheet complete → `Anschrift` tab next)  
+**Phase:** M1 implementation in progress (`Anschrift` tab part 1 complete → domestic `Anschriftzone` next)  
 **Active Milestone:** `[VIS-101]` — M1: Minimal Single-Page Letter
 
 ## Current State
@@ -10,12 +10,13 @@
 - Done: `00-context` (`VIS`, `DOM`), `01-requirements` (`CON`, `UC`, `REQ`, `NFR`), `02-design` (`DES-001..002`), `03-architecture` (`ARC-001..002`, `ARC-101`, `ADR-001..004`, `DAT-001..003`), `04-testing` (`TC-001..013`).
 - Bootstrapped dev-only verification stack (`package.json`, `jsconfig.json`, `playwright.config.js`, `tests/server.js`, smoke tests) and initial `src/` skeleton (`src/index.html`, `ARC-002` layout).
 - Completed M1 foundation slice (`#12`): DOM-free `src/letter/` domain core (`types.js`, `model.js`, `geometry.js`, `fonts.js`, `normalize.js`, `print-filename.js`), `src/utils/` (`date.js`, `object.js`), `src/store.js` (`LetterStore` on native `EventTarget`), `src/styles/fonts.css`, and `[TC-001]` unit suites (`tests/unit/*.test.js`).
-- Completed M1 desktop UI shell (`#13`): reusable Light-DOM primitives (`src/components/icons.js`, `ui-button.js`, `ui-tabs.js`), `authoring-sidebar.js` (3-tab navigation, step footer, AGPL-3.0 link), `viewport-guard.js` (`< 1024 px` blocking notice preserving `LetterStore`), modular CSS (`app.css` → `tokens.css`, `base.css`, `primitives.css`, `workspace.css`), `src/index.html` / `src/main.js`, and `[TC-009]` Playwright E2E spec (`tests/e2e/viewport-guard.spec.js`).
+- Completed M1 desktop UI shell (`#13`): reusable Light-DOM primitives (`src/components/icons.js`, `ui-button.js`, `ui-tabs.js`), `authoring-sidebar.js` (3-tab navigation, step footer, AGPL-3.0 link), `viewport-guard.js` (`< 1024 px` blocking notice preserving `LetterStore`), modular CSS (`app.css` → `tokens.css`, `base.css`, `primitives.css`, `forms.css`, `workspace.css`), `src/index.html` / `src/main.js`, and `[TC-009]` Playwright E2E spec (`tests/e2e/viewport-guard.spec.js`).
 - Completed M1 Form B A4 sheet & scale-invariant preview (`#14`): `<letter-sheet>` Light-DOM component (`src/components/letter-sheet.js`), physical `mm`/`pt` `src/styles/letter-sheet.css`, vector SVG `Falzmarken`/`Lochmarke`, preview-only ISO 838 punch-hole aids, `ResizeObserver` zero-reflow scaling, and `[TC-002]`/`[TC-008]` Playwright E2E spec (`tests/e2e/form-b-geometry.spec.js`).
+- Completed M1 `Anschrift` tab part 1 (`#15`): reusable Light-DOM form helpers (`src/components/form-controls.js`, `src/styles/forms.css`), atomic `Anschrift` components (`address-tab.js` composing `sender-section.js`, `return-address-field.js`, and `endorsements-field.js`), modular `<letter-sheet>` measurement & zone rendering (`sheet-measure.js`, `sheet-endorsement-zone.js`), live `DOM-006`/`DOM-007` bottom-aligned `8 pt`/`10 pt` rendering (`8 pt → 6 pt` single-line shrink & visual-line counting), `5`-line overflow guard with German live notices, and `[TC-003]` Playwright spec (`tests/e2e/endorsement-zone.spec.js`).
 
 ## Next Steps
 
-1. Implement `#15` (sender details, `Rücksendeangabe` & `Zusatz- und Vermerkzone` with 5-line guard in `Anschrift` tab + `[TC-003]`) and subsequent M1 slices (`#16..22`).
+1. Implement `#16` (domestic `Anschriftzone` in `Anschrift` tab, reusing `<letter-sheet>`'s visual-line measurement helper + `[TC-004]`) and subsequent M1 slices (`#17..22`).
 2. After M1 is feature-complete: set up CI (`typecheck`, `test:unit`, `test:e2e`) and GitHub Pages static deployment (`[ARC-101]`).
 3. Address `#23` (design and add self-hosted SVG favicon) when ready.
 
@@ -24,6 +25,8 @@
 - None currently blocking M1 (UI icons resolved: minimal self-hosted inline SVGs in `src/components/icons.js`, recorded in `[ARC-001]`).
 
 ## Recently Completed
+
+- Implemented `Anschrift` tab part 1 (`#15`): reusable `form-controls.js` and atomic Light-DOM components (`address-tab.js`, `sender-section.js`, `return-address-field.js`, `endorsements-field.js`), modular `<letter-sheet>` DOM fit/visual-line measurement (`sheet-measure.js`) and `DOM-006`/`DOM-007` rendering (`sheet-endorsement-zone.js`), `src/styles/forms.css`, `parseEndorsementsText`/`projectEndorsements` unit coverage, and `[TC-003]` Playwright integration suite across Chromium, Firefox, and WebKit.
 
 - Implemented canonical Form B A4 sheet & scale-invariant live preview (`#14`), split `src/styles/app.css` into focused modular stylesheets (`tokens.css`, `base.css`, `primitives.css`, `workspace.css`, `letter-sheet.css`), and added `[TC-002]`/`[TC-008]` geometry & zero-reflow E2E suite.
 

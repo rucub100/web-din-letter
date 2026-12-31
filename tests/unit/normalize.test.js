@@ -9,6 +9,8 @@ import {
   isValidOptionalIsoDate,
   normalizeLetterBody,
   normalizeLineEndings,
+  parseEndorsementsText,
+  projectEndorsements,
   projectInformationBlock,
   projectRecipientAddressLines,
   projectReturnAddress,
@@ -129,6 +131,18 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
     assert.equal(
       projectReturnAddress(sampleSender, { mode: "custom", text: "  \n  " }),
       "",
+    );
+  });
+
+  it("projects Zusatz- und Vermerkzone endorsements (DOM-006) without blank lines", () => {
+    assert.deepEqual(
+      parseEndorsementsText("  Einschreiben \r\n\r\n  Persönlich\u2028Nicht nachsenden\n  "),
+      ["Einschreiben", "Persönlich", "Nicht nachsenden"],
+    );
+    assert.deepEqual(parseEndorsementsText("  \n\t\n "), []);
+    assert.deepEqual(
+      projectEndorsements([" Einschreiben ", "   ", "Eigenhändig\nRückschein"]),
+      ["Einschreiben", "Eigenhändig", "Rückschein"],
     );
   });
 

@@ -2,9 +2,19 @@
 
 import { getFontCssStack } from "../letter/fonts.js";
 import { FORM_B_GEOMETRY } from "../letter/geometry.js";
+import { renderEndorsementZone } from "./sheet-endorsement-zone.js";
+import {
+  countEndorsementVisualLines,
+  countVisualLines,
+  measureReturnAddressFit,
+  measureSingleLineFit,
+} from "./sheet-measure.js";
 
 /** @typedef {import('../letter/model.js').Letter} Letter */
 /** @typedef {import('../store.js').LetterStore} LetterStore */
+/** @typedef {import('./sheet-measure.js').SingleLineFitOptions} SingleLineFitOptions */
+/** @typedef {import('./sheet-measure.js').SingleLineFitResult} SingleLineFitResult */
+/** @typedef {import('./sheet-measure.js').VisualLineCountOptions} VisualLineCountOptions */
 /**
  * @typedef {'letterhead' | 'addressField' | 'endorsementZone' | 'recipientAddressZone' | 'informationBlock' | 'textArea'} SheetZoneName
  */
@@ -53,6 +63,9 @@ export class LetterSheet extends HTMLElement {
   /** @type {HTMLElement | null} */
   #page = null;
 
+  /** @type {HTMLDivElement | null} */
+  #measureProbe = null;
+
   /** @type {SVGRectElement | null} */
   #upperFoldMark = null;
 
@@ -67,6 +80,9 @@ export class LetterSheet extends HTMLElement {
 
   /** @type {ResizeObserver | null} */
   #resizeObserver = null;
+
+  /** @type {boolean} */
+  #fontsWatchStarted = false;
 
   /** @param {Event} event */
   #onStoreChange = (event) => {
@@ -110,6 +126,40 @@ export class LetterSheet extends HTMLElement {
     return this.#zones.get(zoneName) ?? null;
   }
 
+  /**
+   * @param {string} text
+   * @param {SingleLineFitOptions} options
+   * @returns {SingleLineFitResult}
+   */
+  measureSingleLineFit(text, options) {
+    return measureSingleLineFit(this.#measureProbe, text, options);
+  }
+
+  /**
+   * @param {readonly string[]} lines
+   * @param {VisualLineCountOptions} options
+   * @returns {number}
+   */
+  countVisualLines(lines, options) {
+    return countVisualLines(this.#measureProbe, lines, options);
+  }
+
+  /**
+   * @param {string} text
+   * @returns {SingleLineFitResult}
+   */
+  measureReturnAddressFit(text) {
+    return measureReturnAddressFit(this.#measureProbe, text);
+  }
+
+  /**
+   * @param {readonly string[]} lines
+   * @returns {number}
+   */
+  countEndorsementVisualLines(lines) {
+    return countEndorsementVisualLines(this.#measureProbe, lines);
+  }
+
   connectedCallback() {
     if (!this.#initialized) {
       this.#buildDom();
@@ -118,6 +168,15 @@ export class LetterSheet extends HTMLElement {
 
     this.#attachStore();
     this.#startScaleObserver();
+
+    if (!this.#fontsWatchStarted && document.fonts) {
+      this.#fontsWatchStarted = true;
+      void document.fonts.ready.then(() => {
+        if (this.isConnected && this.#store) {
+          this.#renderLetter(this.#store.getLetter());
+        }
+      });
+    }
   }
 
   disconnectedCallback() {
@@ -170,10 +229,22 @@ export class LetterSheet extends HTMLElement {
 
     const textArea = this.#createZone("section", "sheet-text-area", "textArea");
 
-    page.append(marksSvg, previewAidsSvg, letterhead, headerBand, textArea);
+    const measureProbe = document.createElement("div");
+    measureProbe.className = "letter-sheet__measure-probe";
+    measureProbe.setAttribute("aria-hidden", "true");
+
+    page.append(
+      marksSvg,
+      previewAidsSvg,
+      letterhead,
+      headerBand,
+      textArea,
+      measureProbe,
+    );
     viewport.append(page);
 
     this.#page = page;
+    this.#measureProbe = measureProbe;
     this.replaceChildren(viewport);
   }
 
@@ -275,6 +346,11 @@ export class LetterSheet extends HTMLElement {
     this.#upperFoldMark?.toggleAttribute("hidden", hideFoldMarks);
     this.#lowerFoldMark?.toggleAttribute("hidden", hideFoldMarks);
     this.#punchMark?.toggleAttribute("hidden", hidePunchMark);
+
+    const endorsementZone = this.#zones.get("endorsementZone");
+    if (endorsementZone) {
+      renderEndorsementZone(endorsementZone, this.#measureProbe, letter);
+    }
   }
 
   #startScaleObserver() {

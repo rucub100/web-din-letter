@@ -1,5 +1,6 @@
 // @ts-check
 
+import { AddressTab, registerAddressTab } from "./components/address-tab.js";
 import {
   AuthoringSidebar,
   registerAuthoringSidebar,
@@ -15,6 +16,7 @@ import { formatLocalIsoDate } from "./utils/date.js";
 function bootstrap() {
   registerUiButton();
   registerUiTabs();
+  registerAddressTab();
   registerAuthoringSidebar();
   registerLetterSheet();
   registerViewportGuard();
@@ -23,13 +25,26 @@ function bootstrap() {
   const store = createLetterStore(initialLetter);
 
   const sidebar = document.querySelector("authoring-sidebar");
-  if (sidebar instanceof AuthoringSidebar) {
-    sidebar.store = store;
-  }
-
   const sheet = document.querySelector("letter-sheet");
+
   if (sheet instanceof LetterSheet) {
     sheet.store = store;
+  }
+
+  if (sidebar instanceof AuthoringSidebar) {
+    sidebar.store = store;
+
+    const addressPanel = sidebar.getTabPanel("address");
+    if (addressPanel) {
+      const addressTab = /** @type {AddressTab} */ (
+        document.createElement("address-tab")
+      );
+      addressTab.store = store;
+      if (sheet instanceof LetterSheet) {
+        addressTab.sheet = sheet;
+      }
+      addressPanel.replaceChildren(addressTab);
+    }
   }
 }
 

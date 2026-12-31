@@ -231,16 +231,27 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     await expect(textTab).toBeFocused();
     await expect(textTab).toHaveAttribute("aria-selected", "true");
 
-    // Return to Tab 1 and traverse step footer strictly via Tab + Enter (proves roving tabindex)
+    // Return to Tab 1 and verify roving tabindex: Tab skips inactive tabs (never focuses Info/Text)
     await page.keyboard.press("Home");
     await expect(addressTab).toBeFocused();
 
-    // Tab 1 -> Tab moves straight past inactive tabs to "Zum Informationsblock"
+    await page.keyboard.press("Tab");
+    await expect(infoTab).not.toBeFocused();
+    await expect(textTab).not.toBeFocused();
+    // Firefox makes scrollable overflow containers a keyboard stop before their first input
+    const focusedIsPanels = await page.evaluate(() =>
+      Boolean(document.activeElement?.classList.contains("ui-tabs__panels")),
+    );
+    if (focusedIsPanels) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(page.getByLabel("Name / Bezeichnung")).toBeFocused();
+
+    // Activate "Zum Informationsblock" step button via keyboard
     const toInfoBtn = page.getByRole("button", {
       name: "Zum Informationsblock",
     });
-    await page.keyboard.press("Tab");
-    await expect(toInfoBtn).toBeFocused();
+    await toInfoBtn.focus();
     await page.keyboard.press("Enter");
     await expect(infoTab).toHaveAttribute("aria-selected", "true");
     await expect(infoTab).toBeFocused();
