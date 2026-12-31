@@ -1,25 +1,29 @@
 # NOW
 
-**Updated:** 2026-12-30  
+**Updated:** 2026-12-31  
 **Branch:** `main`  
-**Phase:** M1 bootstrap complete → ready for M1 implementation slices  
+**Phase:** M1 implementation in progress (domain core complete → desktop UI shell next)  
 **Active Milestone:** `[VIS-101]` — M1: Minimal Single-Page Letter
 
 ## Current State
 
 - Done: `00-context` (`VIS`, `DOM`), `01-requirements` (`CON`, `UC`, `REQ`, `NFR`), `02-design` (`DES-001..002`), `03-architecture` (`ARC-001..002`, `ARC-101`, `ADR-001..004`, `DAT-001..003`), `04-testing` (`TC-001..013`).
-- Bootstrapped dev-only verification stack (`package.json`, `jsconfig.json`, `playwright.config.js`, `tests/server.js`, smoke tests) and initial `src/` skeleton (`src/index.html`, `ARC-002` layout); `typecheck`, `test:unit`, `test:e2e`, and `serve` all pass.
+- Bootstrapped dev-only verification stack (`package.json`, `jsconfig.json`, `playwright.config.js`, `tests/server.js`, smoke tests) and initial `src/` skeleton (`src/index.html`, `ARC-002` layout).
+- Completed M1 foundation slice (`#12`): DOM-free `src/letter/` domain core (`types.js`, `model.js`, `geometry.js`, `fonts.js`, `normalize.js`, `print-filename.js`), `src/utils/` (`date.js`, `object.js`), `src/store.js` (`LetterStore` on native `EventTarget`), `src/styles/fonts.css`, and `[TC-001]` unit suites (`tests/unit/*.test.js`).
 
 ## Next Steps
 
-1. Start M1 (`[VIS-101]`) implementation slices and automated verification (`TC-001..012`).
+1. Implement `#13` (desktop authoring shell, 3-tab navigation, AGPL source link & `< 1024 px` viewport guard + `[TC-009]`) and subsequent M1 UI, A4 sheet, guardrail, and print slices (`#14..22`).
 2. After M1 is feature-complete: set up CI (`typecheck`, `test:unit`, `test:e2e`) and GitHub Pages static deployment (`[ARC-101]`).
+3. Address `#23` (design and add self-hosted SVG favicon) when ready.
 
 ## Open Decisions
 
 - **UI icons (TODO):** Evaluate whether to self-host an icon set (e.g., Google Material Symbols or inline SVGs, strictly self-hosted per `[NFR-002]` and license-compatible with `AGPL-3.0-or-later` per `[CON-005]`) for UI controls (print, step arrows, viewport warning); may warrant a spec / `ARC-001` update once decided.
 
 ## Recently Completed
+
+- Implemented M1 foundation slice (`#12`): pure `src/letter/` domain modules (`[DAT-001..003]`, `[REQ-013]`, `[REQ-016]`), `src/utils/` (`formatLocalIsoDate`, `deepFreeze`), `src/store.js` (`EventTarget` immutable-snapshot store), `src/styles/fonts.css` (5 bundled static WOFF2 families), and `[TC-001]` `node:test` unit suites; synced `ARC-002` and `DAT-001`.
 
 - Bootstrapped local dev/test harness and `src/` skeleton (`package.json`, `.gitignore`, `jsconfig.json`, `playwright.config.js`, `tests/server.js` serving `/web-din-letter/`, `src/index.html`, `ARC-002` folders, and unit/E2E smoke tests), and documented local dev setup in `README.md`.
 - Completed pre-M1 spec readiness review and cross-reference reconciliation (`REQ-007..010`, `REQ-012`, `REQ-016`, `UC-001`, `DES-002`, `ARC-002`, `DAT-001`, `TC-001`, `TC-003..007`, `TC-010`): normative `85 mm` `Informationsblock` cap + overflow notices, visual-line wrapping & `6 pt` return-address overflow rules, deterministic Save-as-PDF filename sanitization + `beforeprint`/`afterprint` hook, reserved handwritten signature space when signer name is empty, native `<input type="date">` + unit date validation split, and aligned M1 UI scope.

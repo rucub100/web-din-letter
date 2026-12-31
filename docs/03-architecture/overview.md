@@ -35,8 +35,9 @@ web-din-letter/
 ├── src/                   # Static app published directly to GitHub Pages
 │   ├── index.html         # Entry shell (lang="de")
 │   ├── main.js            # Registers components, wires store and print action
-│   ├── store.js           # Central letter state (native EventTarget)
-│   ├── letter/            # Pure JS (zero DOM): model, Form B geometry, normalization, print filename
+│   ├── store.js           # Central letter state (native EventTarget, immutable snapshots)
+│   ├── letter/            # Pure JS (zero DOM): types, model, Form B geometry, fonts, normalization, print filename
+│   ├── utils/             # Pure shared helpers (zero DOM): local ISO date formatting, deepFreeze
 │   ├── components/        # Light-DOM Web Components (authoring sidebar, A4 sheet, viewport guard)
 │   ├── styles/            # UI styles, @font-face, DIN 5008 A4 & @media print CSS
 │   └── fonts/             # Self-hosted static WOFF2 font families + OFL.txt licenses
@@ -49,7 +50,7 @@ web-din-letter/
 └── jsconfig.json          # JSDoc // @ts-check configuration (noEmit)
 ```
 
-- **Unidirectional flow:** Components send edits to `store.js`, which updates state and notifies subscribers via native `EventTarget`.
-- **Pure rules (`letter/`):** Letter defaults, DIN 5008 geometry, normalization, and print-title formatting stay pure with zero DOM imports.
+- **Unidirectional flow:** Components send immutable `Letter` snapshots to `store.js` (`LetterStore` / `createLetterStore`), which replaces state on reference change and notifies subscribers via native `EventTarget` (`change` `CustomEvent`).
+- **Pure rules (`letter/`, `utils/`):** Letter defaults, DIN 5008 geometry, font catalog, normalization, print-title formatting, and shared date/object helpers stay pure with zero DOM imports.
 - **Cohesive A4 sheet component:** Owns both the canonical `210 mm × 297 mm` DOM (shared by preview and `@media print`) and DOM fit/overflow measurement (`[REQ-012]`).
 - **Direct print helper:** Lightweight `document.title` swap wired to `beforeprint` / `afterprint` plus `window.print()` so both the `Drucken` button and browser-initiated printing (`Ctrl+P`) set the sanitized Save-as-PDF filename and restore the original title without extra abstraction (`[REQ-016]`).
