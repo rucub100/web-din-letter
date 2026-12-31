@@ -19,7 +19,7 @@
 
 ## Open Decisions
 
-- **UI icons (TODO):** Evaluate whether to self-host an icon set (e.g., Google Material Symbols or inline SVGs, strictly self-hosted per `[NFR-002]` and license-compatible with `AGPL-3.0-or-later` per `[CON-005]`) for UI controls (print, step arrows, viewport warning); may warrant a spec / `ARC-001` update once decided.
+- None currently blocking M1 (UI icons resolved: minimal self-hosted inline SVGs in `src/components/icons.js`, recorded in `[ARC-001]`).
 
 ## Recently Completed
 

@@ -9,14 +9,27 @@
       content="Webanwendung zum Erstellen von Briefen nach DIN 5008."
     />
     <link rel="icon" href="data:," />
-    <title>DIN-5008-Brief — web-din-letter</title>
+    <title>Web DIN Letter — DIN-5008-Brief</title>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main id="app">
-      <h1>web-din-letter</h1>
-    </main>
+    <div id="workspace" class="workspace">
+      <authoring-sidebar class="workspace__sidebar"></authoring-sidebar>
+      <main
+        id="preview-stage"
+        class="workspace__preview"
+        aria-label="Briefvorschau"
+      ></main>
+    </div>
+
+    <viewport-guard target="#workspace"></viewport-guard>
+
     <noscript>
-      <p>Für diese Anwendung muss JavaScript aktiviert sein.</p>
+      <div class="noscript-notice">
+        <p>Für diese Anwendung muss JavaScript aktiviert sein.</p>
+      </div>
     </noscript>
   </body>
 </html>
