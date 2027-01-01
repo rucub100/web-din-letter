@@ -333,8 +333,9 @@ export class LimitFeedbackController {
    * @param {string} text
    * @param {LetterSheet | null} sheet
    * @param {string} [anchorKey]
+   * @param {SheetZoneName} [zoneNameOverride]
    */
-  show(control, text, sheet, anchorKey) {
+  show(control, text, sheet, anchorKey, zoneNameOverride) {
     if (this.#control && this.#control !== control) {
       setControlLimitState(this.#control, false);
     }
@@ -349,7 +350,7 @@ export class LimitFeedbackController {
     updateInlineNotice(this.element, this.#notice);
     setControlLimitState(control, true, this.element.id);
     triggerControlShake(control);
-    sheet?.pulseZoneLimit(this.#zoneName);
+    sheet?.pulseZoneLimit(zoneNameOverride ?? this.#zoneName);
   }
 
   /**

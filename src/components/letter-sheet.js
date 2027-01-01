@@ -1,7 +1,12 @@
 // @ts-check
 
 import { getFontCssStack } from "../letter/fonts.js";
-import { FORM_B_GEOMETRY, TYPOGRAPHY_RULES } from "../letter/geometry.js";
+import {
+  FORM_B_GEOMETRY,
+  getTextAreaBottomLimitMm,
+  getTextAreaTopMm,
+  TYPOGRAPHY_RULES,
+} from "../letter/geometry.js";
 import { el, setCssProps, svgEl } from "./dom.js";
 import { LetterElement } from "./letter-element.js";
 import { renderEndorsementZone } from "./sheet-endorsement-zone.js";
@@ -15,14 +20,26 @@ import {
   measureReturnAddressFit,
 } from "./sheet-measure.js";
 import { renderRecipientAddressZone } from "./sheet-recipient-zone.js";
-import { renderTextArea } from "./sheet-text-area.js";
+import { measureTextAreaHeightMm, renderTextArea } from "./sheet-text-area.js";
 
 /** @typedef {import('../letter/model.js').InformationBlock} InformationBlock */
 /** @typedef {import('../letter/model.js').Letter} Letter */
 /** @typedef {import('../letter/types.js').BaseFontSizePt} BaseFontSizePt */
+/** @typedef {import('../letter/types.js').FontFamilyId} FontFamilyId */
 /** @typedef {import('./sheet-information-block.js').InformationBlockLayout} InformationBlockLayout */
 /** @typedef {import('./sheet-measure.js').SingleLineFitResult} SingleLineFitResult */
 /** @typedef {'letterhead' | 'addressField' | 'endorsementZone' | 'recipientAddressZone' | 'informationBlock' | 'textArea'} SheetZoneName */
+/**
+ * @typedef {{
+ *   infoBlockHeightMm: number,
+ *   textAreaTopMm: number,
+ *   textAreaHeightMm: number,
+ *   availableTextHeightMm: number,
+ *   bottomMm: number,
+ *   maxBottomMm: number,
+ *   fits: boolean,
+ * }} SinglePageFitResult
+ */
 
 const MAX_PREVIEW_SCALE = 1;
 const MARK_THICKNESS_MM = 0.25;
@@ -80,6 +97,15 @@ export class LetterSheet extends LetterElement {
   /** @type {Map<SheetZoneName, number>} */
   #zonePulseTimers = new Map();
 
+  /** @type {InformationBlock | null} */
+  #cachedInfoBlock = null;
+
+  /** @type {FontFamilyId | null} */
+  #cachedInfoFontFamily = null;
+
+  /** @type {number | null} */
+  #cachedInfoBlockHeightMm = null;
+
   /** @override */
   get watchFonts() {
     return true;
@@ -128,6 +154,59 @@ export class LetterSheet extends LetterElement {
    */
   measureInformationBlockLayout(informationBlock) {
     return measureInformationBlockLayout(this.#measureProbe, informationBlock);
+  }
+
+  /**
+   * Measures canonical single-page vertical fit (`y <= 277 mm`) across
+   * `Informationsblock` and `Textfeld` (including reserved 3-line signature space)
+   * without mutating the live sheet DOM (REQ-010, REQ-012, DAT-002, ARC-002).
+   *
+   * @param {Letter} letter
+   * @returns {SinglePageFitResult}
+   */
+  measureSinglePageFit(letter) {
+    const maxBottomMm = getTextAreaBottomLimitMm(FORM_B_GEOMETRY);
+    const infoBlockHeightMm =
+      this.#cachedInfoBlock === letter.informationBlock &&
+      this.#cachedInfoFontFamily === letter.typography.fontFamily &&
+      this.#cachedInfoBlockHeightMm !== null
+        ? this.#cachedInfoBlockHeightMm
+        : measureInformationBlockLayout(this.#measureProbe, letter.informationBlock)
+            .heightMm;
+
+    const infoBlockBottomMm =
+      infoBlockHeightMm > 0
+        ? FORM_B_GEOMETRY.informationBlock.yMm + infoBlockHeightMm
+        : 0;
+    const textAreaTopMm = getTextAreaTopMm({
+      geometry: FORM_B_GEOMETRY,
+      infoBlockBottomMm,
+      subjectTopBlankLines: letter.textArea.subjectTopBlankLines,
+      baseFontSizePt: letter.typography.baseFontSizePt,
+      lineHeightFactor: letter.typography.lineHeightFactor,
+    });
+    const textAreaHeightMm = measureTextAreaHeightMm(this.#measureProbe, letter);
+    const addressBottomMm =
+      FORM_B_GEOMETRY.addressField.yMm + FORM_B_GEOMETRY.addressField.heightMm;
+    const maxInfoBottomMm =
+      FORM_B_GEOMETRY.informationBlock.yMm + FORM_B_GEOMETRY.informationBlock.maxHeightMm;
+    const headerBottomMm = Math.max(
+      addressBottomMm,
+      Math.min(infoBlockBottomMm, maxInfoBottomMm),
+    );
+    const bottomMm =
+      textAreaHeightMm > 0 ? textAreaTopMm + textAreaHeightMm : headerBottomMm;
+    const availableTextHeightMm = Math.max(0, maxBottomMm - textAreaTopMm);
+
+    return {
+      infoBlockHeightMm,
+      textAreaTopMm,
+      textAreaHeightMm,
+      availableTextHeightMm,
+      bottomMm,
+      maxBottomMm,
+      fits: bottomMm <= maxBottomMm,
+    };
   }
 
   /**
@@ -272,7 +351,12 @@ export class LetterSheet extends LetterElement {
     if (recipientZone) renderRecipientAddressZone(recipientZone, letter);
 
     const infoBlockZone = this.#zones.get("informationBlock");
-    if (infoBlockZone) renderInformationBlock(infoBlockZone, this.#measureProbe, letter);
+    if (infoBlockZone) {
+      const infoLayout = renderInformationBlock(infoBlockZone, this.#measureProbe, letter);
+      this.#cachedInfoBlock = letter.informationBlock;
+      this.#cachedInfoFontFamily = letter.typography.fontFamily;
+      this.#cachedInfoBlockHeightMm = infoLayout.heightMm;
+    }
 
     const textAreaZone = this.#zones.get("textArea");
     if (textAreaZone) renderTextArea(textAreaZone, letter);

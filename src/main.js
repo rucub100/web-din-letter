@@ -37,7 +37,7 @@ const CUSTOM_ELEMENTS = [
 const TAB_MOUNTS = [
   ["address", "address-tab", true],
   ["info", "info-tab", true],
-  ["text", "text-tab", false],
+  ["text", "text-tab", true],
 ];
 
 function bootstrap() {

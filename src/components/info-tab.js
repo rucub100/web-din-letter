@@ -1,6 +1,9 @@
 // @ts-check
 
-import { FORM_B_GEOMETRY } from "../letter/geometry.js";
+import {
+  FORM_B_GEOMETRY,
+  getTextAreaBottomLimitMm,
+} from "../letter/geometry.js";
 import {
   isValidOptionalIsoDate,
   sanitizeSingleLine,
@@ -27,13 +30,22 @@ import { LetterElement } from "./letter-element.js";
 /** @typedef {ReferenceFieldKey | ContactFieldKey | 'date'} InfoFieldKey */
 /** @typedef {{ readonly key: InfoFieldKey, readonly id: string, readonly label: string, readonly kind: SingleLineInputType | 'date', readonly placeholder?: string }} InfoFieldDescriptor */
 
+/** @typedef {'infoHeight' | 'pageHeight'} InfoLimitReason */
+
 const REJECTED_TEXT_NOTICE =
   "Maximale Höhe von 85 mm im Informationsblock erreicht. Weitere Eingaben wurden nicht übernommen.";
 const TRIMMED_TEXT_NOTICE =
   "Maximale Höhe von 85 mm im Informationsblock erreicht. Der eingefügte Text wurde gekürzt.";
 const REJECTED_DATE_NOTICE =
   "Maximale Höhe von 85 mm im Informationsblock erreicht. Das Datum konnte nicht hinzugefügt werden.";
+const REJECTED_PAGE_TEXT_NOTICE =
+  "Maximale Seitenhöhe (1 Seite, y ≤ 277 mm) erreicht. Eine Erweiterung des Informationsblocks würde den Brieftext über das Seitenende hinaus verschieben. Bitte kürzen Sie zunächst den Text.";
+const TRIMMED_PAGE_TEXT_NOTICE =
+  "Maximale Seitenhöhe (1 Seite, y ≤ 277 mm) erreicht. Der eingefügte Text im Informationsblock wurde gekürzt, damit der Brieftext auf eine Seite passt.";
+const REJECTED_PAGE_DATE_NOTICE =
+  "Maximale Seitenhöhe (1 Seite, y ≤ 277 mm) erreicht. Das Datum konnte nicht hinzugefügt werden, da der Brieftext sonst über das Seitenende hinaus verschoben würde.";
 const NEAR_LIMIT_MARGIN_MM = 5;
+const RECOVERY_EPSILON_MM = 0.1;
 
 const REFERENCE_KEYS = new Set([
   "yourReference",
@@ -111,6 +123,12 @@ export class InfoTab extends LetterElement {
 
   /** @type {LimitFeedbackController | null} */
   #feedback = null;
+
+  /** @type {InfoLimitReason | null} */
+  #noticeReason = null;
+
+  /** @type {number | null} */
+  #noticePageBottomMm = null;
 
   /** @override */
   get watchFonts() {
@@ -191,6 +209,17 @@ export class InfoTab extends LetterElement {
       syncControlValue(input, readInfoField(block, key));
     }
 
+    if (
+      this.#noticeReason === "pageHeight" &&
+      this.#noticePageBottomMm !== null &&
+      this.sheet
+    ) {
+      const currentBottomMm = this.#measurePageBottomMm(letter);
+      if (currentBottomMm < this.#noticePageBottomMm - RECOVERY_EPSILON_MM) {
+        this.#clearFeedback();
+      }
+    }
+
     this.#feedback?.render();
     this.#updateCounter(letter);
   }
@@ -239,25 +268,57 @@ export class InfoTab extends LetterElement {
     const current = letter.informationBlock;
     if (current.mode !== "standard") return;
 
-    const allowedHeightMm = this.#getAllowedHeightMm(current);
+    const allowedInfoHeightMm = this.#getAllowedHeightMm(current);
+    const allowedPageBottomMm = this.#getAllowedPageBottomMm(letter);
+    const nextRaw = sanitizeSingleLine(input.value);
+
+    /** @param {StandardInformationBlock} candidate */
+    const fitsInfoHeight = (candidate) =>
+      this.#measureHeightMm(candidate) <= allowedInfoHeightMm;
+    /** @param {StandardInformationBlock} candidate */
+    const fitsSinglePage = (candidate) =>
+      this.#measurePageBottomMm({ ...letter, informationBlock: candidate }) <=
+      allowedPageBottomMm;
+
     applyCappedTextEdit({
       control: input,
       prevRaw: readInfoField(current, fieldKey),
-      nextRaw: sanitizeSingleLine(input.value),
-      fits: (raw) =>
-        this.#measureHeightMm(withInfoField(current, fieldKey, raw)) <= allowedHeightMm,
+      nextRaw,
+      fits: (raw) => {
+        const candidate = withInfoField(current, fieldKey, raw);
+        return fitsInfoHeight(candidate) && fitsSinglePage(candidate);
+      },
       onAccept: (accepted) => {
-        this.#feedback?.clear();
+        this.#clearFeedback();
         this.#commitInformationBlock(withInfoField(current, fieldKey, accepted));
       },
       onReject: (accepted, wasTrimmed) => {
-        this.#feedback?.show(
+        const chars = Array.from(nextRaw);
+        const acceptedLen = Array.from(accepted).length;
+        const failingRaw =
+          wasTrimmed && acceptedLen < chars.length
+            ? chars.slice(0, acceptedLen + 1).join("")
+            : nextRaw;
+        const reason = !fitsInfoHeight(withInfoField(current, fieldKey, failingRaw))
+          ? "infoHeight"
+          : "pageHeight";
+        const effectiveLetter = wasTrimmed
+          ? { ...letter, informationBlock: withInfoField(current, fieldKey, accepted) }
+          : letter;
+
+        this.#showLimitFeedback(
+          effectiveLetter,
           input,
-          wasTrimmed ? TRIMMED_TEXT_NOTICE : REJECTED_TEXT_NOTICE,
-          this.sheet,
           fieldKey,
+          reason,
+          reason === "infoHeight"
+            ? wasTrimmed
+              ? TRIMMED_TEXT_NOTICE
+              : REJECTED_TEXT_NOTICE
+            : wasTrimmed
+              ? TRIMMED_PAGE_TEXT_NOTICE
+              : REJECTED_PAGE_TEXT_NOTICE,
         );
-        this.#updateCounter(letter);
         if (wasTrimmed) {
           this.#commitInformationBlock(withInfoField(current, fieldKey, accepted));
         }
@@ -282,15 +343,27 @@ export class InfoTab extends LetterElement {
     if (!isValidOptionalIsoDate(nextDate) || nextDate === prevDate) return;
 
     const candidate = withInfoField(current, fieldKey, nextDate);
-    if (this.#measureHeightMm(candidate) <= this.#getAllowedHeightMm(current)) {
-      this.#feedback?.clear();
+    const fitsInfoHeight =
+      this.#measureHeightMm(candidate) <= this.#getAllowedHeightMm(current);
+    const fitsSinglePage =
+      this.#measurePageBottomMm({ ...letter, informationBlock: candidate }) <=
+      this.#getAllowedPageBottomMm(letter);
+
+    if (fitsInfoHeight && fitsSinglePage) {
+      this.#clearFeedback();
       this.#commitInformationBlock(candidate);
       return;
     }
 
     input.value = prevDate;
-    this.#feedback?.show(input, REJECTED_DATE_NOTICE, this.sheet, fieldKey);
-    this.#updateCounter(letter);
+    const reason = !fitsInfoHeight ? "infoHeight" : "pageHeight";
+    this.#showLimitFeedback(
+      letter,
+      input,
+      fieldKey,
+      reason,
+      reason === "infoHeight" ? REJECTED_DATE_NOTICE : REJECTED_PAGE_DATE_NOTICE,
+    );
   }
 
   /**
@@ -306,6 +379,33 @@ export class InfoTab extends LetterElement {
   }
 
   /**
+   * @param {Letter} letter
+   * @param {HTMLInputElement} input
+   * @param {InfoFieldKey} fieldKey
+   * @param {InfoLimitReason} reason
+   * @param {string} noticeText
+   */
+  #showLimitFeedback(letter, input, fieldKey, reason, noticeText) {
+    this.#noticeReason = reason;
+    this.#noticePageBottomMm =
+      reason === "pageHeight" ? this.#measurePageBottomMm(letter) : null;
+    this.#feedback?.show(
+      input,
+      noticeText,
+      this.sheet,
+      fieldKey,
+      reason === "pageHeight" ? "textArea" : "informationBlock",
+    );
+    this.#updateCounter(letter);
+  }
+
+  #clearFeedback() {
+    this.#noticeReason = null;
+    this.#noticePageBottomMm = null;
+    this.#feedback?.clear();
+  }
+
+  /**
    * @param {StandardInformationBlock} current
    * @returns {number}
    */
@@ -317,11 +417,28 @@ export class InfoTab extends LetterElement {
   }
 
   /**
+   * @param {Letter} letter
+   * @returns {number}
+   */
+  #getAllowedPageBottomMm(letter) {
+    const maxBottomMm = getTextAreaBottomLimitMm(FORM_B_GEOMETRY);
+    return Math.max(maxBottomMm, this.#measurePageBottomMm(letter));
+  }
+
+  /**
    * @param {StandardInformationBlock} block
    * @returns {number}
    */
   #measureHeightMm(block) {
     return this.sheet ? this.sheet.measureInformationBlockLayout(block).heightMm : 0;
+  }
+
+  /**
+   * @param {Letter} letter
+   * @returns {number}
+   */
+  #measurePageBottomMm(letter) {
+    return this.sheet ? this.sheet.measureSinglePageFit(letter).bottomMm : 0;
   }
 
   /** @param {StandardInformationBlock} nextBlock */
@@ -339,11 +456,12 @@ export class InfoTab extends LetterElement {
     const displayMm = Math.min(maxHeightMm, Math.round(heightMm));
 
     updateCapacityCounter(this.#counterEl, `${displayMm} / ${maxHeightMm} mm`, {
-      tone: this.#feedback?.active
-        ? "danger"
-        : heightMm >= maxHeightMm - NEAR_LIMIT_MARGIN_MM
-          ? "warning"
-          : "neutral",
+      tone:
+        this.#noticeReason === "infoHeight"
+          ? "danger"
+          : heightMm >= maxHeightMm - NEAR_LIMIT_MARGIN_MM
+            ? "warning"
+            : "neutral",
       title: "Maximale Höhe des Informationsblocks: 85 mm (DIN 5008)",
     });
   }
