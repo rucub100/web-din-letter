@@ -13,6 +13,7 @@ import {
   expectNoticeAfter,
   expectWcagAA,
   expectWithinMm,
+  getInfoFields,
   measureAllInSheetMm,
   measureInSheetMm,
   openDesktopApp,
@@ -22,23 +23,6 @@ import {
 
 const INFO_ZONE = FORM_B_GEOMETRY.informationBlock;
 const LINE_HEIGHT_MM = TYPOGRAPHY_RULES.informationBlock.lineHeightPt * MM_PER_PT;
-
-/** @param {import('@playwright/test').Page} page */
-function getInfoFields(page) {
-  const tab = page.locator("info-tab");
-  return {
-    tab,
-    yourRef: tab.getByLabel("Ihr Zeichen"),
-    ourRef: tab.getByLabel("Unser Zeichen"),
-    yourMsgDate: tab.getByLabel("Ihre Nachricht vom"),
-    ourMsgDate: tab.getByLabel("Unsere Nachricht vom"),
-    name: tab.getByLabel("Name", { exact: true }),
-    phone: tab.getByLabel("Telefon"),
-    fax: tab.getByLabel("Telefax"),
-    email: tab.getByLabel("E-Mail"),
-    date: tab.getByLabel("Datum"),
-  };
-}
 
 test.describe("Information block grouping, Leitwörter alignment, ISO dates, shrink/wrap, 85 mm cap & Textfeld shift (REQ-005, REQ-009, REQ-013, TC-002, TC-005)", () => {
   test.beforeEach(async ({ page }) => {

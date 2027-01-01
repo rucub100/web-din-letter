@@ -13,6 +13,9 @@ import {
   expectNoticeAfter,
   expectWcagAA,
   expectWithinMm,
+  getInfoFields,
+  getTextFields,
+  makeNumberedLines,
   measureInSheetMm,
   openDesktopApp,
 } from "./helpers.js";
@@ -22,53 +25,6 @@ const LINE_HEIGHT_MM = getTextAreaLineHeightMm(
   TYPOGRAPHY_RULES.defaultBaseFontSizePt,
   TYPOGRAPHY_RULES.minLineHeightFactor,
 );
-
-/**
- * Generates `count` numbered lines for filling `Brieftext` deterministically.
- *
- * @param {number} count
- * @returns {string}
- */
-function makeNumberedLines(count) {
-  return Array.from({ length: count }, (_, idx) => `Zeile ${idx + 1}: Mustertext für DIN 5008.`).join(
-    "\n",
-  );
-}
-
-/** @param {import('@playwright/test').Page} page */
-function getTextFields(page) {
-  const tab = page.locator("text-tab");
-  return {
-    tab,
-    subject: tab.getByLabel("Betreff", { exact: true }),
-    standardSpacing: tab.getByRole("radio", { name: /Standard \(2/ }),
-    sensitiveSpacing: tab.getByRole("radio", { name: /Vertraulich \(3/ }),
-    salutation: tab.getByLabel("Anrede"),
-    body: tab.getByLabel("Brieftext"),
-    close: tab.getByLabel("Grußformel"),
-    signer: tab.getByLabel("Angaben zum Unterzeichnenden"),
-    notice: tab.locator('[data-notice="textArea"]'),
-    counter: tab.locator('[data-counter="textArea"]'),
-  };
-}
-
-/** @param {import('@playwright/test').Page} page */
-function getInfoFields(page) {
-  const tab = page.locator("info-tab");
-  return {
-    tab,
-    yourRef: tab.getByLabel("Ihr Zeichen"),
-    ourRef: tab.getByLabel("Unser Zeichen"),
-    yourMsgDate: tab.getByLabel("Ihre Nachricht vom"),
-    ourMsgDate: tab.getByLabel("Unsere Nachricht vom"),
-    name: tab.getByLabel("Name", { exact: true }),
-    phone: tab.getByLabel("Telefon"),
-    fax: tab.getByLabel("Telefax"),
-    email: tab.getByLabel("E-Mail"),
-    date: tab.getByLabel("Datum"),
-    notice: tab.locator('[data-notice="informationBlock"]'),
-  };
-}
 
 test.describe("Single-page vertical capacity guardrail y <= 277 mm (REQ-010, REQ-012, TC-007)", () => {
   test.beforeEach(async ({ page }) => {

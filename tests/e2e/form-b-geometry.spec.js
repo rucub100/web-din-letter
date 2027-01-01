@@ -8,7 +8,8 @@ import {
   getTextAreaWidthMm,
 } from "../../src/letter/geometry.js";
 import {
-  expectRectWithinMm,
+  expectFormBFixedZonesWithinMm,
+  expectFormBMarksWithinMm,
   expectWithinMm,
   measureInSheetMm,
   openDesktopApp,
@@ -35,15 +36,7 @@ test.describe("Form B A4 sheet geometry, marks & scale-invariant live preview", 
     await expect(page.locator('[data-preview-only="punch-holes"] circle')).toHaveCount(2);
 
     // Measure every Form B fixed zone against FORM_B_GEOMETRY within ±0.5 mm
-    const fixedZones = /** @type {const} */ ([
-      ["letterhead", FORM_B_GEOMETRY.letterhead],
-      ["addressField", FORM_B_GEOMETRY.addressField],
-      ["endorsementZone", FORM_B_GEOMETRY.endorsementZone],
-      ["recipientAddressZone", FORM_B_GEOMETRY.recipientAddressZone],
-    ]);
-    for (const [zoneName, expected] of fixedZones) {
-      expectRectWithinMm(await measureInSheetMm(page, `[data-zone="${zoneName}"]`), expected);
-    }
+    await expectFormBFixedZonesWithinMm(page);
 
     const infoBlock = await measureInSheetMm(page, '[data-zone="informationBlock"]');
     expectWithinMm(infoBlock.xMm, FORM_B_GEOMETRY.informationBlock.xMm);
@@ -57,17 +50,7 @@ test.describe("Form B A4 sheet geometry, marks & scale-invariant live preview", 
     expectWithinMm(textArea.yMm, getTextAreaTopMm({ subjectTopBlankLines: 2 }));
 
     // Measure vector Falzmarken (105 mm, 210 mm) and Lochmarke (148.5 mm)
-    const marks = /** @type {const} */ ([
-      ["fold-upper", FORM_B_GEOMETRY.foldMarks.upper],
-      ["punch", FORM_B_GEOMETRY.punchMark],
-      ["fold-lower", FORM_B_GEOMETRY.foldMarks.lower],
-    ]);
-    for (const [markName, expected] of marks) {
-      const box = await measureInSheetMm(page, `[data-mark="${markName}"]`);
-      expectWithinMm(box.xMm, expected.xMm);
-      expectWithinMm(box.yCenterMm, expected.yMm);
-      expectWithinMm(box.widthMm, expected.lengthMm);
-    }
+    await expectFormBMarksWithinMm(page);
   });
 
   test("repositions Textfeld for sensitive 3-line spacing and tall Informationsblock, and reacts to mark flags", async ({

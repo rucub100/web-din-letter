@@ -14,6 +14,7 @@ import { UiButton } from "./components/ui-button.js";
 import { UiTabs } from "./components/ui-tabs.js";
 import { ViewportGuard } from "./components/viewport-guard.js";
 import { createDefaultLetter } from "./letter/model.js";
+import { bindPrintController } from "./print.js";
 import { createLetterStore } from "./store.js";
 import { formatLocalIsoDate } from "./utils/date.js";
 
@@ -69,6 +70,11 @@ function bootstrap() {
       panel.replaceChildren(tab);
     }
   }
+
+  bindPrintController({
+    getLetter: () => store.getLetter(),
+    requestTarget: sidebar ?? document,
+  });
 }
 
 bootstrap();

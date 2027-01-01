@@ -13,6 +13,7 @@ import {
   dispatchRichPaste,
   expectWcagAA,
   expectWithinMm,
+  getTextFields,
   measureAllInSheetMm,
   measureInSheetMm,
   openDesktopApp,
@@ -25,21 +26,6 @@ const LINE_HEIGHT_MM = getTextAreaLineHeightMm(
 );
 const EXPECTED_LINE_HEIGHT_PT =
   TYPOGRAPHY_RULES.defaultBaseFontSizePt * TYPOGRAPHY_RULES.minLineHeightFactor;
-
-/** @param {import('@playwright/test').Page} page */
-function getTextFields(page) {
-  const tab = page.locator("text-tab");
-  return {
-    tab,
-    subject: tab.getByLabel("Betreff", { exact: true }),
-    standardSpacing: tab.getByRole("radio", { name: /Standard \(2/ }),
-    sensitiveSpacing: tab.getByRole("radio", { name: /Vertraulich \(3/ }),
-    salutation: tab.getByLabel("Anrede"),
-    body: tab.getByLabel("Brieftext"),
-    close: tab.getByLabel("Grußformel"),
-    signer: tab.getByLabel("Angaben zum Unterzeichnenden"),
-  };
-}
 
 test.describe("Textfeld core structure, DIN 5008 vertical spacing, sensitive-subject offset & plain-text paste (REQ-001, REQ-003, REQ-005, REQ-010, REQ-013, TC-002, TC-006)", () => {
   test.beforeEach(async ({ page }) => {

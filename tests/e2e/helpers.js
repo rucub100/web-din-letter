@@ -97,6 +97,128 @@ export function expectRectWithinMm(actual, expected, tolerance = TOLERANCE_MM) {
 }
 
 /**
+ * Verifies all fixed Form B zones (`Briefkopf`, `Anschriftfeld`, `Zusatz-/Vermerkzone`,
+ * `Anschriftzone`) match `FORM_B_GEOMETRY` within `±tolerance` mm.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number} [tolerance]
+ */
+export async function expectFormBFixedZonesWithinMm(page, tolerance = TOLERANCE_MM) {
+  const fixedZones = /** @type {const} */ ([
+    ["letterhead", FORM_B_GEOMETRY.letterhead],
+    ["addressField", FORM_B_GEOMETRY.addressField],
+    ["endorsementZone", FORM_B_GEOMETRY.endorsementZone],
+    ["recipientAddressZone", FORM_B_GEOMETRY.recipientAddressZone],
+  ]);
+  for (const [zoneName, expected] of fixedZones) {
+    expectRectWithinMm(
+      await measureInSheetMm(page, `[data-zone="${zoneName}"]`),
+      expected,
+      tolerance,
+    );
+  }
+}
+
+/**
+ * Verifies Form B vector `Falzmarken` (105 mm, 210 mm) and `Lochmarke` (148.5 mm)
+ * match `FORM_B_GEOMETRY` within `±tolerance` mm.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number} [tolerance]
+ */
+export async function expectFormBMarksWithinMm(page, tolerance = TOLERANCE_MM) {
+  const marks = /** @type {const} */ ([
+    ["fold-upper", FORM_B_GEOMETRY.foldMarks.upper],
+    ["punch", FORM_B_GEOMETRY.punchMark],
+    ["fold-lower", FORM_B_GEOMETRY.foldMarks.lower],
+  ]);
+  for (const [markName, expected] of marks) {
+    const box = await measureInSheetMm(page, `[data-mark="${markName}"]`);
+    expectWithinMm(box.xMm, expected.xMm, tolerance);
+    expectWithinMm(box.yCenterMm, expected.yMm, tolerance);
+    expectWithinMm(box.widthMm, expected.lengthMm, tolerance);
+  }
+}
+
+/**
+ * Returns Playwright locators for the `Info` tab (`<info-tab>`) fields and capacity notice.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export function getInfoFields(page) {
+  const tab = page.locator("info-tab");
+  return {
+    tab,
+    yourRef: tab.getByLabel("Ihr Zeichen"),
+    ourRef: tab.getByLabel("Unser Zeichen"),
+    yourMsgDate: tab.getByLabel("Ihre Nachricht vom"),
+    ourMsgDate: tab.getByLabel("Unsere Nachricht vom"),
+    name: tab.getByLabel("Name", { exact: true }),
+    phone: tab.getByLabel("Telefon"),
+    fax: tab.getByLabel("Telefax"),
+    email: tab.getByLabel("E-Mail"),
+    date: tab.getByLabel("Datum"),
+    notice: tab.locator('[data-notice="informationBlock"]'),
+  };
+}
+
+/**
+ * Returns Playwright locators for the `Text` tab (`<text-tab>`) fields, counter, and notice.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export function getTextFields(page) {
+  const tab = page.locator("text-tab");
+  return {
+    tab,
+    subject: tab.getByLabel("Betreff", { exact: true }),
+    standardSpacing: tab.getByRole("radio", { name: /Standard \(2/ }),
+    sensitiveSpacing: tab.getByRole("radio", { name: /Vertraulich \(3/ }),
+    salutation: tab.getByLabel("Anrede"),
+    body: tab.getByLabel("Brieftext"),
+    close: tab.getByLabel("Grußformel"),
+    signer: tab.getByLabel("Angaben zum Unterzeichnenden"),
+    notice: tab.locator('[data-notice="textArea"]'),
+    counter: tab.locator('[data-counter="textArea"]'),
+  };
+}
+
+/**
+ * Generates `count` deterministic numbered lines for filling `Brieftext`.
+ *
+ * @param {number} count
+ * @returns {string}
+ */
+export function makeNumberedLines(count) {
+  return Array.from(
+    { length: count },
+    (_, idx) => `Zeile ${idx + 1}: Mustertext für DIN 5008.`,
+  ).join("\n");
+}
+
+/**
+ * Stubs `window.print()` so triggering print never opens a blocking native dialog
+ * (notably in headless Firefox) while exercising `beforeprint`/`afterprint` listeners.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export async function installPrintSpy(page) {
+  await page.evaluate(() => {
+    const host = /** @type {any} */ (window);
+    host.__printCalls = [];
+    window.print = () => {
+      window.dispatchEvent(new Event("beforeprint"));
+      const titleDuringPrint = document.title;
+      window.dispatchEvent(new Event("afterprint"));
+      host.__printCalls.push({
+        titleDuringPrint,
+        titleAfterPrint: document.title,
+      });
+    };
+  });
+}
+
+/**
  * Dispatches a synthetic clipboard paste containing both rich HTML and plain text
  * across Chromium, Firefox, and WebKit (REQ-013).
  *

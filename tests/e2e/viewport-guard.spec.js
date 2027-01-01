@@ -2,7 +2,7 @@
 // verifies: [REQ-011], [TC-009]
 
 import { expect, test } from "@playwright/test";
-import { expectWcagAA, tabIntoPanel } from "./helpers.js";
+import { expectWcagAA, installPrintSpy, tabIntoPanel } from "./helpers.js";
 
 test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () => {
   test("initial load at 1023 px shows WCAG-compliant blocking German notice and disables workspace", async ({
@@ -209,7 +209,8 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     await page.keyboard.press("Tab");
     await expect(printBtn).toBeFocused();
 
-    // "Drucken" dispatches bubbling print-request event
+    // "Drucken" dispatches bubbling print-request event and invokes window.print()
+    await installPrintSpy(page);
     await page.evaluate(() => {
       document.addEventListener(
         "print-request",

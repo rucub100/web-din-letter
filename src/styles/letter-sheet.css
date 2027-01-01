@@ -191,18 +191,6 @@
     }
   }
 
-  @media print {
-    .letter-sheet__measure-probe {
-      display: none;
-    }
-
-    .sheet-zone--limit-pulse {
-      outline: none !important;
-      background-color: transparent !important;
-      animation: none !important;
-    }
-  }
-
   /* DOM-009: Informationsblock (x = 125 mm, y = 50 mm, width 75 mm, min-height 40 mm -> y >= 90 mm, max-height 85 mm -> y <= 135 mm) */
   .sheet-info-block {
     grid-column: 4;

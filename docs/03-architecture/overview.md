@@ -19,6 +19,7 @@ web-din-letter/
 ├── src/                 # Static app published directly to GitHub Pages
 │   ├── index.html       # Entry shell (lang="de")
 │   ├── main.js          # Component registration, store & print wiring
+│   ├── print.js         # Browser print & Save-as-PDF title controller
 │   ├── store.js         # Central state (EventTarget, immutable snapshots)
 │   ├── letter/          # Pure JS (zero DOM): types, model, geometry, fonts, normalize, print-filename
 │   ├── utils/           # Pure helpers (zero DOM): local ISO date, deepFreeze
