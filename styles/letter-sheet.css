@@ -1,0 +1,352 @@
+/* Canonical DIN 5008:2020-03 Form B A4 sheet geometry & scale-invariant preview.
+ * All normative spatial and typographic measurements strictly use mm and DTP pt (CON-006). */
+
+@layer components {
+  .letter-sheet {
+    --preview-scale: 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Scaled bounding box matching the visually transformed 210 mm x 297 mm sheet */
+  .letter-sheet__viewport {
+    position: relative;
+    width: calc(210mm * var(--preview-scale));
+    height: calc(297mm * var(--preview-scale));
+    flex-shrink: 0;
+  }
+
+  /* Canonical ISO 216 A4 portrait sheet (shared directly by preview and @media print) */
+  .letter-sheet__page {
+    --sheet-font-family: "IBM Plex Sans", sans-serif;
+    --sheet-base-font-size: 11pt;
+    --sheet-line-height-factor: 1.3;
+    --sheet-line-height: calc(
+      var(--sheet-base-font-size) * var(--sheet-line-height-factor)
+    );
+    --sheet-subject-top-blank-lines: 2;
+
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    background-color: #ffffff;
+    color: #000000;
+    font-family: var(--sheet-font-family);
+    font-size: var(--sheet-base-font-size);
+    line-height: var(--sheet-line-height);
+    text-align: left;
+    box-shadow: var(--shadow-sheet);
+    transform: scale(var(--preview-scale));
+    transform-origin: top left;
+  }
+
+  /* ---- Vector Fold/Punch Marks & Preview-Only Punch-Hole Overlays ---- */
+  .letter-sheet__marks,
+  .letter-sheet__preview-aids {
+    position: absolute;
+    inset: 0;
+    width: 210mm;
+    height: 297mm;
+    pointer-events: none;
+  }
+
+  .letter-sheet__marks {
+    overflow: visible;
+  }
+
+  .letter-sheet__mark {
+    fill: #000000;
+    stroke: none;
+  }
+
+  .letter-sheet__marks [hidden] {
+    display: none;
+  }
+
+  .letter-sheet__punch-hole {
+    fill: var(--color-surface-canvas);
+    stroke: #cfd4dc;
+    stroke-width: 0.3;
+  }
+
+  /* ---- Form B Zones (REQ-005, DAT-002) ---- */
+
+  /* DOM-004: Briefkopf (x = 0, y = 0, 210 mm x 45 mm; reserved empty in M1) */
+  .sheet-letterhead {
+    width: 210mm;
+    height: 45mm;
+  }
+
+  /* Top band starting at y = 45 mm: 20 + 85 + 20 + 75 + 10 = 210 mm */
+  .sheet-header-band {
+    display: grid;
+    grid-template-columns: 20mm 85mm 20mm 75mm 10mm;
+    align-items: start;
+  }
+
+  /* DOM-005: Anschriftfeld (x = 20 mm, y = 45 mm, 85 mm x 45 mm, 5 mm left inset) */
+  .sheet-address-field {
+    grid-column: 2;
+    width: 85mm;
+    height: 45mm;
+    padding-left: 5mm;
+  }
+
+  /* DOM-006: Zusatz- und Vermerkzone (x = 25 mm, y = 45.0..62.7 mm, 80 mm x 17.7 mm) */
+  .sheet-endorsement-zone {
+    width: 80mm;
+    height: 17.7mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-size: 8pt;
+    line-height: 10pt;
+    text-align: left;
+    overflow: hidden;
+  }
+
+  /* DOM-007: Rücksendeangabe (single line, 8 pt shrinking to 6 pt, 10 pt line slot) */
+  .sheet-return-address {
+    width: 100%;
+    margin: 0;
+    font-size: var(--sheet-return-address-font-size, 8pt);
+    line-height: 10pt;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+
+  .sheet-endorsements {
+    width: 100%;
+  }
+
+  .sheet-endorsement-line {
+    margin: 0;
+    font-size: 8pt;
+    line-height: 10pt;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* Off-flow DOM measurement probe sharing canonical sheet font & mm/pt geometry */
+  .letter-sheet__measure-probe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    pointer-events: none;
+    contain: layout style;
+  }
+
+  /* DOM-008: Anschriftzone (x = 25 mm, y = 62.7..90.0 mm, 80 mm x 27.3 mm) */
+  .sheet-recipient-zone {
+    width: 80mm;
+    height: 27.3mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    font-size: min(var(--sheet-base-font-size), 11pt);
+    line-height: 4.55mm;
+    text-align: left;
+    overflow: hidden;
+  }
+
+  .sheet-recipient-lines {
+    width: 100%;
+  }
+
+  .sheet-recipient-line {
+    margin: 0;
+    font-size: inherit;
+    line-height: 4.55mm;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* Preview-only subtle zone pulse when a sidebar capacity limit blocks input */
+  .sheet-zone--limit-pulse {
+    outline: 0.4mm solid var(--color-danger-border);
+    outline-offset: 0.3mm;
+    background-color: rgb(209 67 67 / 0.06);
+    animation: sheet-zone-limit-pulse 900ms ease-out forwards;
+  }
+
+  @keyframes sheet-zone-limit-pulse {
+    0% {
+      outline-color: var(--color-danger-border);
+      background-color: rgb(209 67 67 / 0.08);
+    }
+    70% {
+      outline-color: var(--color-danger-border);
+      background-color: rgb(209 67 67 / 0.05);
+    }
+    100% {
+      outline-color: transparent;
+      background-color: transparent;
+    }
+  }
+
+  /* DOM-009: Informationsblock (x = 125 mm, y = 50 mm, width 75 mm, min-height 40 mm -> y >= 90 mm, max-height 85 mm -> y <= 135 mm) */
+  .sheet-info-block {
+    grid-column: 4;
+    width: 75mm;
+    margin-top: 5mm;
+    min-height: 40mm;
+    max-height: 85mm;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  /* DIN 5008 date-only placement when Datum is the sole populated field (REQ-009):
+   * right-aligned to Textfeld right margin (190 mm = 200 mm - 10 mm) at y_bottom = 90 mm */
+  .sheet-info-block[data-layout="date-only"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding-right: 10mm;
+  }
+
+  .sheet-info-date-only {
+    margin: 0;
+    font-size: var(--sheet-base-font-size);
+    line-height: var(--sheet-line-height);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Gestalteter Informationsblock (DOM-029): unified 2-column grid for shared secondary alignment line (neue Fluchtlinie; REQ-009) */
+  .sheet-info-grid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 2mm;
+    width: 75mm;
+    line-height: 12pt;
+    text-align: left;
+  }
+
+  .sheet-info-group {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .sheet-info-group + .sheet-info-group {
+    margin-top: 12pt;
+  }
+
+  .sheet-info-label {
+    margin: 0;
+    font-size: 8pt;
+    line-height: 12pt;
+    white-space: nowrap;
+  }
+
+  .sheet-info-value {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--sheet-info-value-font-size, 10pt);
+    line-height: 12pt;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* DOM-023: Textfeld (x = 25 mm, width 165 mm, starts 2 or 3 blank lines below max(90 mm, y_infoBottom)) */
+  .sheet-text-area {
+    --sheet-signature-space-lines: 3;
+
+    display: flow-root;
+    width: 165mm;
+    margin-left: 25mm;
+    margin-top: calc(
+      var(--sheet-subject-top-blank-lines) * var(--sheet-line-height)
+    );
+    font-size: var(--sheet-base-font-size);
+    line-height: var(--sheet-line-height);
+    text-align: left;
+  }
+
+  /* DOM-010: Betreff (bold by default, no "Betreff:" prefix, 2 blank lines below last line) */
+  .sheet-subject {
+    margin: 0 0 calc(2 * var(--sheet-line-height)) 0;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet-subject--bold {
+    font-weight: 700;
+  }
+
+  /* DOM-011: Anrede (collapses with Betreff's 2L bottom margin; 1L before Brieftext) */
+  .sheet-salutation {
+    margin: var(--sheet-line-height) 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* DOM-012: Brieftext (1 blank line between paragraphs; single \n preserved inside paragraph) */
+  .sheet-letter-body {
+    margin: var(--sheet-line-height) 0;
+  }
+
+  .sheet-body-paragraph {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet-body-paragraph + .sheet-body-paragraph {
+    margin-top: var(--sheet-line-height);
+  }
+
+  /* DOM-013: Grußformel (1 blank line after Brieftext) */
+  .sheet-complimentary-close {
+    margin: var(--sheet-line-height) 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet-complimentary-close--with-signature-space {
+    margin-bottom: 0;
+  }
+
+  /* DOM-014: Unterschriftenblock & explicit reserved handwritten signature space (>= 3 blank lines) */
+  .sheet-signature-block {
+    margin: var(--sheet-line-height) 0 0 0;
+  }
+
+  .sheet-signature-block--handwritten {
+    margin-top: calc(
+      var(--sheet-signature-space-lines) * var(--sheet-line-height)
+    );
+  }
+
+  .sheet-signature-block--after-close {
+    margin-top: 0;
+  }
+
+  .sheet-signature-space {
+    height: calc(
+      var(--sheet-signature-space-lines) * var(--sheet-line-height)
+    );
+  }
+
+  .sheet-signer-name {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Collapse leading/trailing child margins at Textfeld boundaries without hiding reserved signature space */
+  .sheet-text-area > :first-child {
+    margin-top: 0;
+  }
+
+  .sheet-text-area > :last-child {
+    margin-bottom: 0;
+  }
+}
