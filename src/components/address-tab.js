@@ -1,21 +1,10 @@
 // @ts-check
 
-import {
-  EndorsementsField,
-  registerEndorsementsField,
-} from "./endorsements-field.js";
-import {
-  RecipientAddressFields,
-  registerRecipientAddressFields,
-} from "./recipient-address-fields.js";
-import {
-  registerReturnAddressField,
-  ReturnAddressField,
-} from "./return-address-field.js";
-import { registerSenderSection, SenderSection } from "./sender-section.js";
+import { el } from "./dom.js";
 
 /** @typedef {import('../store.js').LetterStore} LetterStore */
 /** @typedef {import('./letter-sheet.js').LetterSheet} LetterSheet */
+/** @typedef {import('./letter-element.js').LetterElement} LetterElement */
 
 /**
  * Thin Light-DOM coordinator composing the `Anschrift` tab sections
@@ -32,17 +21,8 @@ export class AddressTab extends HTMLElement {
   /** @type {boolean} */
   #initialized = false;
 
-  /** @type {SenderSection | null} */
-  #senderSection = null;
-
-  /** @type {ReturnAddressField | null} */
-  #returnAddressField = null;
-
-  /** @type {EndorsementsField | null} */
-  #endorsementsField = null;
-
-  /** @type {RecipientAddressFields | null} */
-  #recipientAddressFields = null;
+  /** @type {LetterElement[]} */
+  #sections = [];
 
   /** @returns {LetterStore | null} */
   get store() {
@@ -52,7 +32,7 @@ export class AddressTab extends HTMLElement {
   /** @param {LetterStore | null} value */
   set store(value) {
     this.#store = value;
-    this.#propagateDependencies();
+    this.#propagate();
   }
 
   /** @returns {LetterSheet | null} */
@@ -63,82 +43,49 @@ export class AddressTab extends HTMLElement {
   /** @param {LetterSheet | null} value */
   set sheet(value) {
     this.#sheet = value;
-    this.#propagateDependencies();
+    this.#propagate();
   }
 
   connectedCallback() {
     if (!this.#initialized) {
-      this.#buildDom();
+      const sender = /** @type {LetterElement} */ (document.createElement("sender-section"));
+      const returnAddress = /** @type {LetterElement} */ (
+        document.createElement("return-address-field")
+      );
+      const endorsements = /** @type {LetterElement} */ (
+        document.createElement("endorsements-field")
+      );
+      const recipient = /** @type {LetterElement} */ (
+        document.createElement("recipient-address-fields")
+      );
+      this.#sections = [sender, returnAddress, endorsements, recipient];
+
+      this.replaceChildren(
+        el(
+          "div",
+          { className: "form-stack" },
+          sender,
+          el(
+            "fieldset",
+            { className: "form-section" },
+            el("legend", { className: "form-section__title", text: "Anschriftfeld" }),
+            returnAddress,
+            endorsements,
+            recipient,
+          ),
+        ),
+      );
       this.#initialized = true;
     }
-    this.#propagateDependencies();
+    this.#propagate();
   }
 
-  #buildDom() {
-    const stack = document.createElement("div");
-    stack.className = "form-stack";
-
-    const senderSection = /** @type {SenderSection} */ (
-      document.createElement("sender-section")
-    );
-
-    const addressFieldset = document.createElement("fieldset");
-    addressFieldset.className = "form-section";
-
-    const legend = document.createElement("legend");
-    legend.className = "form-section__title";
-    legend.textContent = "Anschriftfeld";
-
-    const returnAddressField = /** @type {ReturnAddressField} */ (
-      document.createElement("return-address-field")
-    );
-    const endorsementsField = /** @type {EndorsementsField} */ (
-      document.createElement("endorsements-field")
-    );
-    const recipientAddressFields = /** @type {RecipientAddressFields} */ (
-      document.createElement("recipient-address-fields")
-    );
-
-    addressFieldset.append(
-      legend,
-      returnAddressField,
-      endorsementsField,
-      recipientAddressFields,
-    );
-    stack.append(senderSection, addressFieldset);
-
-    this.#senderSection = senderSection;
-    this.#returnAddressField = returnAddressField;
-    this.#endorsementsField = endorsementsField;
-    this.#recipientAddressFields = recipientAddressFields;
-    this.replaceChildren(stack);
-  }
-
-  #propagateDependencies() {
-    if (this.#senderSection) {
-      this.#senderSection.store = this.#store;
+  #propagate() {
+    for (const section of this.#sections) {
+      section.store = this.#store;
+      if (section.tagName !== "SENDER-SECTION") {
+        section.sheet = this.#sheet;
+      }
     }
-    if (this.#returnAddressField) {
-      this.#returnAddressField.store = this.#store;
-      this.#returnAddressField.sheet = this.#sheet;
-    }
-    if (this.#endorsementsField) {
-      this.#endorsementsField.store = this.#store;
-      this.#endorsementsField.sheet = this.#sheet;
-    }
-    if (this.#recipientAddressFields) {
-      this.#recipientAddressFields.store = this.#store;
-      this.#recipientAddressFields.sheet = this.#sheet;
-    }
-  }
-}
-
-export function registerAddressTab() {
-  registerSenderSection();
-  registerReturnAddressField();
-  registerEndorsementsField();
-  registerRecipientAddressFields();
-  if (!customElements.get("address-tab")) {
-    customElements.define("address-tab", AddressTab);
   }
 }

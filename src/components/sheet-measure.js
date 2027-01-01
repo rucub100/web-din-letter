@@ -5,33 +5,34 @@ import {
   getRecipientAddressFontSizePt,
   TYPOGRAPHY_RULES,
 } from "../letter/geometry.js";
+import { el } from "./dom.js";
 
 /** @typedef {import('../letter/types.js').BaseFontSizePt} BaseFontSizePt */
+/** @typedef {{ widthMm: number, maxFontSizePt: number, minFontSizePt: number }} SingleLineFitOptions */
+/** @typedef {{ fontSizePt: number, fits: boolean }} SingleLineFitResult */
+/** @typedef {{ widthMm: number, fontSizePt: number, lineHeightCss: string }} VisualLineCountOptions */
 
 /**
- * @typedef {Object} SingleLineFitOptions
- * @property {number} widthMm
- * @property {number} maxFontSizePt
- * @property {number} minFontSizePt
+ * Mounts temporary measurement nodes inside the off-flow sheet probe and always cleans up.
+ *
+ * @template T
+ * @param {HTMLElement} probe
+ * @param {readonly Node[]} nodes
+ * @param {() => T} measure
+ * @returns {T}
  */
-
-/**
- * @typedef {Object} SingleLineFitResult
- * @property {number} fontSizePt
- * @property {boolean} fits
- */
-
-/**
- * @typedef {Object} VisualLineCountOptions
- * @property {number} widthMm
- * @property {number} fontSizePt
- * @property {string} lineHeightCss
- */
+export function withProbe(probe, nodes, measure) {
+  probe.replaceChildren(...nodes);
+  try {
+    return measure();
+  } finally {
+    probe.replaceChildren();
+  }
+}
 
 /**
  * Computes the largest font size in `[minFontSizePt, maxFontSizePt]` at which
  * a single-line string fits within `widthMm` inside the canonical A4 sheet.
- * Uses scale-invariant bounding-rect ratios measured inside the same sheet probe.
  *
  * @param {HTMLElement | null} probe
  * @param {string} text
@@ -48,22 +49,15 @@ export function measureSingleLineFit(
     return { fontSizePt: maxFontSizePt, fits: true };
   }
 
-  const box = document.createElement("div");
-  box.style.width = `${widthMm}mm`;
+  const box = el("div", { style: { width: `${widthMm}mm` } });
+  const span = el("span", {
+    text: trimmed,
+    style: { display: "inline-block", "white-space": "nowrap", "line-height": "1" },
+  });
 
-  const span = document.createElement("span");
-  span.style.display = "inline-block";
-  span.style.whiteSpace = "nowrap";
-  span.style.lineHeight = "1";
-  span.textContent = trimmed;
-
-  probe.replaceChildren(box, span);
-
-  try {
+  return withProbe(probe, [box, span], () => {
     const maxWidth = box.getBoundingClientRect().width;
-    if (maxWidth <= 0) {
-      return { fontSizePt: maxFontSizePt, fits: true };
-    }
+    if (maxWidth <= 0) return { fontSizePt: maxFontSizePt, fits: true };
 
     /** @param {number} pt */
     const measureAt = (pt) => {
@@ -74,7 +68,6 @@ export function measureSingleLineFit(
     if (measureAt(maxFontSizePt) <= maxWidth) {
       return { fontSizePt: maxFontSizePt, fits: true };
     }
-
     if (measureAt(minFontSizePt) > maxWidth) {
       return { fontSizePt: minFontSizePt, fits: false };
     }
@@ -83,11 +76,8 @@ export function measureSingleLineFit(
     let high = maxFontSizePt;
     for (let step = 0; step < 10; step += 1) {
       const mid = (low + high) / 2;
-      if (measureAt(mid) <= maxWidth) {
-        low = mid;
-      } else {
-        high = mid;
-      }
+      if (measureAt(mid) <= maxWidth) low = mid;
+      else high = mid;
     }
 
     let chosen = Math.max(minFontSizePt, Math.floor(low * 20) / 20);
@@ -95,13 +85,11 @@ export function measureSingleLineFit(
       chosen = Math.max(minFontSizePt, Math.round((chosen - 0.05) * 100) / 100);
     }
     return { fontSizePt: chosen, fits: true };
-  } finally {
-    probe.replaceChildren();
-  }
+  });
 }
 
 /**
- * Counts total rendered visual lines across logical lines when wrapped within
+ * Counts total rendered visual lines across logical lines wrapped within
  * `widthMm` at `fontSizePt` and fixed `lineHeightCss` (shared by DOM-006 & DOM-008).
  *
  * @param {HTMLElement | null} probe
@@ -115,41 +103,37 @@ export function countVisualLines(
   { widthMm, fontSizePt, lineHeightCss },
 ) {
   const nonEmpty = lines.map((line) => line.trim()).filter(Boolean);
-  if (nonEmpty.length === 0) {
-    return 0;
-  }
-  if (!probe) {
-    return nonEmpty.length;
-  }
+  if (nonEmpty.length === 0 || !probe) return nonEmpty.length;
 
-  const container = document.createElement("div");
-  container.style.width = `${widthMm}mm`;
-  container.style.fontSize = `${fontSizePt}pt`;
-  container.style.lineHeight = lineHeightCss;
-  container.style.overflowWrap = "anywhere";
-  container.style.whiteSpace = "normal";
+  const probeLine = el("div", { text: "X" });
+  const container = el(
+    "div",
+    {
+      style: {
+        width: `${widthMm}mm`,
+        "font-size": `${fontSizePt}pt`,
+        "line-height": lineHeightCss,
+        "overflow-wrap": "anywhere",
+        "white-space": "normal",
+      },
+    },
+    probeLine,
+  );
 
-  const probeLine = document.createElement("div");
-  probeLine.textContent = "X";
-  container.append(probeLine);
-  probe.replaceChildren(container);
-
-  try {
+  return withProbe(probe, [container], () => {
     const singleLineHeight = probeLine.getBoundingClientRect().height;
-    if (singleLineHeight <= 0) {
-      return nonEmpty.length;
-    }
+    if (singleLineHeight <= 0) return nonEmpty.length;
 
     let totalLines = 0;
     for (const line of nonEmpty) {
       probeLine.textContent = line;
-      const height = probeLine.getBoundingClientRect().height;
-      totalLines += Math.max(1, Math.round(height / singleLineHeight));
+      totalLines += Math.max(
+        1,
+        Math.round(probeLine.getBoundingClientRect().height / singleLineHeight),
+      );
     }
     return totalLines;
-  } finally {
-    probe.replaceChildren();
-  }
+  });
 }
 
 /**

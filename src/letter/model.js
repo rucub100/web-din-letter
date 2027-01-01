@@ -6,181 +6,92 @@ import { isValidOptionalIsoDate } from "./normalize.js";
 
 export { formatLocalIsoDate } from "../utils/date.js";
 
-/** @typedef {import('./types.js').DocumentTemplate} DocumentTemplate */
-/** @typedef {import('./types.js').FontFamilyId} FontFamilyId */
-/** @typedef {import('./types.js').BaseFontSizePt} BaseFontSizePt */
-
-/** @typedef {'·' | ','} ReturnAddressDelimiter */
-/** @typedef {2 | 3} SubjectTopBlankLines */
-/** @typedef {'inline' | 'aboveSignature'} RepresentationPrefixPosition */
-/** @typedef {'pageOfTotal' | 'ellipsisAndDashes'} PageNumberingFormat */
-
 /**
- * @typedef {Object} ReturnAddressOff
- * @property {'off'} mode
- */
-
-/**
- * @typedef {Object} ReturnAddressAuto
- * @property {'auto'} mode
- * @property {ReturnAddressDelimiter} delimiter
- */
-
-/**
- * @typedef {Object} ReturnAddressCustom
- * @property {'custom'} mode
- * @property {string} text
- */
-
-/** @typedef {ReturnAddressOff | ReturnAddressAuto | ReturnAddressCustom} ReturnAddress */
-
-/**
- * @typedef {Object} DomesticRecipientAddress
- * @property {'domestic'} mode
- * @property {string[]} addresseeLines
- * @property {string} district
- * @property {string} streetOrPoBox
- * @property {string} postalCode
- * @property {string} city
- */
-
-/**
- * @typedef {Object} InternationalRecipientAddress
- * @property {'international'} mode
- * @property {string[]} lines
- * @property {string} country
- */
-
-/** @typedef {DomesticRecipientAddress | InternationalRecipientAddress} RecipientAddressZone */
-
-/**
- * @typedef {Object} InformationBlockEntry
- * @property {string} label
- * @property {string} value
- */
-
-/**
- * @typedef {Object} InformationBlockGroup
- * @property {InformationBlockEntry[]} entries
- */
-
-/**
- * @typedef {Object} ReferenceCodes
- * @property {string} yourReference
- * @property {string} yourMessageDate
- * @property {string} ourReference
- * @property {string} ourMessageDate
- */
-
-/**
- * @typedef {Object} ContactDetails
- * @property {string} name
- * @property {string} phone
- * @property {string} fax
- * @property {string} email
- */
-
-/**
- * @typedef {Object} StandardInformationBlock
- * @property {'standard'} mode
- * @property {ReferenceCodes} referenceCodes
- * @property {ContactDetails} contactDetails
- * @property {string} date
- */
-
-/**
- * @typedef {Object} CustomInformationBlock
- * @property {'custom'} mode
- * @property {InformationBlockGroup[]} groups
- */
-
-/** @typedef {StandardInformationBlock | CustomInformationBlock} InformationBlock */
-
-/**
- * @typedef {Object} Signer
- * @property {string} prefix
- * @property {string} name
- * @property {string} role
- */
-
-/**
- * @typedef {Object} LetterTypography
- * @property {FontFamilyId} fontFamily
- * @property {BaseFontSizePt} baseFontSizePt
- * @property {number} lineHeightFactor
- */
-
-/**
- * @typedef {Object} PageMarks
- * @property {boolean} foldMarks
- * @property {boolean} punchMark
- */
-
-/**
- * @typedef {Object} PageNumbering
- * @property {PageNumberingFormat} format
- */
-
-/**
- * @typedef {Object} Sender
- * @property {string} name
- * @property {string[]} additionalLines
- * @property {string} streetOrPoBox
- * @property {string} postalCode
- * @property {string} city
- */
-
-/**
- * @typedef {Object} EndorsementZone
- * @property {ReturnAddress} returnAddress
- * @property {string[]} endorsements
- */
-
-/**
- * @typedef {Object} AddressField
- * @property {EndorsementZone} endorsementZone
- * @property {RecipientAddressZone} recipientAddressZone
- */
-
-/**
- * @typedef {Object} SignatureBlock
- * @property {string} companyName
- * @property {boolean} handwrittenSignature
- * @property {number} signatureSpaceLines
- * @property {RepresentationPrefixPosition} prefixPosition
- * @property {Signer[]} signers
- */
-
-/**
- * @typedef {Object} NoteList
- * @property {boolean} boldHeading
- * @property {string[]} items
- */
-
-/**
- * @typedef {Object} TextArea
- * @property {string} subject
- * @property {boolean} subjectBold
- * @property {SubjectTopBlankLines} subjectTopBlankLines
- * @property {string} salutation
- * @property {string} letterBody
- * @property {string} complimentaryClose
- * @property {SignatureBlock} signatureBlock
- * @property {NoteList} enclosureNote
- * @property {NoteList} distributionNote
- */
-
-/**
- * @typedef {Object} Letter
- * @property {1} schemaVersion
- * @property {DocumentTemplate} documentTemplate
- * @property {LetterTypography} typography
- * @property {PageMarks} pageMarks
- * @property {PageNumbering} pageNumbering
- * @property {Sender} sender
- * @property {AddressField} addressField
- * @property {InformationBlock} informationBlock
- * @property {TextArea} textArea
+ * @typedef {import('./types.js').DocumentTemplate} DocumentTemplate
+ * @typedef {import('./types.js').FontFamilyId} FontFamilyId
+ * @typedef {import('./types.js').BaseFontSizePt} BaseFontSizePt
+ * @typedef {'·' | ','} ReturnAddressDelimiter
+ * @typedef {2 | 3} SubjectTopBlankLines
+ * @typedef {'inline' | 'aboveSignature'} RepresentationPrefixPosition
+ * @typedef {'pageOfTotal' | 'ellipsisAndDashes'} PageNumberingFormat
+ *
+ * @typedef {{ mode: 'off' }} ReturnAddressOff
+ * @typedef {{ mode: 'auto', delimiter: ReturnAddressDelimiter }} ReturnAddressAuto
+ * @typedef {{ mode: 'custom', text: string }} ReturnAddressCustom
+ * @typedef {ReturnAddressOff | ReturnAddressAuto | ReturnAddressCustom} ReturnAddress
+ *
+ * @typedef {{
+ *   mode: 'domestic',
+ *   addresseeLines: string[],
+ *   district: string,
+ *   streetOrPoBox: string,
+ *   postalCode: string,
+ *   city: string,
+ * }} DomesticRecipientAddress
+ * @typedef {{ mode: 'international', lines: string[], country: string }} InternationalRecipientAddress
+ * @typedef {DomesticRecipientAddress | InternationalRecipientAddress} RecipientAddressZone
+ *
+ * @typedef {{ label: string, value: string }} InformationBlockEntry
+ * @typedef {{ entries: InformationBlockEntry[] }} InformationBlockGroup
+ * @typedef {{
+ *   yourReference: string,
+ *   yourMessageDate: string,
+ *   ourReference: string,
+ *   ourMessageDate: string,
+ * }} ReferenceCodes
+ * @typedef {{ name: string, phone: string, fax: string, email: string }} ContactDetails
+ * @typedef {{
+ *   mode: 'standard',
+ *   referenceCodes: ReferenceCodes,
+ *   contactDetails: ContactDetails,
+ *   date: string,
+ * }} StandardInformationBlock
+ * @typedef {{ mode: 'custom', groups: InformationBlockGroup[] }} CustomInformationBlock
+ * @typedef {StandardInformationBlock | CustomInformationBlock} InformationBlock
+ *
+ * @typedef {{ prefix: string, name: string, role: string }} Signer
+ * @typedef {{ fontFamily: FontFamilyId, baseFontSizePt: BaseFontSizePt, lineHeightFactor: number }} LetterTypography
+ * @typedef {{ foldMarks: boolean, punchMark: boolean }} PageMarks
+ * @typedef {{ format: PageNumberingFormat }} PageNumbering
+ * @typedef {{
+ *   name: string,
+ *   additionalLines: string[],
+ *   streetOrPoBox: string,
+ *   postalCode: string,
+ *   city: string,
+ * }} Sender
+ * @typedef {{ returnAddress: ReturnAddress, endorsements: string[] }} EndorsementZone
+ * @typedef {{ endorsementZone: EndorsementZone, recipientAddressZone: RecipientAddressZone }} AddressField
+ * @typedef {{
+ *   companyName: string,
+ *   handwrittenSignature: boolean,
+ *   signatureSpaceLines: number,
+ *   prefixPosition: RepresentationPrefixPosition,
+ *   signers: Signer[],
+ * }} SignatureBlock
+ * @typedef {{ boldHeading: boolean, items: string[] }} NoteList
+ * @typedef {{
+ *   subject: string,
+ *   subjectBold: boolean,
+ *   subjectTopBlankLines: SubjectTopBlankLines,
+ *   salutation: string,
+ *   letterBody: string,
+ *   complimentaryClose: string,
+ *   signatureBlock: SignatureBlock,
+ *   enclosureNote: NoteList,
+ *   distributionNote: NoteList,
+ * }} TextArea
+ * @typedef {{
+ *   schemaVersion: 1,
+ *   documentTemplate: DocumentTemplate,
+ *   typography: LetterTypography,
+ *   pageMarks: PageMarks,
+ *   pageNumbering: PageNumbering,
+ *   sender: Sender,
+ *   addressField: AddressField,
+ *   informationBlock: InformationBlock,
+ *   textArea: TextArea,
+ * }} Letter
  */
 
 /**
@@ -203,13 +114,8 @@ export function createDefaultLetter(todayIsoDate) {
       baseFontSizePt: TYPOGRAPHY_RULES.defaultBaseFontSizePt,
       lineHeightFactor: TYPOGRAPHY_RULES.minLineHeightFactor,
     },
-    pageMarks: {
-      foldMarks: true,
-      punchMark: true,
-    },
-    pageNumbering: {
-      format: "pageOfTotal",
-    },
+    pageMarks: { foldMarks: true, punchMark: true },
+    pageNumbering: { format: "pageOfTotal" },
     sender: {
       name: "",
       additionalLines: [],
@@ -239,12 +145,7 @@ export function createDefaultLetter(todayIsoDate) {
         ourReference: "",
         ourMessageDate: "",
       },
-      contactDetails: {
-        name: "",
-        phone: "",
-        fax: "",
-        email: "",
-      },
+      contactDetails: { name: "", phone: "", fax: "", email: "" },
       date: todayIsoDate,
     },
     textArea: {
@@ -257,19 +158,12 @@ export function createDefaultLetter(todayIsoDate) {
       signatureBlock: {
         companyName: "",
         handwrittenSignature: true,
-        signatureSpaceLines:
-          TYPOGRAPHY_RULES.textAreaBlankLines.minSignatureSpace,
+        signatureSpaceLines: TYPOGRAPHY_RULES.textAreaBlankLines.minSignatureSpace,
         prefixPosition: "inline",
         signers: [{ prefix: "", name: "", role: "" }],
       },
-      enclosureNote: {
-        boldHeading: true,
-        items: [],
-      },
-      distributionNote: {
-        boldHeading: true,
-        items: [],
-      },
+      enclosureNote: { boldHeading: true, items: [] },
+      distributionNote: { boldHeading: true, items: [] },
     },
   };
 }

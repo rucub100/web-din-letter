@@ -1,26 +1,16 @@
 // @ts-check
 
+import { el } from "./dom.js";
 import { createIcon } from "./icons.js";
-import { UiButton } from "./ui-button.js";
-import { UiTabs } from "./ui-tabs.js";
 
 /** @typedef {import('../store.js').LetterStore} LetterStore */
+/** @typedef {import('./icons.js').IconName} IconName */
+/** @typedef {import('./ui-button.js').ButtonVariant} ButtonVariant */
 /** @typedef {import('./ui-tabs.js').TabChangeDetail} TabChangeDetail */
+/** @typedef {import('./ui-tabs.js').UiTabs} UiTabs */
 /** @typedef {'address' | 'info' | 'text'} AuthoringTabId */
-
-/**
- * @typedef {Object} StepLink
- * @property {AuthoringTabId} tabId
- * @property {string} label
- */
-
-/**
- * @typedef {Object} AuthoringStep
- * @property {AuthoringTabId} id
- * @property {string} tabLabel
- * @property {StepLink | null} prev
- * @property {StepLink | null} next
- */
+/** @typedef {{ tabId: AuthoringTabId, label: string }} StepLink */
+/** @typedef {{ id: AuthoringTabId, tabLabel: string, prev: StepLink | null, next: StepLink | null }} AuthoringStep */
 
 const SOURCE_REPO_URL = "https://github.com/rucub100/web-din-letter";
 
@@ -46,16 +36,14 @@ const AUTHORING_STEPS = Object.freeze([
   },
 ]);
 
-/** @type {ReadonlyMap<AuthoringTabId, AuthoringStep>} */
 const STEP_BY_ID = new Map(AUTHORING_STEPS.map((step) => [step.id, step]));
 
 /**
  * Light-DOM Web Component for the desktop authoring sidebar (DES-002, CON-005, NFR-003).
- * Composes `<ui-tabs>` and `<ui-button>` and exposes tab panel mount points for M1 forms.
  */
 export class AuthoringSidebar extends HTMLElement {
   /** @type {LetterStore | null} */
-  #store = null;
+  store = null;
 
   /** @type {UiTabs | null} */
   #tabs = null;
@@ -68,19 +56,9 @@ export class AuthoringSidebar extends HTMLElement {
 
   /** @param {Event} event */
   #onTabChange = (event) => {
-    const customEvent = /** @type {CustomEvent<TabChangeDetail>} */ (event);
-    this.#renderStepFooter(/** @type {AuthoringTabId} */ (customEvent.detail.tabId));
+    const detail = /** @type {CustomEvent<TabChangeDetail>} */ (event).detail;
+    this.#renderStepFooter(/** @type {AuthoringTabId} */ (detail.tabId));
   };
-
-  /** @returns {LetterStore | null} */
-  get store() {
-    return this.#store;
-  }
-
-  /** @param {LetterStore | null} value */
-  set store(value) {
-    this.#store = value;
-  }
 
   /** @returns {AuthoringTabId} */
   get activeTab() {
@@ -89,8 +67,6 @@ export class AuthoringSidebar extends HTMLElement {
   }
 
   /**
-   * Returns the Light-DOM panel mount point for a given authoring tab.
-   *
    * @param {AuthoringTabId} tabId
    * @returns {HTMLElement | null}
    */
@@ -99,8 +75,6 @@ export class AuthoringSidebar extends HTMLElement {
   }
 
   /**
-   * Programmatically switches to an authoring tab.
-   *
    * @param {AuthoringTabId} tabId
    * @param {{ focus?: boolean }} [options]
    */
@@ -109,67 +83,58 @@ export class AuthoringSidebar extends HTMLElement {
   }
 
   connectedCallback() {
-    if (this.#initialized) {
-      this.#tabs?.addEventListener("tab-change", this.#onTabChange);
-      return;
+    if (!this.#initialized) {
+      const tabs = /** @type {UiTabs} */ (document.createElement("ui-tabs"));
+      tabs.id = "authoring-tabs";
+      tabs.className = "sidebar__tabs";
+      tabs.setAttribute("label", "Briefbereiche");
+      tabs.setTabs(
+        AUTHORING_STEPS.map(({ id, tabLabel }) => ({ id, label: tabLabel })),
+        "address",
+      );
+
+      this.#stepFooter = el("div", { className: "sidebar__step-nav" });
+      this.#tabs = tabs;
+
+      this.replaceChildren(
+        el(
+          "aside",
+          { className: "sidebar", attrs: { "aria-label": "Brief-Editor" } },
+          el(
+            "header",
+            { className: "sidebar__header" },
+            el("h1", { className: "sidebar__title", text: "Web DIN Letter" }),
+            el("p", { className: "sidebar__subtitle", text: "DIN 5008:2020 · Form B" }),
+          ),
+          tabs,
+          el(
+            "footer",
+            { className: "sidebar__footer" },
+            this.#stepFooter,
+            el(
+              "div",
+              { className: "sidebar__legal" },
+              el(
+                "a",
+                {
+                  className: "sidebar__legal-link",
+                  attrs: {
+                    href: SOURCE_REPO_URL,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  },
+                },
+                "Quellcode (AGPL-3.0)",
+                createIcon("external-link", "sidebar__legal-icon"),
+              ),
+            ),
+          ),
+        ),
+      );
+      this.#initialized = true;
+      this.#renderStepFooter("address");
     }
-
-    const aside = document.createElement("aside");
-    aside.className = "sidebar";
-    aside.setAttribute("aria-label", "Brief-Editor");
-
-    const header = document.createElement("header");
-    header.className = "sidebar__header";
-
-    const title = document.createElement("h1");
-    title.className = "sidebar__title";
-    title.textContent = "Web DIN Letter";
-
-    const subtitle = document.createElement("p");
-    subtitle.className = "sidebar__subtitle";
-    subtitle.textContent = "DIN 5008:2020 · Form B";
-
-    header.append(title, subtitle);
-
-    const tabs = /** @type {UiTabs} */ (document.createElement("ui-tabs"));
-    tabs.id = "authoring-tabs";
-    tabs.className = "sidebar__tabs";
-    tabs.setAttribute("label", "Briefbereiche");
-    tabs.setTabs(
-      AUTHORING_STEPS.map(({ id, tabLabel }) => ({ id, label: tabLabel })),
-      "address",
-    );
-    tabs.addEventListener("tab-change", this.#onTabChange);
-
-    const footer = document.createElement("footer");
-    footer.className = "sidebar__footer";
-
-    const stepFooter = document.createElement("div");
-    stepFooter.className = "sidebar__step-nav";
-
-    const legal = document.createElement("div");
-    legal.className = "sidebar__legal";
-
-    const sourceLink = document.createElement("a");
-    sourceLink.className = "sidebar__legal-link";
-    sourceLink.href = SOURCE_REPO_URL;
-    sourceLink.target = "_blank";
-    sourceLink.rel = "noopener noreferrer";
-    sourceLink.append(
-      document.createTextNode("Quellcode (AGPL-3.0)"),
-      createIcon("external-link", "sidebar__legal-icon"),
-    );
-    legal.append(sourceLink);
-
-    footer.append(stepFooter, legal);
-    aside.append(header, tabs, footer);
-
-    this.#tabs = tabs;
-    this.#stepFooter = stepFooter;
-    this.replaceChildren(aside);
-    this.#initialized = true;
-
-    this.#renderStepFooter("address");
+    this.#tabs?.addEventListener("tab-change", this.#onTabChange);
   }
 
   disconnectedCallback() {
@@ -178,85 +143,43 @@ export class AuthoringSidebar extends HTMLElement {
 
   /** @param {AuthoringTabId} tabId */
   #renderStepFooter(tabId) {
-    if (!this.#stepFooter) {
-      return;
-    }
-
     const step = STEP_BY_ID.get(tabId);
-    if (!step) {
-      return;
-    }
+    if (!this.#stepFooter || !step) return;
 
-    /** @type {HTMLElement[]} */
-    const controls = [];
+    const leading = step.prev
+      ? this.#createStepButton("ghost", step.prev.label, {
+          iconStart: "chevron-left",
+          onClick: () => this.#tabs?.selectTab(step.prev?.tabId ?? "address", { focus: true }),
+        })
+      : el("span", { className: "sidebar__step-spacer", attrs: { "aria-hidden": "true" } });
 
-    if (step.prev) {
-      const prevTabId = step.prev.tabId;
-      const prevButton = this.#createButton({
-        variant: "ghost",
-        label: step.prev.label,
-        iconStart: "chevron-left",
-        onClick: () => this.#tabs?.selectTab(prevTabId, { focus: true }),
-      });
-      controls.push(prevButton);
-    } else {
-      const spacer = document.createElement("span");
-      spacer.className = "sidebar__step-spacer";
-      spacer.setAttribute("aria-hidden", "true");
-      controls.push(spacer);
-    }
+    const trailing = step.next
+      ? this.#createStepButton("primary", step.next.label, {
+          iconEnd: "chevron-right",
+          onClick: () => this.#tabs?.selectTab(step.next?.tabId ?? "text", { focus: true }),
+        })
+      : this.#createStepButton("primary", "Drucken", {
+          iconStart: "printer",
+          onClick: () =>
+            this.dispatchEvent(new CustomEvent("print-request", { bubbles: true })),
+        });
 
-    if (step.next) {
-      const nextTabId = step.next.tabId;
-      const nextButton = this.#createButton({
-        variant: "primary",
-        label: step.next.label,
-        iconEnd: "chevron-right",
-        onClick: () => this.#tabs?.selectTab(nextTabId, { focus: true }),
-      });
-      controls.push(nextButton);
-    } else {
-      const printButton = this.#createButton({
-        variant: "primary",
-        label: "Drucken",
-        iconStart: "printer",
-        onClick: () => {
-          this.dispatchEvent(new CustomEvent("print-request", { bubbles: true }));
-        },
-      });
-      controls.push(printButton);
-    }
-
-    this.#stepFooter.replaceChildren(...controls);
+    this.#stepFooter.replaceChildren(leading, trailing);
   }
 
   /**
-   * @param {{
-   *   variant: import('./ui-button.js').ButtonVariant,
-   *   label: string,
-   *   iconStart?: import('./icons.js').IconName,
-   *   iconEnd?: import('./icons.js').IconName,
-   *   onClick: () => void,
-   * }} config
-   * @returns {UiButton}
+   * @param {ButtonVariant} variant
+   * @param {string} label
+   * @param {{ iconStart?: IconName, iconEnd?: IconName, onClick: () => void }} opts
+   * @returns {HTMLElement}
    */
-  #createButton(config) {
-    const button = /** @type {UiButton} */ (document.createElement("ui-button"));
-    button.setAttribute("variant", config.variant);
-    button.setAttribute("label", config.label);
-    if (config.iconStart) {
-      button.setAttribute("icon-start", config.iconStart);
-    }
-    if (config.iconEnd) {
-      button.setAttribute("icon-end", config.iconEnd);
-    }
-    button.addEventListener("click", config.onClick);
+  #createStepButton(variant, label, { iconStart, iconEnd, onClick }) {
+    const button = document.createElement("ui-button");
+    button.setAttribute("variant", variant);
+    button.setAttribute("label", label);
+    if (iconStart) button.setAttribute("icon-start", iconStart);
+    if (iconEnd) button.setAttribute("icon-end", iconEnd);
+    button.addEventListener("click", onClick);
     return button;
-  }
-}
-
-export function registerAuthoringSidebar() {
-  if (!customElements.get("authoring-sidebar")) {
-    customElements.define("authoring-sidebar", AuthoringSidebar);
   }
 }

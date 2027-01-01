@@ -45,13 +45,17 @@
     transform-origin: top left;
   }
 
-  /* ---- Vector Fold & Punch Marks (DOM-019, DOM-020) ---- */
-  .letter-sheet__marks {
+  /* ---- Vector Fold/Punch Marks & Preview-Only Punch-Hole Overlays ---- */
+  .letter-sheet__marks,
+  .letter-sheet__preview-aids {
     position: absolute;
     inset: 0;
     width: 210mm;
     height: 297mm;
     pointer-events: none;
+  }
+
+  .letter-sheet__marks {
     overflow: visible;
   }
 
@@ -62,15 +66,6 @@
 
   .letter-sheet__marks [hidden] {
     display: none;
-  }
-
-  /* ---- Preview-Only ISO 838 Punch-Hole Aids (DES-002; stripped in @media print) ---- */
-  .letter-sheet__preview-aids {
-    position: absolute;
-    inset: 0;
-    width: 210mm;
-    height: 297mm;
-    pointer-events: none;
   }
 
   .letter-sheet__punch-hole {
@@ -148,12 +143,6 @@
     contain: layout style;
   }
 
-  @media print {
-    .letter-sheet__measure-probe {
-      display: none;
-    }
-  }
-
   /* DOM-008: Anschriftzone (x = 25 mm, y = 62.7..90.0 mm, 80 mm x 27.3 mm) */
   .sheet-recipient-zone {
     width: 80mm;
@@ -203,6 +192,10 @@
   }
 
   @media print {
+    .letter-sheet__measure-probe {
+      display: none;
+    }
+
     .sheet-zone--limit-pulse {
       outline: none !important;
       background-color: transparent !important;

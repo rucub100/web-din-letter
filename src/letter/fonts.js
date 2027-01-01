@@ -15,45 +15,31 @@ import { deepFreeze } from "../utils/object.js";
  */
 
 /**
+ * @param {FontFamilyId} id
+ * @param {string} displayName
+ * @param {string} filePrefix
+ * @returns {BundledFontEntry}
+ */
+function fontEntry(id, displayName, filePrefix) {
+  return {
+    id,
+    displayName,
+    regularWoff2Path: `fonts/${id}/${filePrefix}-Regular.woff2`,
+    boldWoff2Path: `fonts/${id}/${filePrefix}-Bold.woff2`,
+    licensePath: `fonts/${id}/OFL.txt`,
+  };
+}
+
+/**
  * Ordered by formal DIN 5008 default preference; index 0 is the default ([REQ-014]).
  * @type {readonly [BundledFontEntry, ...BundledFontEntry[]]}
  */
 export const BUNDLED_FONTS = deepFreeze([
-  {
-    id: "ibm-plex-sans",
-    displayName: "IBM Plex Sans",
-    regularWoff2Path: "fonts/ibm-plex-sans/IBMPlexSans-Regular.woff2",
-    boldWoff2Path: "fonts/ibm-plex-sans/IBMPlexSans-Bold.woff2",
-    licensePath: "fonts/ibm-plex-sans/OFL.txt",
-  },
-  {
-    id: "source-sans-3",
-    displayName: "Source Sans 3",
-    regularWoff2Path: "fonts/source-sans-3/SourceSans3-Regular.woff2",
-    boldWoff2Path: "fonts/source-sans-3/SourceSans3-Bold.woff2",
-    licensePath: "fonts/source-sans-3/OFL.txt",
-  },
-  {
-    id: "libertinus-sans",
-    displayName: "Libertinus Sans",
-    regularWoff2Path: "fonts/libertinus-sans/LibertinusSans-Regular.woff2",
-    boldWoff2Path: "fonts/libertinus-sans/LibertinusSans-Bold.woff2",
-    licensePath: "fonts/libertinus-sans/OFL.txt",
-  },
-  {
-    id: "arimo",
-    displayName: "Arimo",
-    regularWoff2Path: "fonts/arimo/Arimo-Regular.woff2",
-    boldWoff2Path: "fonts/arimo/Arimo-Bold.woff2",
-    licensePath: "fonts/arimo/OFL.txt",
-  },
-  {
-    id: "noto-sans",
-    displayName: "Noto Sans",
-    regularWoff2Path: "fonts/noto-sans/NotoSans-Regular.woff2",
-    boldWoff2Path: "fonts/noto-sans/NotoSans-Bold.woff2",
-    licensePath: "fonts/noto-sans/OFL.txt",
-  },
+  fontEntry("ibm-plex-sans", "IBM Plex Sans", "IBMPlexSans"),
+  fontEntry("source-sans-3", "Source Sans 3", "SourceSans3"),
+  fontEntry("libertinus-sans", "Libertinus Sans", "LibertinusSans"),
+  fontEntry("arimo", "Arimo", "Arimo"),
+  fontEntry("noto-sans", "Noto Sans", "NotoSans"),
 ]);
 
 /** @type {FontFamilyId} */

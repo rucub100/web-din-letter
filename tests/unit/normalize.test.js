@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { createDefaultLetter } from "../../src/letter/model.js";
 import {
   formatInformationBlockLabel,
   getInformationBlockDate,
@@ -21,6 +22,39 @@ import {
   splitLetterBodyParagraphs,
 } from "../../src/letter/normalize.js";
 
+/** @typedef {import('../../src/letter/model.js').StandardInformationBlock} StandardInformationBlock */
+/** @typedef {import('../../src/letter/model.js').TextArea} TextArea */
+
+/**
+ * @param {Partial<{ referenceCodes: Partial<StandardInformationBlock['referenceCodes']>, contactDetails: Partial<StandardInformationBlock['contactDetails']>, date: string }>} [patch]
+ * @returns {StandardInformationBlock}
+ */
+function makeStandardInfoBlock(patch = {}) {
+  const base = /** @type {StandardInformationBlock} */ (
+    createDefaultLetter("").informationBlock
+  );
+  return {
+    mode: "standard",
+    referenceCodes: { ...base.referenceCodes, ...patch.referenceCodes },
+    contactDetails: { ...base.contactDetails, ...patch.contactDetails },
+    date: patch.date ?? base.date,
+  };
+}
+
+/**
+ * @param {Partial<Omit<TextArea, 'signatureBlock'>> & { signatureBlock?: Partial<TextArea['signatureBlock']> }} [patch]
+ * @returns {TextArea}
+ */
+function makeTextArea(patch = {}) {
+  const base = createDefaultLetter("").textArea;
+  const { signatureBlock, ...rest } = patch;
+  return {
+    ...base,
+    ...rest,
+    signatureBlock: { ...base.signatureBlock, ...signatureBlock },
+  };
+}
+
 describe("plain-text normalization ([REQ-013], [CON-001], [TC-001])", () => {
   it("normalizes CRLF, CR, and Unicode line/paragraph separators while preserving UTF-8", () => {
     const input =
@@ -32,13 +66,17 @@ describe("plain-text normalization ([REQ-013], [CON-001], [TC-001])", () => {
   });
 
   it("collapses single-line breaks (including space-only blank lines) while preserving UTF-8 and live trailing space", () => {
-    assert.equal(sanitizeSingleLine("Zeile 1\r\nZeile 2"), "Zeile 1 Zeile 2");
-    assert.equal(sanitizeSingleLine("\n\nBetreff\n\n"), "Betreff");
-    assert.equal(sanitizeSingleLine("a\n \nb"), "a b");
-    assert.equal(sanitizeSingleLine("a\n\t \n  b"), "a b");
-    assert.equal(sanitizeSingleLine("a\u2028b"), "a b");
-    assert.equal(sanitizeSingleLine("Max "), "Max ");
-    assert.equal(sanitizeSingleLine("10\u00A0€ – „Test“"), "10\u00A0€ – „Test“");
+    for (const [raw, expected] of [
+      ["Zeile 1\r\nZeile 2", "Zeile 1 Zeile 2"],
+      ["\n\nBetreff\n\n", "Betreff"],
+      ["a\n \nb", "a b"],
+      ["a\n\t \n  b", "a b"],
+      ["a\u2028b", "a b"],
+      ["Max ", "Max "],
+      ["10\u00A0€ – „Test“", "10\u00A0€ – „Test“"],
+    ]) {
+      assert.equal(sanitizeSingleLine(raw ?? ""), expected);
+    }
   });
 
   it("normalizes letterBody by collapsing excess blank lines and keeping single line breaks", () => {
@@ -59,13 +97,7 @@ describe("plain-text normalization ([REQ-013], [CON-001], [TC-001])", () => {
 
 describe("ISO 8601 calendar-date validation ([REQ-009], [DAT-001], [TC-001])", () => {
   it("accepts valid calendar dates including leap years and early 4-digit years", () => {
-    for (const valid of [
-      "2026-12-29",
-      "2024-02-29",
-      "2000-02-29",
-      "0050-01-01",
-      "1999-01-31",
-    ]) {
+    for (const valid of ["2026-12-29", "2024-02-29", "2000-02-29", "0050-01-01", "1999-01-31"]) {
       assert.equal(isValidIsoCalendarDate(valid), true, valid);
       assert.equal(isValidOptionalIsoDate(valid), true, valid);
     }
@@ -75,18 +107,9 @@ describe("ISO 8601 calendar-date validation ([REQ-009], [DAT-001], [TC-001])", (
 
   it("rejects impossible calendar dates and non-ISO formats", () => {
     for (const invalid of [
-      "2026-02-29",
-      "1900-02-29",
-      "2026-02-30",
-      "2026-04-31",
-      "2026-13-01",
-      "2026-00-10",
-      "2026-01-00",
-      "29.12.2026",
-      "2026/12/29",
-      "2026-1-5",
-      " 2026-12-29 ",
-      "2026-12-29T00:00:00Z",
+      "2026-02-29", "1900-02-29", "2026-02-30", "2026-04-31", "2026-13-01",
+      "2026-00-10", "2026-01-00", "29.12.2026", "2026/12/29", "2026-1-5",
+      " 2026-12-29 ", "2026-12-29T00:00:00Z",
     ]) {
       assert.equal(isValidIsoCalendarDate(invalid), false, invalid);
       assert.equal(isValidOptionalIsoDate(invalid), false, invalid);
@@ -102,6 +125,7 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
     postalCode: "10115",
     city: "Berlin",
   };
+  const emptySender = createDefaultLetter("").sender;
 
   it("projects Rücksendeangabe (DOM-007) across off, auto (· / ,), partial/empty sender, and custom", () => {
     assert.equal(projectReturnAddress(sampleSender, { mode: "off" }), "");
@@ -114,27 +138,15 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
       "Max Mustermann, Musterstraße 12, 10115 Berlin",
     );
     assert.equal(
-      projectReturnAddress(
-        { name: "Erika", additionalLines: [], streetOrPoBox: "", postalCode: "", city: "Hamburg" },
-        { mode: "auto", delimiter: "·" },
-      ),
+      projectReturnAddress({ ...emptySender, name: "Erika", city: "Hamburg" }, { mode: "auto", delimiter: "·" }),
       "Erika · Hamburg",
     );
-    assert.equal(
-      projectReturnAddress(
-        { name: "", additionalLines: [], streetOrPoBox: "", postalCode: "", city: "" },
-        { mode: "auto", delimiter: "·" },
-      ),
-      "",
-    );
+    assert.equal(projectReturnAddress(emptySender, { mode: "auto", delimiter: "·" }), "");
     assert.equal(
       projectReturnAddress(sampleSender, { mode: "custom", text: "  Eigene\nRücksendezeile  " }),
       "Eigene Rücksendezeile",
     );
-    assert.equal(
-      projectReturnAddress(sampleSender, { mode: "custom", text: "  \n  " }),
-      "",
-    );
+    assert.equal(projectReturnAddress(sampleSender, { mode: "custom", text: "  \n  " }), "");
   });
 
   it("projects Zusatz- und Vermerkzone endorsements (DOM-006) without blank lines", () => {
@@ -154,49 +166,28 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
   });
 
   it("projects domestic and international Anschriftzone (DOM-008) in order without blank lines", () => {
+    const baseDomestic = /** @type {import('../../src/letter/model.js').DomesticRecipientAddress} */ (
+      createDefaultLetter("").addressField.recipientAddressZone
+    );
     assert.deepEqual(
       projectRecipientAddressLines({
-        mode: "domestic",
+        ...baseDomestic,
         addresseeLines: ["Musterfirma GmbH", "   ", "Frau Dr. Erika Musterfrau"],
         district: "Mitte",
         streetOrPoBox: "Hauptstraße 5",
         postalCode: "80331",
         city: "München",
       }),
-      [
-        "Musterfirma GmbH",
-        "Frau Dr. Erika Musterfrau",
-        "Mitte",
-        "Hauptstraße 5",
-        "80331 München",
-      ],
+      ["Musterfirma GmbH", "Frau Dr. Erika Musterfrau", "Mitte", "Hauptstraße 5", "80331 München"],
     );
-
-    // Partial postal/city omits stray spaces; completely empty emits []
     assert.deepEqual(
-      projectRecipientAddressLines({
-        mode: "domestic",
-        addresseeLines: ["Erika"],
-        district: "",
-        streetOrPoBox: "",
-        postalCode: "",
-        city: "Hamburg",
-      }),
+      projectRecipientAddressLines({ ...baseDomestic, addresseeLines: ["Erika"], city: "Hamburg" }),
       ["Erika", "Hamburg"],
     );
     assert.deepEqual(
-      projectRecipientAddressLines({
-        mode: "domestic",
-        addresseeLines: ["", "  "],
-        district: "",
-        streetOrPoBox: "",
-        postalCode: "",
-        city: "",
-      }),
+      projectRecipientAddressLines({ ...baseDomestic, addresseeLines: ["", "  "] }),
       [],
     );
-
-    // International uppercases country (including ß -> SS) and omits empty country
     assert.deepEqual(
       projectRecipientAddressLines({
         mode: "international",
@@ -206,32 +197,29 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
       ["ACME Ltd.", "10 Downing Street", "LONDON SW1A 2AA", "GROSSBRITANNIEN"],
     );
     assert.deepEqual(
-      projectRecipientAddressLines({
-        mode: "international",
-        lines: ["ACME Ltd."],
-        country: "   ",
-      }),
+      projectRecipientAddressLines({ mode: "international", lines: ["ACME Ltd."], country: "   " }),
       ["ACME Ltd."],
     );
   });
 
   it("projects standard Informationsblock (DOM-009) in canonical order with German Leitwörter", () => {
-    const groups = projectInformationBlock({
-      mode: "standard",
-      referenceCodes: {
-        yourReference: "YZ-1",
-        yourMessageDate: "2026-12-01",
-        ourReference: "UZ-2",
-        ourMessageDate: "2026-12-10",
-      },
-      contactDetails: {
-        name: "Max Mustermann",
-        phone: "+49 30 123456",
-        fax: "+49 30 123457",
-        email: "max@example.org",
-      },
-      date: "2026-12-29",
-    });
+    const groups = projectInformationBlock(
+      makeStandardInfoBlock({
+        referenceCodes: {
+          yourReference: "YZ-1",
+          yourMessageDate: "2026-12-01",
+          ourReference: "UZ-2",
+          ourMessageDate: "2026-12-10",
+        },
+        contactDetails: {
+          name: "Max Mustermann",
+          phone: "+49 30 123456",
+          fax: "+49 30 123457",
+          email: "max@example.org",
+        },
+        date: "2026-12-29",
+      }),
+    );
 
     assert.deepEqual(groups, [
       {
@@ -250,43 +238,34 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
           { label: "E-Mail", value: "max@example.org" },
         ],
       },
-      {
-        entries: [{ label: "Datum", value: "2026-12-29" }],
-      },
+      { entries: [{ label: "Datum", value: "2026-12-29" }] },
     ]);
   });
 
   it("collapses empty/middle groups and omits invalid ISO dates in standard Informationsblock", () => {
-    // Middle group (contactDetails) omitted cleanly; invalid dates dropped
-    const collapsed = projectInformationBlock({
-      mode: "standard",
-      referenceCodes: {
-        yourReference: "AZ-9",
-        yourMessageDate: "2026-02-30",
-        ourReference: "",
-        ourMessageDate: "29.12.2026",
-      },
-      contactDetails: { name: "", phone: "", fax: "", email: "" },
-      date: "2026-12-29",
-    });
-    assert.deepEqual(collapsed, [
-      { entries: [{ label: "Ihr Zeichen", value: "AZ-9" }] },
-      { entries: [{ label: "Datum", value: "2026-12-29" }] },
-    ]);
-
-    // Fully empty or invalid-only block collapses to []
     assert.deepEqual(
-      projectInformationBlock({
-        mode: "standard",
-        referenceCodes: {
-          yourReference: "  ",
-          yourMessageDate: "2026-02-30",
-          ourReference: "",
-          ourMessageDate: "",
-        },
-        contactDetails: { name: "", phone: "", fax: "", email: "" },
-        date: "2026-13-01",
-      }),
+      projectInformationBlock(
+        makeStandardInfoBlock({
+          referenceCodes: {
+            yourReference: "AZ-9",
+            yourMessageDate: "2026-02-30",
+            ourMessageDate: "29.12.2026",
+          },
+          date: "2026-12-29",
+        }),
+      ),
+      [
+        { entries: [{ label: "Ihr Zeichen", value: "AZ-9" }] },
+        { entries: [{ label: "Datum", value: "2026-12-29" }] },
+      ],
+    );
+    assert.deepEqual(
+      projectInformationBlock(
+        makeStandardInfoBlock({
+          referenceCodes: { yourReference: "  ", yourMessageDate: "2026-02-30" },
+          date: "2026-13-01",
+        }),
+      ),
       [],
     );
   });
@@ -297,90 +276,48 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
       mode: "custom",
       groups: [
         { entries: [{ label: "  ", value: "  " }] },
-        {
-          entries: [
-            { label: "Datum", value: "29.12.2026" },
-            { label: "Kundennummer", value: "4711" },
-          ],
-        },
+        { entries: [{ label: "Datum", value: "29.12.2026" }, { label: "Kundennummer", value: "4711" }] },
         { entries: [{ label: "Datum", value: "2026-12-29" }] },
       ],
     };
 
     assert.deepEqual(projectInformationBlock(customBlock), [
-      {
-        entries: [
-          { label: "Datum", value: "29.12.2026" },
-          { label: "Kundennummer", value: "4711" },
-        ],
-      },
+      { entries: [{ label: "Datum", value: "29.12.2026" }, { label: "Kundennummer", value: "4711" }] },
       { entries: [{ label: "Datum", value: "2026-12-29" }] },
     ]);
     assert.equal(getInformationBlockDate(customBlock), "2026-12-29");
     assert.equal(
-      getInformationBlockDate({
-        mode: "custom",
-        groups: [{ entries: [{ label: "Datum:", value: "2026-12-29" }] }],
-      }),
+      getInformationBlockDate({ mode: "custom", groups: [{ entries: [{ label: "Datum:", value: "2026-12-29" }] }] }),
       "2026-12-29",
     );
     assert.equal(
-      getInformationBlockDate({
-        mode: "custom",
-        groups: [{ entries: [{ label: "Datum", value: "29.12.2026" }] }],
-      }),
+      getInformationBlockDate({ mode: "custom", groups: [{ entries: [{ label: "Datum", value: "29.12.2026" }] }] }),
       "",
     );
-
     assert.equal(formatInformationBlockLabel("Name"), "Name:");
     assert.equal(formatInformationBlockLabel("  Ihr Zeichen:  "), "Ihr Zeichen:");
     assert.equal(formatInformationBlockLabel("   "), "");
-
-    assert.equal(
-      getInformationBlockDate({
-        mode: "standard",
-        referenceCodes: {
-          yourReference: "",
-          yourMessageDate: "",
-          ourReference: "",
-          ourMessageDate: "",
-        },
-        contactDetails: { name: "", phone: "", fax: "", email: "" },
-        date: "2026-02-30",
-      }),
-      "",
-    );
+    assert.equal(getInformationBlockDate(makeStandardInfoBlock({ date: "2026-02-30" })), "");
   });
 
   it("projects Textfeld (DOM-023) core elements, collapses body blank lines, and reserves signature space", () => {
-    const full = projectTextArea({
-      subject: "  Kündigung\r\nMietvertrag  ",
-      subjectBold: true,
-      subjectTopBlankLines: 3,
-      salutation: " Sehr geehrte Damen und Herren,\n ",
-      letterBody:
-        "\n\nAbsatz 1 Zeile 1\r\nAbsatz 1 Zeile 2\n\n\n\t \nAbsatz 2 „Äöüß“\n\n",
-      complimentaryClose: " Mit freundlichen Grüßen ",
-      signatureBlock: {
-        companyName: "",
-        handwrittenSignature: true,
-        signatureSpaceLines: 3,
-        prefixPosition: "inline",
-        signers: [{ prefix: "", name: " Max\nMustermann ", role: "" }],
-      },
-      enclosureNote: { boldHeading: true, items: [] },
-      distributionNote: { boldHeading: true, items: [] },
-    });
+    const full = projectTextArea(
+      makeTextArea({
+        subject: "  Kündigung\r\nMietvertrag  ",
+        subjectTopBlankLines: 3,
+        salutation: " Sehr geehrte Damen und Herren,\n ",
+        letterBody: "\n\nAbsatz 1 Zeile 1\r\nAbsatz 1 Zeile 2\n\n\n\t \nAbsatz 2 „Äöüß“\n\n",
+        complimentaryClose: " Mit freundlichen Grüßen ",
+        signatureBlock: { signers: [{ prefix: "", name: " Max\nMustermann ", role: "" }] },
+      }),
+    );
 
     assert.deepEqual(full, {
       subject: "Kündigung Mietvertrag",
       subjectBold: true,
       subjectTopBlankLines: 3,
       salutation: "Sehr geehrte Damen und Herren,",
-      bodyParagraphs: [
-        "Absatz 1 Zeile 1\nAbsatz 1 Zeile 2",
-        "Absatz 2 „Äöüß“",
-      ],
+      bodyParagraphs: ["Absatz 1 Zeile 1\nAbsatz 1 Zeile 2", "Absatz 2 „Äöüß“"],
       complimentaryClose: "Mit freundlichen Grüßen",
       signatureBlock: {
         handwrittenSignature: true,
@@ -391,24 +328,16 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
     });
 
     // Empty signer name with non-empty Grußformel still reserves >= 3 signature lines
-    const emptySigner = projectTextArea({
-      subject: "  ",
-      subjectBold: true,
-      subjectTopBlankLines: 2,
-      salutation: "",
-      letterBody: "   \n\n  ",
-      complimentaryClose: "Mit freundlichen Grüßen",
-      signatureBlock: {
-        companyName: "",
-        handwrittenSignature: true,
-        signatureSpaceLines: 1,
-        prefixPosition: "inline",
-        signers: [{ prefix: "", name: "  ", role: "" }],
-      },
-      enclosureNote: { boldHeading: true, items: [] },
-      distributionNote: { boldHeading: true, items: [] },
-    });
-
+    const emptySigner = projectTextArea(
+      makeTextArea({
+        subject: "  ",
+        letterBody: "   \n\n  ",
+        signatureBlock: {
+          signatureSpaceLines: 1,
+          signers: [{ prefix: "", name: "  ", role: "" }],
+        },
+      }),
+    );
     assert.equal(emptySigner.subject, "");
     assert.deepEqual(emptySigner.bodyParagraphs, []);
     assert.equal(emptySigner.signatureBlock.signerName, "");
@@ -416,23 +345,14 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
     assert.equal(emptySigner.signatureBlock.reserveSignatureSpace, true);
 
     // Empty Grußformel does not reserve dangling signature space below it
-    const emptyClose = projectTextArea({
-      subject: "",
-      subjectBold: false,
-      subjectTopBlankLines: 2,
-      salutation: "",
-      letterBody: "Text",
-      complimentaryClose: "   ",
-      signatureBlock: {
-        companyName: "",
-        handwrittenSignature: true,
-        signatureSpaceLines: 3,
-        prefixPosition: "inline",
-        signers: [],
-      },
-      enclosureNote: { boldHeading: true, items: [] },
-      distributionNote: { boldHeading: true, items: [] },
-    });
+    const emptyClose = projectTextArea(
+      makeTextArea({
+        subjectBold: false,
+        letterBody: "Text",
+        complimentaryClose: "   ",
+        signatureBlock: { signers: [] },
+      }),
+    );
     assert.equal(emptyClose.complimentaryClose, "");
     assert.equal(emptyClose.signatureBlock.reserveSignatureSpace, false);
     assert.equal(emptyClose.signatureBlock.signerName, "");

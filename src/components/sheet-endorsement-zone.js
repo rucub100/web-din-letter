@@ -5,6 +5,7 @@ import {
   projectEndorsements,
   projectReturnAddress,
 } from "../letter/normalize.js";
+import { el } from "./dom.js";
 import {
   countEndorsementVisualLines,
   measureReturnAddressFit,
@@ -32,39 +33,38 @@ export function renderEndorsementZone(zoneEl, measureProbe, letter) {
     endorsementZone.returnAddress,
   );
 
-  const maxLines = TYPOGRAPHY_RULES.endorsementZone.maxLines;
-  const showReturnAddress =
-    rawReturnAddress !== "" && endorsementVisualLines < maxLines;
-
   /** @type {HTMLElement[]} */
   const children = [];
 
-  if (showReturnAddress) {
+  if (
+    rawReturnAddress !== "" &&
+    endorsementVisualLines < TYPOGRAPHY_RULES.endorsementZone.maxLines
+  ) {
     const fit = measureReturnAddressFit(measureProbe, rawReturnAddress);
-    const returnEl = document.createElement("p");
-    returnEl.className = "sheet-return-address";
-    returnEl.dataset["element"] = "returnAddress";
-    returnEl.dataset["fontSizePt"] = String(fit.fontSizePt);
-    returnEl.dataset["overflow"] = fit.fits ? "none" : "clipped";
-    returnEl.style.setProperty(
-      "--sheet-return-address-font-size",
-      `${fit.fontSizePt}pt`,
+    children.push(
+      el("p", {
+        className: "sheet-return-address",
+        dataset: {
+          element: "returnAddress",
+          fontSizePt: String(fit.fontSizePt),
+          overflow: fit.fits ? "none" : "clipped",
+        },
+        style: { "--sheet-return-address-font-size": `${fit.fontSizePt}pt` },
+        text: rawReturnAddress,
+      }),
     );
-    returnEl.textContent = rawReturnAddress;
-    children.push(returnEl);
   }
 
   if (endorsementLines.length > 0) {
-    const listEl = document.createElement("div");
-    listEl.className = "sheet-endorsements";
-    listEl.dataset["element"] = "endorsements";
-    for (const line of endorsementLines) {
-      const lineEl = document.createElement("p");
-      lineEl.className = "sheet-endorsement-line";
-      lineEl.textContent = line;
-      listEl.append(lineEl);
-    }
-    children.push(listEl);
+    children.push(
+      el(
+        "div",
+        { className: "sheet-endorsements", dataset: { element: "endorsements" } },
+        ...endorsementLines.map((line) =>
+          el("p", { className: "sheet-endorsement-line", text: line }),
+        ),
+      ),
+    );
   }
 
   zoneEl.replaceChildren(...children);
