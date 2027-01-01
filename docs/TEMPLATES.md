@@ -18,7 +18,8 @@ Copy-paste blueprints for `docs/` (omit unused optional fields; excluded from ID
 ## VIS-101: M1 — <Milestone Name>
 
 - **Traces to:** `[VIS-003]`
-- **Scope:** <Minimal slice.> · **Exit Criteria:** <Done condition.>
+- **Scope:** <Minimal slice.>
+- **Exit Criteria:** <Done condition.>
 ```
 
 ```markdown

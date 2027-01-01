@@ -62,6 +62,10 @@ All specifications, designs, and architectural decisions live in [`docs/`](docs/
 
 Active work items are tracked via [GitHub Issues](https://github.com/rucub100/web-din-letter/issues) linked to the corresponding items in `docs/`.
 
+## AI-Assisted Development
+
+Parts of this codebase and documentation are authored with AI coding assistants. All architecture, specifications, and design decisions are directed and reviewed by the maintainer, and every change is held to the same static typechecking, unit, cross-browser E2E, visual, PDF, and accessibility checks before merging.
+
 ## License
 
 web-din-letter — a free web application for creating DIN 5008-compliant letters.  
