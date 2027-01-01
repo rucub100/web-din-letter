@@ -5,7 +5,7 @@
 
 ## DAT-002: Form B Geometry & Zone Typography Constants
 
-- **Traces to:** `[DOM-001]`, `[DOM-003]`, `[DOM-004]`, `[DOM-005]`, `[DOM-006]`, `[DOM-007]`, `[DOM-008]`, `[DOM-009]`, `[DOM-010]`, `[DOM-018]`, `[DOM-019]`, `[DOM-020]`, `[DOM-023]`, `[DOM-024]`, `[DOM-025]`, `[REQ-001]`, `[REQ-002]`, `[REQ-003]`, `[REQ-004]`, `[REQ-005]`, `[REQ-007]`, `[REQ-008]`, `[REQ-009]`, `[REQ-010]`, `[REQ-012]`, `[REQ-015]`, `[REQ-016]`, `[ARC-002]`, `[CON-003]`, `[CON-004]`, `[CON-006]`, `[DES-001]`
+- **Traces to:** `[DOM-001]`, `[DOM-003]`, `[DOM-004]`, `[DOM-005]`, `[DOM-006]`, `[DOM-007]`, `[DOM-008]`, `[DOM-009]`, `[DOM-010]`, `[DOM-018]`, `[DOM-019]`, `[DOM-020]`, `[DOM-023]`, `[DOM-024]`, `[DOM-025]`, `[DOM-029]`, `[DOM-030]`, `[REQ-001]`, `[REQ-002]`, `[REQ-003]`, `[REQ-004]`, `[REQ-005]`, `[REQ-007]`, `[REQ-008]`, `[REQ-009]`, `[REQ-010]`, `[REQ-012]`, `[REQ-015]`, `[REQ-016]`, `[ARC-002]`, `[CON-003]`, `[CON-004]`, `[CON-006]`, `[DES-001]`
 - **Kind:** Data Schema / Constants Contract
 - **Definition:**
 
@@ -130,8 +130,8 @@
       lineHeightMm: 4.55,                       // 6 * 4.55 mm = 27.3 mm
       maxLines: 6,
     },
-    informationBlock: {
-      labelFontSizePt: 8,                       // Leitwörter ([REQ-009])
+    informationBlock: {                         // Gestalteter Informationsblock [DOM-029] ([REQ-009])
+      labelFontSizePt: 8,                       // Colon-terminated Leitwörter [DOM-030]
       valueFontSizePt: 10,
       valueMinFontSizePt: 8,                    // Auto-shrink floor before wrap
       lineHeightPt: 12,

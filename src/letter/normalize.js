@@ -288,6 +288,21 @@ export function projectInformationBlock(informationBlock) {
 }
 
 /**
+ * Formats a rendered DIN 5008 `Leitwort` ([DOM-030]) with a single trailing colon (`:`),
+ * returning `''` for empty/whitespace labels and avoiding duplicate colons ([REQ-009], [DAT-001]).
+ *
+ * @param {string} label
+ * @returns {string}
+ */
+export function formatInformationBlockLabel(label) {
+  const cleaned = cleanField(label);
+  if (cleaned === "") {
+    return "";
+  }
+  return cleaned.endsWith(":") ? cleaned : `${cleaned}:`;
+}
+
+/**
  * Extracts the valid ISO calendar date from DOM-009 for export/print filenames ([REQ-016]),
  * or `''` if absent/invalid.
  *
@@ -301,7 +316,7 @@ export function getInformationBlockDate(informationBlock) {
 
   for (const group of informationBlock.groups) {
     for (const entry of group.entries) {
-      if (cleanField(entry.label) === "Datum") {
+      if (cleanField(entry.label).replace(/:$/, "") === "Datum") {
         const value = cleanIsoDate(entry.value);
         if (value !== "") {
           return value;

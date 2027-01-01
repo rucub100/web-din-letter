@@ -5,7 +5,7 @@
 
 ## DAT-001: Letter Document Model
 
-- **Traces to:** `[DOM-001]`, `[DOM-003]`, `[DOM-005]`, `[DOM-006]`, `[DOM-007]`, `[DOM-008]`, `[DOM-009]`, `[DOM-010]`, `[DOM-011]`, `[DOM-012]`, `[DOM-013]`, `[DOM-014]`, `[DOM-015]`, `[DOM-016]`, `[DOM-019]`, `[DOM-020]`, `[DOM-023]`, `[DOM-025]`, `[DOM-026]`, `[DOM-027]`, `[REQ-001]`, `[REQ-002]`, `[REQ-003]`, `[REQ-004]`, `[REQ-005]`, `[REQ-007]`, `[REQ-008]`, `[REQ-009]`, `[REQ-010]`, `[REQ-013]`, `[REQ-014]`, `[REQ-015]`, `[REQ-016]`, `[ARC-001]`, `[ARC-002]`, `[CON-001]`, `[CON-004]`, `[DES-002]`
+- **Traces to:** `[DOM-001]`, `[DOM-003]`, `[DOM-005]`, `[DOM-006]`, `[DOM-007]`, `[DOM-008]`, `[DOM-009]`, `[DOM-010]`, `[DOM-011]`, `[DOM-012]`, `[DOM-013]`, `[DOM-014]`, `[DOM-015]`, `[DOM-016]`, `[DOM-019]`, `[DOM-020]`, `[DOM-023]`, `[DOM-025]`, `[DOM-026]`, `[DOM-027]`, `[DOM-028]`, `[DOM-029]`, `[DOM-030]`, `[REQ-001]`, `[REQ-002]`, `[REQ-003]`, `[REQ-004]`, `[REQ-005]`, `[REQ-007]`, `[REQ-008]`, `[REQ-009]`, `[REQ-010]`, `[REQ-013]`, `[REQ-014]`, `[REQ-015]`, `[REQ-016]`, `[ARC-001]`, `[ARC-002]`, `[CON-001]`, `[CON-004]`, `[DES-002]`
 - **Kind:** Data Schema / State Shape
 - **Definition:**
 
@@ -54,7 +54,7 @@
   }
 
   interface InformationBlockEntry {
-    label: string;                              // Leitwort (8 pt)
+    label: string;                              // Semantic Leitwort [DOM-030] (8 pt; rendered with trailing ':')
     value: string;                              // Wert (10 pt, scales down to 8 pt / wraps)
   }
 
@@ -65,24 +65,24 @@
   /**
    * @typedef {StandardInformationBlock | CustomInformationBlock} InformationBlock
    */
-  interface StandardInformationBlock {
+  interface StandardInformationBlock {          // Canonical standard labels; rendered in [DOM-029] neue Fluchtlinie layout ([REQ-009])
     mode: 'standard';
     referenceCodes: {                           // [DOM-026]
-      yourReference: string;                    // Ihr Zeichen
-      yourMessageDate: string;                  // Ihre Nachricht vom ('' | 'YYYY-MM-DD')
-      ourReference: string;                     // Unser Zeichen
-      ourMessageDate: string;                   // Unsere Nachricht vom ('' | 'YYYY-MM-DD')
+      yourReference: string;                    // Ihr Zeichen:
+      yourMessageDate: string;                  // Ihre Nachricht vom: ('' | 'YYYY-MM-DD')
+      ourReference: string;                     // Unser Zeichen:
+      ourMessageDate: string;                   // Unsere Nachricht vom: ('' | 'YYYY-MM-DD')
     };
     contactDetails: {                           // [DOM-027]
-      name: string;                             // Name
-      phone: string;                            // Telefon
-      fax: string;                              // Telefax
-      email: string;                            // E-Mail
+      name: string;                             // Name:
+      phone: string;                            // Telefon:
+      fax: string;                              // Telefax:
+      email: string;                            // E-Mail:
     };
-    date: string;                               // Datum ('' | 'YYYY-MM-DD'); default: local today
+    date: string;                               // Datum: ('' | 'YYYY-MM-DD'); default: local today
   }
 
-  interface CustomInformationBlock {
+  interface CustomInformationBlock {            // Arbitrary custom label-value groups ([DOM-029]); deferred beyond M1
     mode: 'custom';
     groups: InformationBlockGroup[];            // Arbitrary label-value groups separated by 1 blank line
   }
@@ -199,10 +199,11 @@
      - `mode === 'international'`: renders non-empty lines strictly in order `[...lines, country.toUpperCase()]`.
      - In both modes, blank lines are disallowed and total rendered visual lines (wrapping within `80 mm`) MUST NOT exceed `6`.
   8. **Information block (`[REQ-009]`):**
-     - `mode === 'standard'` projects to at most `3` groups in canonical DIN 5008 order (`referenceCodes`, `contactDetails`, `date`), omitting empty entries and empty groups.
+     - `mode === 'standard'` projects to at most `3` groups in canonical DIN 5008 order (`referenceCodes`, `contactDetails`, `date`), omitting empty entries and empty groups; it uses the canonical standard `Leitwort [DOM-030]` labels rendered in the `Gestalteter Informationsblock [DOM-029]` (*neue Fluchtlinie*) layout.
      - `mode === 'custom'` renders non-empty `groups` (ignoring entries with both empty `label` and empty `value`), separated by `1` blank line between populated groups.
+     - Every non-empty rendered `Leitwort [DOM-030]` is terminated with a single trailing colon `:` (avoiding duplicate colons if a custom label already ends with `:`).
      - In `mode === 'standard'`, `date`, `yourMessageDate`, and `ourMessageDate` MUST be either `''` or a valid ISO 8601 calendar date (`YYYY-MM-DD`); projection defensively omits invalid non-ISO date strings rather than rendering them verbatim.
-     - Print filename date (`[REQ-016]`) reads `informationBlock.date` in `'standard'` mode, or the first `'Datum'` entry matching `YYYY-MM-DD` in `'custom'` mode (falling back to empty date).
+     - Print filename date (`[REQ-016]`) reads `informationBlock.date` in `'standard'` mode, or the first `'Datum'` (with or without trailing `':'`) entry matching `YYYY-MM-DD` in `'custom'` mode (falling back to empty date).
   9. **Page numbering (`[DOM-025]`):** Rendered if and only if total page count `> 1` (never rendered on single-page letters). Format `'pageOfTotal'` renders `"Seite <n> von <total>"`; `'ellipsisAndDashes'` renders `"..."` on page 1 and `"- <n> -"` on pages `2..total`.
   10. **Signature block (`[DOM-014]`, `[REQ-010]`):** When `handwrittenSignature === true`, `signatureSpaceLines >= 3` (integer), and whenever `complimentaryClose` is non-empty those `signatureSpaceLines` blank lines are reserved below `complimentaryClose` even if all signer names are empty. `prefixPosition` applies uniformly at the `signatureBlock` level across all signers; in a multi-signer horizontal grid, each signer occupies their own column cell so `'aboveSignature'` places each signer's `prefix` in their own column directly above their signature space, while `'inline'` prefixes their printed `name` below the signature space.
   11. **Omitted zones in `v1`:** `letterhead [DOM-004]`, `footer [DOM-024]` / `businessDetails [DOM-017]`, and `promotionalElements [DOM-022]` are omitted in M1 and will extend `Letter` additively in future milestones.

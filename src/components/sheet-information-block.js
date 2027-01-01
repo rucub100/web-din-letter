@@ -1,7 +1,10 @@
 // @ts-check
 
 import { FORM_B_GEOMETRY, TYPOGRAPHY_RULES } from "../letter/geometry.js";
-import { projectInformationBlock } from "../letter/normalize.js";
+import {
+  formatInformationBlockLabel,
+  projectInformationBlock,
+} from "../letter/normalize.js";
 import { measureSingleLineFit } from "./sheet-measure.js";
 
 /** @typedef {import('../letter/model.js').InformationBlock} InformationBlock */
@@ -248,8 +251,17 @@ export function measureInformationBlockLayout(measureProbe, informationBlock) {
     };
   }
 
+  // Terminate every non-empty Leitwort (DOM-030) with ':' once before both
+  // column-width measurement and rendering so measured and rendered widths match.
+  const formattedGroups = projectedGroups.map((group) => ({
+    entries: group.entries.map((entry) => ({
+      label: formatInformationBlockLabel(entry.label),
+      value: entry.value,
+    })),
+  }));
+
   if (!measureProbe) {
-    const fallbackGroups = projectedGroups.map((group) => ({
+    const fallbackGroups = formattedGroups.map((group) => ({
       entries: group.entries.map((entry) => ({
         label: entry.label,
         value: entry.value,
@@ -269,12 +281,12 @@ export function measureInformationBlockLayout(measureProbe, informationBlock) {
 
   const valueColumnWidthMm = measureValueColumnWidthMm(
     measureProbe,
-    projectedGroups,
+    formattedGroups,
   );
   const fitWidthMm = Math.max(0, valueColumnWidthMm - FIT_WIDTH_EPSILON_MM);
 
   /** @type {InformationBlockGroupLayout[]} */
-  const resolvedGroups = projectedGroups.map((group) => ({
+  const resolvedGroups = formattedGroups.map((group) => ({
     entries: group.entries.map((entry) => {
       const fit = measureSingleLineFit(measureProbe, entry.value, {
         widthMm: fitWidthMm,

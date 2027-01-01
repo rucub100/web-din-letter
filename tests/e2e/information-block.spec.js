@@ -175,18 +175,18 @@ test.describe("Information block grouping, Leitwörter alignment, ISO dates, shr
     await expect(phoneInput).toHaveValue("+49 30 123456");
     await expect(emailInput).toHaveValue("erika@beispiel.de");
 
-    // Canonical order: Bezugszeichen -> Kommunikationsangaben -> Datum
+    // Canonical order: Bezugszeichen -> Kommunikationsangaben -> Datum (colon-terminated Leitwörter)
     await expect(infoZone.locator('[data-element="infoGroup"]')).toHaveCount(3);
     await expect(infoZone.locator('[data-element="infoLabel"]')).toHaveText([
-      "Ihr Zeichen",
-      "Ihre Nachricht vom",
-      "Unser Zeichen",
-      "Unsere Nachricht vom",
-      "Name",
-      "Telefon",
-      "Telefax",
-      "E-Mail",
-      "Datum",
+      "Ihr Zeichen:",
+      "Ihre Nachricht vom:",
+      "Unser Zeichen:",
+      "Unsere Nachricht vom:",
+      "Name:",
+      "Telefon:",
+      "Telefax:",
+      "E-Mail:",
+      "Datum:",
     ]);
     await expect(infoZone.locator('[data-element="infoValue"]')).toHaveText([
       "YZ-2026 A",
@@ -324,8 +324,8 @@ test.describe("Information block grouping, Leitwörter alignment, ISO dates, shr
       if (isSegmentedCleared) {
         const expectedLabel =
           msgDateInput === yourMsgDateInput
-            ? "Ihre Nachricht vom"
-            : "Unsere Nachricht vom";
+            ? "Ihre Nachricht vom:"
+            : "Unsere Nachricht vom:";
         await expect(
           infoZone.locator('[data-element="infoLabel"]', {
             hasText: expectedLabel,
@@ -352,9 +352,9 @@ test.describe("Information block grouping, Leitwörter alignment, ISO dates, shr
 
     await expect(infoZone.locator('[data-element="infoGroup"]')).toHaveCount(2);
     await expect(infoZone.locator('[data-element="infoLabel"]')).toHaveText([
-      "Ihr Zeichen",
-      "Unser Zeichen",
-      "Datum",
+      "Ihr Zeichen:",
+      "Unser Zeichen:",
+      "Datum:",
     ]);
 
     const collapsedMetrics = await page.evaluate(() => {

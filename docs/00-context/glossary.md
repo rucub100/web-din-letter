@@ -65,9 +65,9 @@
 ## DOM-009: Informationsblock
 
 - **English / Code term:** `informationBlock`
-- **Definition (EN):** Layout zone on the right side of the first page, adjacent to the address field, containing sender metadata such as reference codes (*Bezugszeichen*), contact details (*Kommunikationsangaben*), and the date.
-- **Definition (DE):** Rechts neben dem Anschriftfeld angeordneter Layoutbereich auf der ersten Seite für Absender-Metadaten wie Bezugszeichen, Kommunikationsangaben und Datum.
-- **Related:** `[DOM-002]`, `[DOM-003]`, `[DOM-005]`, `[DOM-026]`, `[DOM-027]`
+- **Definition (EN):** Layout zone on the right side of the first page, adjacent to the address field, containing sender metadata such as reference codes (*Bezugszeichen*), contact details (*Kommunikationsangaben*), and the date. DIN 5008 distinguishes the `Standardinformationsblock [DOM-028]` and the `Gestalteter Informationsblock [DOM-029]`.
+- **Definition (DE):** Rechts neben dem Anschriftfeld angeordneter Layoutbereich auf der ersten Seite für Absender-Metadaten wie Bezugszeichen, Kommunikationsangaben und Datum. DIN 5008 unterscheidet zwischen dem `Standardinformationsblock [DOM-028]` und dem `Gestalteter Informationsblock [DOM-029]`.
+- **Related:** `[DOM-002]`, `[DOM-003]`, `[DOM-005]`, `[DOM-026]`, `[DOM-027]`, `[DOM-028]`, `[DOM-029]`, `[DOM-030]`
 
 ## DOM-010: Betreff
 
@@ -187,3 +187,25 @@
 - **Definition (EN):** Sender contact details in the information block enabling direct follow-up (e.g., contact person, telephone, fax, email, website).
 - **Definition (DE):** Kontaktdaten des Absenders im Informationsblock für direkte Rückfragen (z. B. Ansprechperson, Telefon, Telefax, E-Mail, Internet).
 - **Related:** `[DOM-009]`
+
+## DOM-028: Standardinformationsblock
+
+- **English / Code term:** `standardInformationBlock`
+- **Definition (EN):** Standardized DIN 5008 variant of the information block using fixed canonical labels (`Leitwort [DOM-030]`) terminated by a colon (`:`), followed by a single space and the value inline on the same line (e.g., *Name: Peter Scholz*), without a shared secondary alignment line.
+- **Definition (DE):** Standardisierte DIN-5008-Variante des Informationsblocks mit festen kanonischen Leitwörtern (`Leitwort [DOM-030]`), jeweils abgeschlossen durch einen Doppelpunkt (`:`), gefolgt von einem einzelnen Leerzeichen und dem Wert in derselben Zeile (z. B. *Name: Peter Scholz*), ohne gemeinsame neue Fluchtlinie.
+- **Related:** `[DOM-009]`, `[DOM-026]`, `[DOM-027]`, `[DOM-029]`, `[DOM-030]`
+
+## DOM-029: Gestalteter Informationsblock
+
+- **English / Code term:** `customInformationBlock`
+- **Definition (EN):** Designed DIN 5008 variant of the information block permitting custom layout and alignment (such as a shared secondary alignment line / *neue Fluchtlinie* separating labels and values) as well as optional custom entries within the information block zone.
+- **Definition (DE):** Gestalterisch angepasste DIN-5008-Variante des Informationsblocks mit freierer Anordnung und Ausrichtung (z. B. gemeinsame neue Fluchtlinie zur Trennung von Leitwörtern und Werten) sowie optional frei wählbaren Angaben innerhalb des Informationsblocks.
+- **Related:** `[DOM-009]`, `[DOM-028]`, `[DOM-030]`
+
+## DOM-030: Leitwort
+
+- **English / Code term:** `fieldLabel`
+- **Definition (EN):** Short German descriptor preceding a metadata value in the information block, terminated by a colon (`:`) when rendered (e.g., *Ihr Zeichen:*, *Name:*, *Datum:*).
+- **Definition (DE):** Kurzes beschreibendes Stichwort vor einer Angabe im Informationsblock, bei der Darstellung abgeschlossen durch einen Doppelpunkt (`:`) (z. B. *Ihr Zeichen:*, *Name:*, *Datum:*).
+- **Aliases:** Leitwörter
+- **Related:** `[DOM-009]`, `[DOM-026]`, `[DOM-027]`, `[DOM-028]`, `[DOM-029]`

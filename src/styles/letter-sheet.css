@@ -239,7 +239,7 @@
     white-space: nowrap;
   }
 
-  /* Unified 2-column grid for shared secondary alignment line (neue Fluchtlinie; REQ-009) */
+  /* Gestalteter Informationsblock (DOM-029): unified 2-column grid for shared secondary alignment line (neue Fluchtlinie; REQ-009) */
   .sheet-info-grid {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);

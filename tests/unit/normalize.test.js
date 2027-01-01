@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  formatInformationBlockLabel,
   getInformationBlockDate,
   isValidIsoCalendarDate,
   isValidOptionalIsoDate,
@@ -318,10 +319,21 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
     assert.equal(
       getInformationBlockDate({
         mode: "custom",
+        groups: [{ entries: [{ label: "Datum:", value: "2026-12-29" }] }],
+      }),
+      "2026-12-29",
+    );
+    assert.equal(
+      getInformationBlockDate({
+        mode: "custom",
         groups: [{ entries: [{ label: "Datum", value: "29.12.2026" }] }],
       }),
       "",
     );
+
+    assert.equal(formatInformationBlockLabel("Name"), "Name:");
+    assert.equal(formatInformationBlockLabel("  Ihr Zeichen:  "), "Ihr Zeichen:");
+    assert.equal(formatInformationBlockLabel("   "), "");
 
     assert.equal(
       getInformationBlockDate({
