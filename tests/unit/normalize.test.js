@@ -16,6 +16,7 @@ import {
   projectInformationBlock,
   projectRecipientAddressLines,
   projectReturnAddress,
+  projectTextArea,
   sanitizeSingleLine,
   splitLetterBodyParagraphs,
 } from "../../src/letter/normalize.js";
@@ -349,5 +350,91 @@ describe("zone projections ([REQ-007], [REQ-008], [REQ-009], [DAT-001], [TC-001]
       }),
       "",
     );
+  });
+
+  it("projects Textfeld (DOM-023) core elements, collapses body blank lines, and reserves signature space", () => {
+    const full = projectTextArea({
+      subject: "  Kündigung\r\nMietvertrag  ",
+      subjectBold: true,
+      subjectTopBlankLines: 3,
+      salutation: " Sehr geehrte Damen und Herren,\n ",
+      letterBody:
+        "\n\nAbsatz 1 Zeile 1\r\nAbsatz 1 Zeile 2\n\n\n\t \nAbsatz 2 „Äöüß“\n\n",
+      complimentaryClose: " Mit freundlichen Grüßen ",
+      signatureBlock: {
+        companyName: "",
+        handwrittenSignature: true,
+        signatureSpaceLines: 3,
+        prefixPosition: "inline",
+        signers: [{ prefix: "", name: " Max\nMustermann ", role: "" }],
+      },
+      enclosureNote: { boldHeading: true, items: [] },
+      distributionNote: { boldHeading: true, items: [] },
+    });
+
+    assert.deepEqual(full, {
+      subject: "Kündigung Mietvertrag",
+      subjectBold: true,
+      subjectTopBlankLines: 3,
+      salutation: "Sehr geehrte Damen und Herren,",
+      bodyParagraphs: [
+        "Absatz 1 Zeile 1\nAbsatz 1 Zeile 2",
+        "Absatz 2 „Äöüß“",
+      ],
+      complimentaryClose: "Mit freundlichen Grüßen",
+      signatureBlock: {
+        handwrittenSignature: true,
+        signatureSpaceLines: 3,
+        reserveSignatureSpace: true,
+        signerName: "Max Mustermann",
+      },
+    });
+
+    // Empty signer name with non-empty Grußformel still reserves >= 3 signature lines
+    const emptySigner = projectTextArea({
+      subject: "  ",
+      subjectBold: true,
+      subjectTopBlankLines: 2,
+      salutation: "",
+      letterBody: "   \n\n  ",
+      complimentaryClose: "Mit freundlichen Grüßen",
+      signatureBlock: {
+        companyName: "",
+        handwrittenSignature: true,
+        signatureSpaceLines: 1,
+        prefixPosition: "inline",
+        signers: [{ prefix: "", name: "  ", role: "" }],
+      },
+      enclosureNote: { boldHeading: true, items: [] },
+      distributionNote: { boldHeading: true, items: [] },
+    });
+
+    assert.equal(emptySigner.subject, "");
+    assert.deepEqual(emptySigner.bodyParagraphs, []);
+    assert.equal(emptySigner.signatureBlock.signerName, "");
+    assert.equal(emptySigner.signatureBlock.signatureSpaceLines, 3);
+    assert.equal(emptySigner.signatureBlock.reserveSignatureSpace, true);
+
+    // Empty Grußformel does not reserve dangling signature space below it
+    const emptyClose = projectTextArea({
+      subject: "",
+      subjectBold: false,
+      subjectTopBlankLines: 2,
+      salutation: "",
+      letterBody: "Text",
+      complimentaryClose: "   ",
+      signatureBlock: {
+        companyName: "",
+        handwrittenSignature: true,
+        signatureSpaceLines: 3,
+        prefixPosition: "inline",
+        signers: [],
+      },
+      enclosureNote: { boldHeading: true, items: [] },
+      distributionNote: { boldHeading: true, items: [] },
+    });
+    assert.equal(emptyClose.complimentaryClose, "");
+    assert.equal(emptyClose.signatureBlock.reserveSignatureSpace, false);
+    assert.equal(emptyClose.signatureBlock.signerName, "");
   });
 });

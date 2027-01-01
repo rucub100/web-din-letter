@@ -15,6 +15,7 @@ import {
   measureSingleLineFit,
 } from "./sheet-measure.js";
 import { renderRecipientAddressZone } from "./sheet-recipient-zone.js";
+import { renderTextArea } from "./sheet-text-area.js";
 
 /** @typedef {import('../letter/model.js').InformationBlock} InformationBlock */
 /** @typedef {import('../letter/model.js').Letter} Letter */
@@ -432,6 +433,11 @@ export class LetterSheet extends HTMLElement {
     const infoBlockZone = this.#zones.get("informationBlock");
     if (infoBlockZone) {
       renderInformationBlock(infoBlockZone, this.#measureProbe, letter);
+    }
+
+    const textAreaZone = this.#zones.get("textArea");
+    if (textAreaZone) {
+      renderTextArea(textAreaZone, letter);
     }
   }
 

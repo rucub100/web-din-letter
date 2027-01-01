@@ -276,12 +276,21 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     await expect(textTab).toHaveAttribute("aria-selected", "true");
     await expect(textTab).toBeFocused();
 
-    // Tab 3 -> Tab reaches "Informationsblock", then "Drucken"
+    // Tab 3 -> Tab enters the Text panel (first field "Betreff"), then step buttons work via keyboard
+    await page.keyboard.press("Tab");
+    const focusedIsTextPanels = await page.evaluate(() =>
+      Boolean(document.activeElement?.classList.contains("ui-tabs__panels")),
+    );
+    if (focusedIsTextPanels) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(page.getByLabel("Betreff", { exact: true })).toBeFocused();
+
     const backToInfoBtn = page.getByRole("button", {
       name: "Informationsblock",
     });
     const printBtn = page.getByRole("button", { name: "Drucken" });
-    await page.keyboard.press("Tab");
+    await backToInfoBtn.focus();
     await expect(backToInfoBtn).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(printBtn).toBeFocused();

@@ -1,5 +1,7 @@
 // @ts-check
 
+import { TYPOGRAPHY_RULES } from "./geometry.js";
+
 /**
  * @typedef {import('./model.js').Sender} Sender
  * @typedef {import('./model.js').ReturnAddress} ReturnAddress
@@ -7,6 +9,27 @@
  * @typedef {import('./model.js').InformationBlock} InformationBlock
  * @typedef {import('./model.js').InformationBlockEntry} InformationBlockEntry
  * @typedef {import('./model.js').InformationBlockGroup} InformationBlockGroup
+ * @typedef {import('./model.js').SubjectTopBlankLines} SubjectTopBlankLines
+ * @typedef {import('./model.js').TextArea} TextArea
+ */
+
+/**
+ * @typedef {Object} SignatureBlockProjection
+ * @property {boolean} handwrittenSignature
+ * @property {number} signatureSpaceLines
+ * @property {boolean} reserveSignatureSpace
+ * @property {string} signerName
+ */
+
+/**
+ * @typedef {Object} TextAreaProjection
+ * @property {string} subject
+ * @property {boolean} subjectBold
+ * @property {SubjectTopBlankLines} subjectTopBlankLines
+ * @property {string} salutation
+ * @property {string[]} bodyParagraphs
+ * @property {string} complimentaryClose
+ * @property {SignatureBlockProjection} signatureBlock
  */
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -325,4 +348,49 @@ export function getInformationBlockDate(informationBlock) {
     }
   }
   return "";
+}
+
+/**
+ * Projects DOM-023 (`Textfeld`) core M1 elements into normalized render-ready fields
+ * (REQ-010, REQ-013, DAT-001, DAT-002).
+ *
+ * @param {TextArea} textArea
+ * @returns {TextAreaProjection}
+ */
+export function projectTextArea(textArea) {
+  const subject = cleanField(textArea.subject);
+  const salutation = cleanField(textArea.salutation);
+  const bodyParagraphs = splitLetterBodyParagraphs(textArea.letterBody);
+  const complimentaryClose = cleanField(textArea.complimentaryClose);
+
+  const handwrittenSignature = Boolean(
+    textArea.signatureBlock.handwrittenSignature,
+  );
+  const rawSignatureLines = Number.isFinite(
+    textArea.signatureBlock.signatureSpaceLines,
+  )
+    ? Math.trunc(textArea.signatureBlock.signatureSpaceLines)
+    : 0;
+  const signatureSpaceLines = handwrittenSignature
+    ? Math.max(
+        TYPOGRAPHY_RULES.textAreaBlankLines.minSignatureSpace,
+        rawSignatureLines,
+      )
+    : 0;
+  const signerName = cleanField(textArea.signatureBlock.signers[0]?.name ?? "");
+
+  return {
+    subject,
+    subjectBold: Boolean(textArea.subjectBold),
+    subjectTopBlankLines: textArea.subjectTopBlankLines === 3 ? 3 : 2,
+    salutation,
+    bodyParagraphs,
+    complimentaryClose,
+    signatureBlock: {
+      handwrittenSignature,
+      signatureSpaceLines,
+      reserveSignatureSpace: handwrittenSignature && complimentaryClose !== "",
+      signerName,
+    },
+  };
 }

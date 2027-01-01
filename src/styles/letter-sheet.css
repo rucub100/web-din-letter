@@ -279,10 +279,93 @@
 
   /* DOM-023: Textfeld (x = 25 mm, width 165 mm, starts 2 or 3 blank lines below max(90 mm, y_infoBottom)) */
   .sheet-text-area {
+    --sheet-signature-space-lines: 3;
+
+    display: flow-root;
     width: 165mm;
     margin-left: 25mm;
     margin-top: calc(
       var(--sheet-subject-top-blank-lines) * var(--sheet-line-height)
     );
+    font-size: var(--sheet-base-font-size);
+    line-height: var(--sheet-line-height);
+    text-align: left;
+  }
+
+  /* DOM-010: Betreff (bold by default, no "Betreff:" prefix, 2 blank lines below last line) */
+  .sheet-subject {
+    margin: 0 0 calc(2 * var(--sheet-line-height)) 0;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet-subject--bold {
+    font-weight: 700;
+  }
+
+  /* DOM-011: Anrede (collapses with Betreff's 2L bottom margin; 1L before Brieftext) */
+  .sheet-salutation {
+    margin: var(--sheet-line-height) 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* DOM-012: Brieftext (1 blank line between paragraphs; single \n preserved inside paragraph) */
+  .sheet-letter-body {
+    margin: var(--sheet-line-height) 0;
+  }
+
+  .sheet-body-paragraph {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet-body-paragraph + .sheet-body-paragraph {
+    margin-top: var(--sheet-line-height);
+  }
+
+  /* DOM-013: Grußformel (1 blank line after Brieftext) */
+  .sheet-complimentary-close {
+    margin: var(--sheet-line-height) 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sheet-complimentary-close--with-signature-space {
+    margin-bottom: 0;
+  }
+
+  /* DOM-014: Unterschriftenblock & explicit reserved handwritten signature space (>= 3 blank lines) */
+  .sheet-signature-block {
+    margin: var(--sheet-line-height) 0 0 0;
+  }
+
+  .sheet-signature-block--handwritten {
+    margin-top: calc(
+      var(--sheet-signature-space-lines) * var(--sheet-line-height)
+    );
+  }
+
+  .sheet-signature-block--after-close {
+    margin-top: 0;
+  }
+
+  .sheet-signature-space {
+    height: calc(
+      var(--sheet-signature-space-lines) * var(--sheet-line-height)
+    );
+  }
+
+  .sheet-signer-name {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Collapse leading/trailing child margins at Textfeld boundaries without hiding reserved signature space */
+  .sheet-text-area > :first-child {
+    margin-top: 0;
+  }
+
+  .sheet-text-area > :last-child {
+    margin-bottom: 0;
   }
 }
