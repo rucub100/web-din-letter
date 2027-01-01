@@ -4,6 +4,10 @@ import { getFontCssStack } from "../letter/fonts.js";
 import { FORM_B_GEOMETRY, TYPOGRAPHY_RULES } from "../letter/geometry.js";
 import { renderEndorsementZone } from "./sheet-endorsement-zone.js";
 import {
+  measureInformationBlockLayout,
+  renderInformationBlock,
+} from "./sheet-information-block.js";
+import {
   countEndorsementVisualLines,
   countRecipientVisualLines,
   countVisualLines,
@@ -12,9 +16,11 @@ import {
 } from "./sheet-measure.js";
 import { renderRecipientAddressZone } from "./sheet-recipient-zone.js";
 
+/** @typedef {import('../letter/model.js').InformationBlock} InformationBlock */
 /** @typedef {import('../letter/model.js').Letter} Letter */
 /** @typedef {import('../letter/types.js').BaseFontSizePt} BaseFontSizePt */
 /** @typedef {import('../store.js').LetterStore} LetterStore */
+/** @typedef {import('./sheet-information-block.js').InformationBlockLayout} InformationBlockLayout */
 /** @typedef {import('./sheet-measure.js').SingleLineFitOptions} SingleLineFitOptions */
 /** @typedef {import('./sheet-measure.js').SingleLineFitResult} SingleLineFitResult */
 /** @typedef {import('./sheet-measure.js').VisualLineCountOptions} VisualLineCountOptions */
@@ -181,6 +187,17 @@ export class LetterSheet extends HTMLElement {
       lines,
       resolvedBaseFontSizePt,
     );
+  }
+
+  /**
+   * Measures DOM-009 (`Informationsblock`) layout, per-value shrink/wrap, and
+   * total height in mm against the 85 mm cap (REQ-009, DAT-002).
+   *
+   * @param {InformationBlock} informationBlock
+   * @returns {InformationBlockLayout}
+   */
+  measureInformationBlockLayout(informationBlock) {
+    return measureInformationBlockLayout(this.#measureProbe, informationBlock);
   }
 
   /**
@@ -410,6 +427,11 @@ export class LetterSheet extends HTMLElement {
     const recipientZone = this.#zones.get("recipientAddressZone");
     if (recipientZone) {
       renderRecipientAddressZone(recipientZone, letter);
+    }
+
+    const infoBlockZone = this.#zones.get("informationBlock");
+    if (infoBlockZone) {
+      renderInformationBlock(infoBlockZone, this.#measureProbe, letter);
     }
   }
 

@@ -70,9 +70,10 @@
 - **Given:** An active letter with the standard `Informationsblock [DOM-009]`.
 - **When:** The user populates subsets of `Bezugszeichen [DOM-026]`, `Kommunikationsangaben [DOM-027]`, and *Datum* (testing valid ISO 8601 dates and cleared/empty dates via the native date controls), enters a long spaceless value (e.g., long email address) exceeding the value column at `10 pt` and `8 pt`, and enters heavily wrapped values that would push the block past `85 mm`.
 - **Then:**
+  - When *Datum* is the sole populated field, it renders without a *Datum* label in the active base font size, right-aligned to the `Textfeld [DOM-023]` right margin (`x_right = 190 mm`) at `y_bottom = 90 mm` (`2` blank lines above `Betreff [DOM-010]`); once any `Bezugszeichen [DOM-026]` or `Kommunikationsangaben [DOM-027]` field is populated, the full `Informationsblock [DOM-009]` layout renders from `y = 50 mm`.
   - Populated groups render in canonical order (`Bezugszeichen` → `Kommunikationsangaben` → *Datum*) separated by `1` blank line; empty fields and empty groups collapse without blank labels or extra blank lines.
   - `8 pt` German labels (*Leitwörter*) and `10 pt` values share a `12 pt` line height and align to a common secondary alignment line (*neue Fluchtlinie*) at least one whitespace after the longest rendered label.
-  - Populated dates render strictly in ISO 8601 (`YYYY-MM-DD`) format, and cleared dates omit their row.
+  - Populated dates render strictly in ISO 8601 (`YYYY-MM-DD`) format, and cleared dates (including keyboard-cleared date controls) update the model and omit their row.
   - Overlong values scale down as far as `8 pt` to fit on one line, then wrap within the value column without exceeding the `75 mm` block width.
   - Input that would push total block height past `85 mm` is rejected/capped with a German capacity notice, and block height never exceeds `85 mm`.
 

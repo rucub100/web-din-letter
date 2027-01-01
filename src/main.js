@@ -5,6 +5,7 @@ import {
   AuthoringSidebar,
   registerAuthoringSidebar,
 } from "./components/authoring-sidebar.js";
+import { InfoTab, registerInfoTab } from "./components/info-tab.js";
 import { LetterSheet, registerLetterSheet } from "./components/letter-sheet.js";
 import { registerUiButton } from "./components/ui-button.js";
 import { registerUiTabs } from "./components/ui-tabs.js";
@@ -17,6 +18,7 @@ function bootstrap() {
   registerUiButton();
   registerUiTabs();
   registerAddressTab();
+  registerInfoTab();
   registerAuthoringSidebar();
   registerLetterSheet();
   registerViewportGuard();
@@ -44,6 +46,18 @@ function bootstrap() {
         addressTab.sheet = sheet;
       }
       addressPanel.replaceChildren(addressTab);
+    }
+
+    const infoPanel = sidebar.getTabPanel("info");
+    if (infoPanel) {
+      const infoTab = /** @type {InfoTab} */ (
+        document.createElement("info-tab")
+      );
+      infoTab.store = store;
+      if (sheet instanceof LetterSheet) {
+        infoTab.sheet = sheet;
+      }
+      infoPanel.replaceChildren(infoTab);
     }
   }
 }

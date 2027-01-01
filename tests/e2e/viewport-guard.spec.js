@@ -256,10 +256,19 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     await expect(infoTab).toHaveAttribute("aria-selected", "true");
     await expect(infoTab).toBeFocused();
 
-    // Tab 2 -> Tab reaches "Anschrift" back button, then "Zum Text"
+    // Tab 2 -> Tab enters the Info panel (first field "Ihr Zeichen"), then step buttons work via keyboard
+    await page.keyboard.press("Tab");
+    const focusedIsInfoPanels = await page.evaluate(() =>
+      Boolean(document.activeElement?.classList.contains("ui-tabs__panels")),
+    );
+    if (focusedIsInfoPanels) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(page.getByLabel("Ihr Zeichen")).toBeFocused();
+
     const backToAddressBtn = page.getByRole("button", { name: "Anschrift" });
     const toTextBtn = page.getByRole("button", { name: "Zum Text" });
-    await page.keyboard.press("Tab");
+    await backToAddressBtn.focus();
     await expect(backToAddressBtn).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(toTextBtn).toBeFocused();
@@ -295,14 +304,14 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
       "1",
     );
 
-    // Step backward via Shift+Tab -> "Informationsblock" -> Enter -> Info -> Tab -> "Anschrift" -> Enter -> Anschrift
+    // Step backward via Shift+Tab -> "Informationsblock" -> Enter -> Info -> "Anschrift" -> Enter -> Anschrift
     await page.keyboard.press("Shift+Tab");
     await expect(backToInfoBtn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(infoTab).toHaveAttribute("aria-selected", "true");
     await expect(infoTab).toBeFocused();
 
-    await page.keyboard.press("Tab");
+    await backToAddressBtn.focus();
     await expect(backToAddressBtn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(addressTab).toHaveAttribute("aria-selected", "true");

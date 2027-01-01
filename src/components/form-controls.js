@@ -7,6 +7,30 @@ import {
 
 /** @typedef {{ tone: 'warning' | 'danger', text: string }} InlineNotice */
 /** @typedef {'neutral' | 'warning' | 'danger'} CounterTone */
+/** @typedef {'text' | 'tel' | 'email'} SingleLineInputType */
+
+/**
+ * Input types supporting `selectionStart`, `setRangeText`, and `setSelectionRange`
+ * per the HTML Living Standard (`email` and `date` throw `InvalidStateError`).
+ */
+const SELECTABLE_INPUT_TYPES = new Set([
+  "text",
+  "search",
+  "tel",
+  "url",
+  "password",
+]);
+
+/**
+ * @param {HTMLInputElement | HTMLTextAreaElement} control
+ * @returns {boolean}
+ */
+export function supportsTextSelection(control) {
+  return (
+    control instanceof HTMLTextAreaElement ||
+    SELECTABLE_INPUT_TYPES.has(control.type)
+  );
+}
 
 /**
  * @typedef {Object} SegmentedOption
@@ -18,6 +42,7 @@ import {
 /**
  * Normalizes pasted clipboard text for single-line `<input>` controls so
  * multi-line pastes collapse line breaks to single spaces (REQ-013).
+ * Safely supports non-selectable input types such as `email`.
  *
  * @param {ClipboardEvent} event
  * @param {HTMLInputElement} input
@@ -30,9 +55,13 @@ export function handleSingleLinePaste(event, input) {
 
   event.preventDefault();
   const sanitized = sanitizeSingleLine(plainText);
-  const start = input.selectionStart ?? input.value.length;
-  const end = input.selectionEnd ?? input.value.length;
-  input.setRangeText(sanitized, start, end, "end");
+  if (supportsTextSelection(input)) {
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    input.setRangeText(sanitized, start, end, "end");
+  } else {
+    input.value = `${input.value}${sanitized}`;
+  }
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
@@ -84,6 +113,25 @@ export function findLongestFittingPrefix(candidate, minCodePoints, predicate) {
 }
 
 /**
+ * Resolves an overflowing text edit: binary-searches the longest fitting prefix
+ * on bulk appends/pastes, or reverts to `prevRaw` on single-character / mid-string edits.
+ *
+ * @param {string} prevRaw
+ * @param {string} nextRaw
+ * @param {(candidate: string) => boolean} fitsPredicate
+ * @returns {string}
+ */
+export function resolveCappedTextEdit(prevRaw, nextRaw, fitsPredicate) {
+  const prevLen = Array.from(prevRaw).length;
+  const nextLen = Array.from(nextRaw).length;
+  const isBulkAppend =
+    prevRaw === "" || (nextRaw.startsWith(prevRaw) && nextLen - prevLen > 1);
+  return isBulkAppend
+    ? findLongestFittingPrefix(nextRaw, prevLen, fitsPredicate)
+    : prevRaw;
+}
+
+/**
  * @param {readonly string[]} left
  * @param {readonly string[]} right
  * @returns {boolean}
@@ -101,11 +149,12 @@ export function stringArraysEqual(left, right) {
 }
 
 /**
- * Builds a labeled single-line text field with plain-text paste normalization.
+ * Builds a labeled single-line text, telephone, or email field with plain-text paste normalization.
  *
  * @param {{
  *   id: string,
  *   label: string,
+ *   type?: SingleLineInputType,
  *   placeholder?: string,
  *   readOnly?: boolean,
  *   srOnlyLabel?: boolean,
@@ -124,7 +173,7 @@ export function createTextField(config) {
 
   const input = document.createElement("input");
   input.id = config.id;
-  input.type = "text";
+  input.type = config.type ?? "text";
   input.className = config.readOnly
     ? "form-input form-input--readonly"
     : "form-input";
@@ -142,6 +191,41 @@ export function createTextField(config) {
   if (config.onInput) {
     const onInput = config.onInput;
     input.addEventListener("input", () => onInput(input));
+  }
+
+  wrapper.append(label, input);
+  return { wrapper, input };
+}
+
+/**
+ * Builds a labeled native ISO 8601 `<input type="date">` field (REQ-009, DES-002).
+ *
+ * @param {{
+ *   id: string,
+ *   label: string,
+ *   onInput: (input: HTMLInputElement) => void,
+ *   onBlur?: (input: HTMLInputElement) => void,
+ * }} config
+ * @returns {{ wrapper: HTMLDivElement, input: HTMLInputElement }}
+ */
+export function createDateField(config) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "form-field";
+
+  const label = document.createElement("label");
+  label.className = "form-field__label";
+  label.htmlFor = config.id;
+  label.textContent = config.label;
+
+  const input = document.createElement("input");
+  input.id = config.id;
+  input.type = "date";
+  input.className = "form-input";
+  input.addEventListener("input", () => config.onInput(input));
+  input.addEventListener("change", () => config.onInput(input));
+  if (config.onBlur) {
+    const onBlur = config.onBlur;
+    input.addEventListener("blur", () => onBlur(input));
   }
 
   wrapper.append(label, input);
@@ -324,19 +408,18 @@ export function createLineCounter(counterKey) {
 }
 
 /**
- * Updates a line counter element's text, tone, and optional tooltip.
+ * Updates a capacity counter badge's text, tone, and optional tooltip.
  *
  * @param {HTMLSpanElement | null} element
- * @param {number} used
- * @param {number} max
+ * @param {string} text
  * @param {{ tone?: CounterTone, title?: string }} [options]
  */
-export function updateLineCounter(element, used, max, options = {}) {
+export function updateCapacityCounter(element, text, options = {}) {
   if (!element) {
     return;
   }
-  const tone = options.tone ?? (used >= max ? "warning" : "neutral");
-  element.textContent = `${used} / ${max} Zeilen`;
+  const tone = options.tone ?? "neutral";
+  element.textContent = text;
   element.className =
     tone === "neutral" ? "form-counter" : `form-counter form-counter--${tone}`;
   if (options.title) {
@@ -347,8 +430,25 @@ export function updateLineCounter(element, used, max, options = {}) {
 }
 
 /**
+ * Updates a line counter element's text, tone, and optional tooltip.
+ *
+ * @param {HTMLSpanElement | null} element
+ * @param {number} used
+ * @param {number} max
+ * @param {{ tone?: CounterTone, title?: string }} [options]
+ */
+export function updateLineCounter(element, used, max, options = {}) {
+  const tone = options.tone ?? (used >= max ? "warning" : "neutral");
+  updateCapacityCounter(element, `${used} / ${max} Zeilen`, {
+    ...options,
+    tone,
+  });
+}
+
+/**
  * Restores a text control's value and caret position without jumping the cursor
  * to the end when a mid-string or single-keystroke edit is rejected.
+ * Safely skips `setSelectionRange` on input types that do not support selection (e.g. `email`).
  *
  * @param {HTMLInputElement | HTMLTextAreaElement} control
  * @param {string} prevRaw
@@ -361,10 +461,13 @@ export function restoreControlValueWithCaret(
   nextRaw,
   acceptedRaw,
 ) {
-  const cursorAfter = control.selectionStart ?? nextRaw.length;
+  const selectable = supportsTextSelection(control);
+  const cursorAfter = selectable
+    ? (control.selectionStart ?? nextRaw.length)
+    : nextRaw.length;
   control.value = acceptedRaw;
 
-  if (document.activeElement !== control) {
+  if (!selectable || document.activeElement !== control) {
     return;
   }
 
