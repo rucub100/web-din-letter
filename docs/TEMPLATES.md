@@ -1,187 +1,91 @@
 # Artifact Templates
 
-Copy-paste reference for all `docs/` item types. Keep optional fields only when they add value.  
-_(Excluded from ID validation / traceability checks.)_
-
----
-
-## 00-context
-
-### `DOM-XXX` — Glossary Term (`00-context/glossary.md`)
+Copy-paste blueprints for `docs/` (omit unused optional fields; excluded from ID checks; follow [`README.md`](README.md#rules)).
 
 ```markdown
-## DOM-XXX: <Canonical German DIN 5008 Term>
+## DOM-XXX: <German DIN 5008 Term>
 
-- **English / Code term:** `<camelCaseOrEnglishTerm>`
-- **Definition (EN):** <Clear, technology-agnostic explanation in English (no duplicated mm specs).>
-- **Definition (DE):** <Klare, technologieunabhängige Erklärung gemäß DIN 5008.>
-- **Aliases:** <Optional alternative or domain-specific names.>
-- **Related:** `[DOM-YYY]` _(optional peer references within glossary)_
+- `<codeTerm>` · Aliases: <opt> · Related: `[DOM-YYY]`
+- **EN:** <Conceptual English definition (no mm).>
+- **DE:** <Konzeptuelle deutsche Definition gemäß DIN 5008.>
 ```
-
-### `VIS-XXX` — Vision / Scope (`VIS-001..099`) & Milestones (`VIS-101+`) (`00-context/vision.md`)
 
 ```markdown
 ## VIS-XXX: <Vision | Target Users | Goals | Non-Goals>
 
-- <Concise statement(s), referencing `[DOM-XXX]` where relevant.>
-```
+- <Concise statements.>
 
-```markdown
 ## VIS-101: M1 — <Milestone Name>
 
-- **Traces to:** `[VIS-003]` _(optional — older `VIS` ID only)_, `[DOM-XXX]` _(optional)_
-- **Scope:** <Minimal deliverable slice and outcome.>
-- **Exit Criteria:** <What defines milestone completion.>
+- **Traces to:** `[VIS-003]`
+- **Scope:** <Minimal slice.> · **Exit Criteria:** <Done condition.>
 ```
-
----
-
-## 01-requirements
-
-### `CON-XXX` — Constraint (`01-requirements/constraints.md`)
 
 ```markdown
 ## CON-XXX: <Constraint Title>
 
-- **Traces to:** `[VIS-XXX]` _(Primary)_, `[DOM-XXX]` _(Allowed)_
-- **Category:** Technical | Standard | Legal | Budget | Hosting
-- **Statement:** <Hard limit using MUST / MUST NOT.>
-- **Rationale:** <Why this constraint is non-negotiable.>
+- **Traces to:** `[VIS-XXX]` · **Category:** Technical | Standard | Legal | Budget | Hosting
+- **Statement:** <MUST / MUST NOT rule.> · **Rationale:** <Why non-negotiable.>
 ```
-
-### `UC-XXX` — Use Case (`01-requirements/use-cases.md`)
 
 ```markdown
 ## UC-XXX: <Use Case Title>
 
-- **Traces to:** `[VIS-101]` _(Primary — milestone or vision)_, `[DOM-XXX]`, `[CON-XXX]` _(Allowed)_
-- **Actor:** <Primary actor>
-- **Preconditions:** <Required state before flow starts>
-
-### Main Flow
-
-1. <Actor action>
-2. <System response>
-
-### Alternative / Exception Flows _(optional)_
-
-- **A1 (<Branch Name>):** <Step X → alternate path>
-- **E1 (<Error Name>):** <Step X → error handling>
-
-### Postconditions _(optional)_
-
-- <Observable state after completion>
+- **Traces to:** `[VIS-101]` · **Actor:** <Actor> · **Preconditions:** <State>
+- **Main Flow:** 1. <Action> → 2. <Response>
+- **Exceptions:** **E1 (<Name>):** <Handling> · **Postconditions:** <End state>
 ```
-
-### `REQ-XXX` — Functional Requirement (`01-requirements/functional.md`)
 
 ```markdown
 ## REQ-XXX: <Capability Title>
 
-- **Traces to:** `[UC-XXX]` _(Primary; or `[VIS-XXX]`/`[CON-XXX]` for system-initiated rules)_
-- **Statement:** The system SHALL <single, atomic, testable behavior>.
-- **Notes / Edge Cases:** <Optional boundary rules, tolerances, or DIN 5008 geometry table.>
+- **Traces to:** `[UC-XXX]`
+- **Statement:** The system SHALL <atomic testable behavior>.
+- **Rules / Edge Cases:** <Tolerances, tables, or boundary conditions.>
 ```
-
-### `NFR-XXX` — Non-Functional Requirement (`01-requirements/non-functional.md`)
 
 ```markdown
 ## NFR-XXX: <Quality Attribute Title>
 
-- **Traces to:** `[VIS-XXX]` _(Primary)_, `[DOM-XXX]`, `[CON-XXX]`, `[UC-XXX]`, `[REQ-XXX]` _(Allowed)_
-- **Category:** Performance | Privacy | Accessibility | Compatibility | Reliability | Security | Maintainability
-- **Target:** The system SHALL <measurable, verifiable target>.
+- **Traces to:** `[VIS-XXX]` · **Category:** Compatibility | Privacy | Accessibility | Performance | Reliability | Security | Maintainability
+- **Target:** The system SHALL <measurable target>.
 ```
 
----
-
-## 02-design
-
-### `DES-XXX` — Design Artifact (`02-design/index.md`)
-
 ```markdown
-## DES-XXX: <Screen / Flow / Design System Title>
+## DES-XXX: <Design Title>
 
-- **Traces to:** `[UC-XXX]`, `[REQ-XXX]` _(Primary)_ | `[DOM-XXX]`, `[VIS-XXX]`, `[CON-XXX]`, `[NFR-XXX]` _(Allowed)_
-- **Type:** Design System | Flow | Wireframe | High-Fi Screen | Component
-- **Figma:** <Link to specific Figma frame or page>
-- **Assets:** `assets/<filename.svg>` _(optional lightweight export)_
-- **Notes:** <Key layout rules, interaction details, or states (empty/loading/error).>
+- **Traces to:** `[UC-XXX]`, `[REQ-XXX]` · **Type:** Wireframe | Flow | Design System | High-Fi | Component
+- **Assets / Figma:** `assets/<file>` · **Notes:** <Rules, states, M1 vs. deferred.>
 ```
 
----
-
-## 03-architecture
-
-### `ARC-XXX` — Architecture View (`03-architecture/overview.md` `ARC-001..099` or `infrastructure.md` `ARC-101..199`)
-
 ```markdown
-## ARC-XXX: <View Title — e.g., System Context | Containers | Runtime Flow | Cross-Cutting | Deployment>
+## ARC-XXX: <View Title>
 
-- **Traces to:** `[CON-XXX]`, `[REQ-XXX]`, `[NFR-XXX]` _(Primary)_ | `[DOM-XXX]`, `[VIS-XXX]`, `[UC-XXX]`, `[DES-XXX]` _(Allowed)_
+- **Traces to:** `[CON-XXX]`, `[REQ-XXX]`, `[NFR-XXX]`
 - **State:** Target Blueprint | As-Built
-
-<Short prose explaining scope and boundaries.>
-
-<!-- Optional Mermaid diagram (flowchart / sequenceDiagram) + component responsibility table -->
+  <Scope, boundaries, optional diagram/table.>
 ```
 
-### `API-XXX` / `DAT-XXX` — Interface or Data Contract (`03-architecture/contracts/<name>.md`)
-
 ```markdown
-## DAT-XXX: <Schema / Interface / Model Title> _(or `API-XXX`)_
+## DAT-XXX: <Contract Title>
 
-- **Traces to:** `[DOM-XXX]`, `[REQ-XXX]`, `[ARC-XXX]` _(Primary)_ | `[CON-XXX]`, `[NFR-XXX]`, `[DES-XXX]` _(Allowed)_
-- **Kind:** Data Schema | State Shape | Internal Interface | External API | Event
-- **Definition:**
-  <!-- Paste TypeScript interface, JSON Schema, OpenAPI snippet, or field table -->
-- **Invariants / Constraints:** <Validation rules, versioning, backward-compatibility notes.>
+- **Traces to:** `[DOM-XXX]`, `[REQ-XXX]`, `[ARC-XXX]` · **Kind:** Data Schema | Constants Contract | Asset Registry | Interface
+  <TS/JSON schema, constants, or table + invariants.>
 ```
 
-### `ADR-XXX` — Architecture Decision Record (`03-architecture/adr/XXX-short-slug.md`)
-
 ```markdown
-# ADR-XXX: <Short Decision Title>
+# ADR-XXX: <Decision Title>
 
-- **Date:** YYYY-MM-DD
-- **Status:** Proposed | Accepted | Deprecated | Superseded by `[ADR-YYY]`
-- **Traces to:** `[CON-XXX]`, `[REQ-XXX]`, `[NFR-XXX]`, `[ARC-XXX]` _(Primary)_ | `[DOM-XXX]`, `[VIS-XXX]`, `[DES-XXX]`, `[API-XXX]`/`[DAT-XXX]` _(Allowed)_
-- **Supersedes:** `[ADR-YYY]` _(optional — older ADR only)_
+- **Date:** YYYY-MM-DD · **Status:** Proposed | Accepted | Deprecated | Superseded by `[ADR-YYY]`
+- **Traces to:** `[CON-XXX]`, `[REQ-XXX]`, `[NFR-XXX]`, `[ARC-XXX]`
 
-## Context
-
-<Problem, driver, or constraint forcing this decision.>
-
-## Options Considered
-
-1. **<Option A>** — <Pros / Cons>
-2. **<Option B>** — <Pros / Cons>
-
-## Decision
-
-<Chosen option and core rationale.>
-
-## Consequences
-
-- **Positive:** <Expected benefits>
-- **Trade-offs:** <Accepted downsides, risks, or tech debt>
+## Context / ## Alternatives Rejected / ## Decision / ## Consequences
 ```
 
----
-
-## 04-testing
-
-### `TC-XXX` — Test Case (`04-testing/test-plan.md`)
-
 ```markdown
-## TC-XXX: <Scenario / Verification Title>
+## TC-XXX: <Verification Title>
 
-- **Traces to:** `[UC-XXX]`, `[REQ-XXX]`, `[NFR-XXX]`, `[API-XXX]`/`[DAT-XXX]` _(Primary)_ | `[DOM-XXX]`, `[CON-XXX]`, `[DES-XXX]` _(Allowed)_
-- **Level:** Unit | Integration | E2E | Visual | Manual
-- **Preconditions:** <Optional test setup or fixture>
-- **Given:** <Initial state>
-- **When:** <Action or trigger>
-- **Then:** <Observable, verifiable outcome>
-- **Automated Verification:** <Optional note — tag test source with `// verifies: [REQ-XXX], [TC-XXX]`>
+- **Traces to:** `[UC-XXX]`, `[REQ-XXX]`, `[NFR-XXX]`, `[DAT-XXX]` · **Level:** Unit | Integration | E2E | Visual | Manual
+- **When:** <Setup, fixtures, boundary inputs.>
+- **Then:** <Expected conformance; tag tests `// verifies: [REQ-XXX], [TC-XXX]`.>
 ```

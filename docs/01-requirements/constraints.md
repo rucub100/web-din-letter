@@ -1,53 +1,36 @@
 # Constraints
 
-> **DAG Rule:** `CON-XXX` — Primary: `[VIS-XXX]` | Allowed: `[DOM-XXX]`  
-> **Template:** [`../TEMPLATES.md`](../TEMPLATES.md#01-requirements)
-
 ## CON-001: ISO/IEC 10646 Character Set
-
-- **Traces to:** `[VIS-003]`
-- **Category:** Standard
-- **Statement:** All text content, internal data representations, persisted files, and exported documents MUST use characters from ISO/IEC 10646 (Unicode) only, encoded as UTF-8 for storage and interchange. Legacy or proprietary character encodings (such as ISO-8859-1 or Windows-1252) MUST NOT be used.
-- **Rationale:** DIN 5008 mandates ISO/IEC 10646 as the character set (_Zeichensatz_), guaranteeing unambiguous representation of German and international characters, typographic punctuation, and special spaces (e.g., non-breaking spaces) without codepage drift.
+- **Traces to:** `[VIS-003]` · **Category:** Standard
+- **Statement:** All text, internal data, stored files, and exported outputs MUST use ISO/IEC 10646 (Unicode) encoded as UTF-8; legacy encodings (ISO-8859-1, Windows-1252) MUST NOT be used.
+- **Rationale:** DIN 5008 (*Zeichensatz*) requires unambiguous German/international characters, typographic punctuation, and special spaces (e.g., NBSP).
 
 ## CON-002: Zero-Cost Static Hosting
-
-- **Traces to:** `[VIS-001]`
-- **Category:** Hosting
-- **Statement:** The application MUST be built and deployed as a purely static, client-side web application compatible with free static hosting (e.g., GitHub Pages) and MUST NOT depend on paid backend servers, managed databases, or recurring-cost cloud services.
-- **Rationale:** The project is free and open-source with zero operating budget; static client-side delivery keeps hosting cost at zero and eliminates ongoing server maintenance.
+- **Traces to:** `[VIS-001]` · **Category:** Hosting
+- **Statement:** MUST deploy as a purely static client-side app compatible with free hosting (e.g., GitHub Pages); MUST NOT require paid backends, managed databases, or recurring cloud services.
+- **Rationale:** Free open-source project with zero budget and no server maintenance.
 
 ## CON-003: ISO 216 A4 Paper Format Only
-
-- **Traces to:** `[VIS-003]`
-- **Category:** Standard
-- **Statement:** All letters, previews, and printed or exported outputs MUST strictly use ISO 216 A4 portrait paper format. Other paper formats (such as US Letter or A5) MUST NOT be supported.
-- **Rationale:** DIN 5008 letter layouts are defined for A4 portrait paper; restricting the application to A4 prevents layout distortion and guarantees compatibility with standard German envelopes and printers.
+- **Traces to:** `[VIS-003]` · **Category:** Standard
+- **Statement:** All letters, previews, and outputs MUST strictly use ISO 216 A4 portrait; other formats (US Letter, A5) MUST NOT be supported.
+- **Rationale:** DIN 5008 targets A4 portrait for German envelopes and printers.
 
 ## CON-004: DIN 5008:2020-03 Normative Baseline
-
-- **Traces to:** `[VIS-003]`
-- **Category:** Standard
-- **Statement:** All letter layout, geometry, structural, and formatting rules MUST conform to **DIN 5008:2020-03** (_Schreib- und Gestaltungsregeln für die Text- und Informationsverarbeitung_). Superseded editions (such as DIN 5008:2011) MUST NOT be used as the normative baseline.
-- **Rationale:** Different editions of DIN 5008 differ in layout and formatting details; pinning a single normative edition gives all downstream requirements and verification cases an unambiguous standard reference.
+- **Traces to:** `[VIS-003]` · **Category:** Standard
+- **Statement:** All layout, geometry, structural, and formatting rules MUST conform to **DIN 5008:2020-03** (*Schreib- und Gestaltungsregeln für die Text- und Informationsverarbeitung*); superseded editions (e.g., DIN 5008:2011) MUST NOT be used.
+- **Rationale:** Single unambiguous edition prevents layout drift across requirements and tests.
 
 ## CON-005: AGPL-3.0-or-later Licensing & Dependency Compatibility
-
-- **Traces to:** `[VIS-001]`
-- **Category:** Legal
-- **Statement:** The project MUST be licensed under **GNU AGPL-3.0-or-later** (`AGPL-3.0-or-later`). All bundled third-party dependencies, fonts, and assets MUST be license-compatible with `AGPL-3.0-or-later` (proprietary or incompatible licenses such as `GPL-2.0-only` MUST NOT be used). Hosted deployments MUST provide users a visible link to the Corresponding Source in accordance with AGPL-3.0 Section 13.
-- **Rationale:** Strong network copyleft ensures the application and any modified hosted derivatives remain free and open-source, while also providing the standard "as is", no-warranty, and no-liability legal terms.
+- **Traces to:** `[VIS-001]` · **Category:** Legal
+- **Statement:** Licensed under **GNU AGPL-3.0-or-later**. All bundled dependencies, fonts, and assets MUST be license-compatible (no proprietary or `GPL-2.0-only`). Hosted deployments MUST visibly link to the Corresponding Source (AGPL-3.0 Section 13).
+- **Rationale:** Strong network copyleft plus standard "as is", no-warranty, no-liability terms.
 
 ## CON-006: Normative Measurement Units (mm & DTP pt)
-
-- **Traces to:** `[VIS-003]`
-- **Category:** Standard
-- **Statement:** All spatial layout dimensions, coordinates, and tolerances MUST be specified and computed in metric millimeters (`mm`), and all typographic font sizes MUST use DTP points (`pt`, defined as `1 pt = 1/72 in = 25.4/72 mm ≈ 0.3528 mm`). Legacy typographic units (such as Didot points) or screen-dependent pixel units (`px`) MUST NOT be used as normative letter units.
-- **Rationale:** DIN 5008 defines physical letter geometry in millimeters while digital typography and PDF/CSS print engines use DTP points; fixing both units globally prevents conversion drift and avoids repeating unit definitions in individual requirements.
+- **Traces to:** `[VIS-003]` · **Category:** Standard
+- **Statement:** Spatial geometry and tolerances MUST use metric `mm`; font sizes MUST use DTP `pt` (`1 pt = 1/72 in = 25.4/72 mm ≈ 0.3528 mm`). Didot points and screen `px` MUST NOT be normative letter units.
+- **Rationale:** Matches DIN 5008 metric layout and digital print/PDF units without conversion drift.
 
 ## CON-007: German-Only Application Language
-
-- **Traces to:** `[VIS-002]`, `[VIS-004]`
-- **Category:** Standard
-- **Statement:** The application user interface, built-in DIN 5008 labels (*Leitwörter*), user notifications, and document language metadata (`lang="de"`) MUST be in German (`de`). Other application UI languages MUST NOT be supported.
-- **Rationale:** DIN 5008 is a German correspondence standard with German normative terminology and labels; targeting German exclusively keeps the authoring UI aligned with the standard and avoids premature localization complexity.
+- **Traces to:** `[VIS-002]`, `[VIS-004]` · **Category:** Standard
+- **Statement:** UI labels, DIN 5008 *Leitwörter*, notifications, and `lang="de"` MUST be German (`de`); other UI languages MUST NOT be supported.
+- **Rationale:** Aligns with German DIN 5008 terminology and avoids unnecessary localization complexity.

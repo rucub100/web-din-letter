@@ -1,211 +1,153 @@
 # Glossary & Domain Model
 
-> **DAG Rule:** `DOM-XXX` — Domain vocabulary may reference other `[DOM-XXX]` entries only.  
-> **Language Rule:** Headings use canonical **German DIN 5008** terms; definitions are written in **English and German** with an explicit **English / Code term** for `DAT-XXX` and implementation code. Keep normative mm dimensions in `REQ-XXX`.  
-> **Template:** [`../TEMPLATES.md`](../TEMPLATES.md#00-context)
+Canonical German DIN 5008 headings with `Code` identifiers for contracts/code. Normative mm dimensions live in `01-requirements/functional.md`.
 
 ## DOM-001: Dokumentvorlage
-
-- **English / Code term:** `documentTemplate`
-- **Definition (EN):** Reusable, DIN 5008-compliant letter blueprint defining layout zones and formatting rules based on Form A or Form B.
-- **Definition (DE):** Wiederverwendbare, DIN-5008-konforme Briefvorlage, die Layoutbereiche und Formatierungsregeln auf Basis von Form A oder Form B festlegt.
-- **Aliases:** Vorlage
-- **Related:** `[DOM-002]`, `[DOM-003]`
+- `documentTemplate` · Aliases: Vorlage · Related: `[DOM-002]`, `[DOM-003]`
+- **EN:** Reusable DIN 5008 letter blueprint defining layout zones and formatting rules (Form A or B).
+- **DE:** Wiederverwendbare DIN-5008-Briefvorlage für Layoutbereiche und Formatierungsregeln (Form A oder B).
 
 ## DOM-002: Form A
-
-- **English / Code term:** `formA`
-- **Definition (EN):** DIN 5008 letter layout variant with a compact, raised letterhead (*hochgestellter Briefkopf*).
-- **Definition (DE):** Briefbogenform nach DIN 5008 mit kleinerem, hochgestelltem Briefkopf.
-- **Related:** `[DOM-001]`, `[DOM-003]`
+- `formA` · Related: `[DOM-001]`, `[DOM-003]`
+- **EN:** DIN 5008 layout with compact, raised letterhead (*hochgestellter Briefkopf*).
+- **DE:** DIN-5008-Briefbogenform mit kleinerem, hochgestelltem Briefkopf.
 
 ## DOM-003: Form B
-
-- **English / Code term:** `formB`
-- **Definition (EN):** DIN 5008 letter layout variant with a taller, lowered letterhead (*tiefgestellter Briefkopf*).
-- **Definition (DE):** Briefbogenform nach DIN 5008 mit größerem, tiefgestelltem Briefkopf.
-- **Related:** `[DOM-001]`, `[DOM-002]`
+- `formB` · Related: `[DOM-001]`, `[DOM-002]`
+- **EN:** DIN 5008 layout with taller, lowered letterhead (*tiefgestellter Briefkopf*).
+- **DE:** DIN-5008-Briefbogenform mit größerem, tiefgestelltem Briefkopf.
 
 ## DOM-004: Briefkopf
-
-- **English / Code term:** `letterhead`
-- **Definition (EN):** Top layout zone on the first page reserved for sender identification and optional visual elements (e.g., name, address, logo, contact details).
-- **Definition (DE):** Oberer Layoutbereich auf der ersten Seite für Absenderangaben und optionale Gestaltungselemente (z. B. Name, Anschrift, Logo, Kontaktdaten).
-- **Related:** `[DOM-002]`, `[DOM-003]`
+- `letterhead` · Related: `[DOM-002]`, `[DOM-003]`
+- **EN:** Top zone on page 1 for sender ID and optional visuals (name, address, logo, contact).
+- **DE:** Oberer Bereich auf Seite 1 für Absender- und Gestaltungselemente (Name, Anschrift, Logo, Kontakt).
 
 ## DOM-005: Anschriftfeld
-
-- **English / Code term:** `addressField`
-- **Definition (EN):** Fixed layout zone on the first page aligned with standard window envelopes, composed of the endorsement zone and the recipient address zone.
-- **Definition (DE):** Fest positionierter Layoutbereich auf der ersten Seite für das Sichtfenster genormter Fensterbriefumschläge, bestehend aus Zusatz- und Vermerkzone sowie Anschriftzone.
-- **Aliases:** Adressfeld
-- **Related:** `[DOM-002]`, `[DOM-003]`
+- `addressField` · Aliases: Adressfeld · Related: `[DOM-002]`, `[DOM-003]`
+- **EN:** Fixed window-envelope zone on page 1 combining endorsement and recipient address zones.
+- **DE:** Fester Fensterumschlag-Bereich auf Seite 1 aus Zusatz-/Vermerkzone und Anschriftzone.
 
 ## DOM-006: Zusatz- und Vermerkzone
-
-- **English / Code term:** `endorsementZone`
-- **Definition (EN):** Upper sub-zone of the address field for postal endorsements (e.g., *Einschreiben*, *Persönlich*) and an optional return address line.
-- **Definition (DE):** Oberer Teilbereich des Anschriftfeldes für postalische Zusätze und Vermerke (z. B. *Einschreiben*, *Persönlich*) sowie optional die Rücksendeangabe.
-- **Related:** `[DOM-005]`
+- `endorsementZone` · Related: `[DOM-005]`
+- **EN:** Upper address-field sub-zone for postal endorsements (*Einschreiben*, *Persönlich*) and optional return address line.
+- **DE:** Oberer Teil des Anschriftfeldes für postalische Zusätze/Vermerke (*Einschreiben*, *Persönlich*) und optionale Rücksendeangabe.
 
 ## DOM-007: Rücksendeangabe
-
-- **English / Code term:** `returnAddressLine`
-- **Definition (EN):** Compact, single-line sender address in the endorsement zone, visible through a window envelope.
-- **Definition (DE):** Kompakte, einzeilige Absenderangabe in der Zusatz- und Vermerkzone, sichtbar im Sichtfenster eines Fensterbriefumschlags.
-- **Related:** `[DOM-006]`
+- `returnAddressLine` · Related: `[DOM-006]`
+- **EN:** Compact single-line sender address in the endorsement zone, visible in a window envelope.
+- **DE:** Kompakte einzeilige Absenderangabe in der Zusatz-/Vermerkzone, im Briefumschlagfenster sichtbar.
 
 ## DOM-008: Anschriftzone
-
-- **English / Code term:** `recipientAddressZone`
-- **Definition (EN):** Lower sub-zone of the address field containing the recipient's postal address.
-- **Definition (DE):** Unterer Teilbereich des Anschriftfeldes für die Postanschrift des Empfängers.
-- **Related:** `[DOM-005]`
+- `recipientAddressZone` · Related: `[DOM-005]`
+- **EN:** Lower address-field sub-zone for the recipient's postal address.
+- **DE:** Unterer Teil des Anschriftfeldes für die Empfänger-Postanschrift.
 
 ## DOM-009: Informationsblock
-
-- **English / Code term:** `informationBlock`
-- **Definition (EN):** Layout zone on the right side of the first page, adjacent to the address field, containing sender metadata such as reference codes (*Bezugszeichen*), contact details (*Kommunikationsangaben*), and the date. DIN 5008 distinguishes the `Standardinformationsblock [DOM-028]` and the `Gestalteter Informationsblock [DOM-029]`.
-- **Definition (DE):** Rechts neben dem Anschriftfeld angeordneter Layoutbereich auf der ersten Seite für Absender-Metadaten wie Bezugszeichen, Kommunikationsangaben und Datum. DIN 5008 unterscheidet zwischen dem `Standardinformationsblock [DOM-028]` und dem `Gestalteter Informationsblock [DOM-029]`.
-- **Related:** `[DOM-002]`, `[DOM-003]`, `[DOM-005]`, `[DOM-026]`, `[DOM-027]`, `[DOM-028]`, `[DOM-029]`, `[DOM-030]`
+- `informationBlock` · Related: `[DOM-002]`, `[DOM-003]`, `[DOM-005]`, `[DOM-026]`, `[DOM-027]`, `[DOM-028]`, `[DOM-029]`, `[DOM-030]`
+- **EN:** Right-side zone on page 1 for sender metadata (reference codes, contact details, date); variants: `[DOM-028]` and `[DOM-029]`.
+- **DE:** Rechter Bereich auf Seite 1 für Absender-Metadaten (Bezugszeichen, Kommunikationsangaben, Datum); Varianten: `[DOM-028]` und `[DOM-029]`.
 
 ## DOM-010: Betreff
-
-- **English / Code term:** `subject`
-- **Definition (EN):** Concise summary line stating the letter's topic, placed above the salutation.
-- **Definition (DE):** Kurze Inhaltsangabe zum Thema des Briefes oberhalb der Anrede.
+- `subject`
+- **EN:** Concise topic line above the salutation.
+- **DE:** Kurze Inhaltsangabe zum Briefthema oberhalb der Anrede.
 
 ## DOM-011: Anrede
-
-- **English / Code term:** `salutation`
-- **Definition (EN):** Opening greeting addressing the recipient, placed between the subject and the letter body.
-- **Definition (DE):** Eröffnende Begrüßung des Empfängers zwischen Betreff und Brieftext.
+- `salutation`
+- **EN:** Opening greeting between subject and letter body.
+- **DE:** Eröffnende Begrüßung zwischen Betreff und Brieftext.
 
 ## DOM-012: Brieftext
-
-- **English / Code term:** `letterBody`
-- **Definition (EN):** Main message content of the letter, placed between the salutation and the closing.
-- **Definition (DE):** Eigentlicher Mitteilungstext des Briefes zwischen Anrede und Grußformel.
+- `letterBody`
+- **EN:** Main message text between salutation and complimentary close.
+- **DE:** Eigentlicher Mitteilungstext zwischen Anrede und Grußformel.
 
 ## DOM-013: Grußformel
-
-- **English / Code term:** `complimentaryClose`
-- **Definition (EN):** Closing valediction following the letter body (e.g., *Mit freundlichen Grüßen*).
-- **Definition (DE):** Abschließende Grußzeile nach dem Brieftext (z. B. *Mit freundlichen Grüßen*).
+- `complimentaryClose`
+- **EN:** Closing valediction after the letter body (e.g., *Mit freundlichen Grüßen*).
+- **DE:** Abschließende Grußzeile nach dem Brieftext (z. B. *Mit freundlichen Grüßen*).
 
 ## DOM-014: Unterschriftenblock
-
-- **English / Code term:** `signatureBlock`
-- **Definition (EN):** Signature area below the complimentary close for an optional organization name, representation prefixes (e.g., *i. A.*, *i. V.*, *ppa.*), handwritten signature space, and signer details.
-- **Definition (DE):** Unterschriftsbereich unterhalb der Grußformel für optionale Unternehmensbezeichnung, Zusätze (z. B. *i. A.*, *i. V.*, *ppa.*), Raum für die handschriftliche Unterschrift und Angaben zu den Unterzeichnenden.
-- **Related:** `[DOM-013]`
+- `signatureBlock` · Related: `[DOM-013]`
+- **EN:** Area below the close for optional organization name, prefixes (*i. A.*, *i. V.*, *ppa.*), handwritten signature space, and signer details.
+- **DE:** Bereich unter der Grußformel für optionale Unternehmensbezeichnung, Zusätze (*i. A.*, *i. V.*, *ppa.*), Unterschriftsraum und Unterzeichner.
 
 ## DOM-015: Anlagenvermerk
-
-- **English / Code term:** `enclosureNote`
-- **Definition (EN):** Note indicating or listing enclosed documents.
-- **Definition (DE):** Hinweis, der beigefügte Anlagen ankündigt oder auflistet.
+- `enclosureNote`
+- **EN:** Note announcing or listing enclosed documents.
+- **DE:** Hinweis auf oder Auflistung beigefügter Anlagen.
 
 ## DOM-016: Verteilvermerk
-
-- **English / Code term:** `distributionNote`
-- **Definition (EN):** Note listing additional recipients who receive a copy of the letter.
-- **Definition (DE):** Hinweis, der weitere Empfänger auflistet, die eine Kopie des Briefes erhalten.
+- `distributionNote`
+- **EN:** Note listing additional copy recipients.
+- **DE:** Hinweis auf weitere Empfänger einer Briefkopie.
 
 ## DOM-017: Geschäftsangaben
-
-- **English / Code term:** `businessDetails`
-- **Definition (EN):** Legal and organizational disclosures placed in the letter footer (e.g., legal form, register court, commercial register number, managing directors, bank details, VAT ID).
-- **Definition (DE):** Rechtliche und geschäftliche Pflicht- oder Zusatzangaben in der Fußzeile eines Briefes (z. B. Rechtsform, Registergericht, Handelsregisternummer, Geschäftsführung, Bankverbindung, USt-IdNr.).
+- `businessDetails`
+- **EN:** Legal/business footer disclosures (legal form, register court, commercial register no., directors, bank, VAT ID).
+- **DE:** Rechtliche/geschäftliche Fußzeilenangaben (Rechtsform, Registergericht, Handelsregisternr., Geschäftsführung, Bank, USt-IdNr.).
 
 ## DOM-018: Heftrand
-
-- **English / Code term:** `bindingMargin`
-- **Definition (EN):** Reserved margin along the left edge of the page kept clear of letter content to allow hole-punching and filing.
-- **Definition (DE):** Reservierter Seitenrand an der linken Blattkante, der für das Lochen und Abheften frei von Briefinhalt bleibt.
+- `bindingMargin`
+- **EN:** Reserved left margin kept clear for hole-punching and filing.
+- **DE:** Reservierter linker Seitenrand zum Lochen und Abheften.
 
 ## DOM-019: Falzmarken
-
-- **English / Code term:** `foldMarks`
-- **Definition (EN):** Pair of short horizontal marks (upper and lower) on the left edge of the first page guiding letter folding for standard envelopes.
-- **Definition (DE):** Paar kurzer waagerechter Markierungen (obere und untere) am linken Rand der ersten Seite als Falzhilfe für genormte Briefumschläge.
-- **Aliases:** Faltmarken
-- **Related:** `[DOM-002]`, `[DOM-003]`
+- `foldMarks` · Aliases: Faltmarken · Related: `[DOM-002]`, `[DOM-003]`
+- **EN:** Upper and lower short horizontal folding marks on page 1's left edge.
+- **DE:** Obere und untere kurze waagerechte Falzhilfen am linken Rand von Seite 1.
 
 ## DOM-020: Lochmarke
-
-- **English / Code term:** `punchMark`
-- **Definition (EN):** Short horizontal mark centered vertically on the left edge of the page to align a standard hole punch.
-- **Definition (DE):** Kurze waagerechte Markierung in der vertikalen Mitte am linken Blattrand als Ausrichtungshilfe für einen Locher.
+- `punchMark`
+- **EN:** Short horizontal hole-punch alignment mark at vertical page center on the left edge.
+- **DE:** Kurze waagerechte Locher-Ausrichtungshilfe in der vertikalen Blattmitte links.
 
 ## DOM-021: Teilbetreff
-
-- **English / Code term:** `subSubject`
-- **Definition (EN):** Optional sub-heading within the letter body dividing distinct topics under the main subject.
-- **Definition (DE):** Optionale Zwischenüberschrift innerhalb des Brieftextes zur Gliederung einzelner Themen unterhalb des Hauptbetreffs.
-- **Related:** `[DOM-010]`, `[DOM-012]`
+- `subSubject` · Related: `[DOM-010]`, `[DOM-012]`
+- **EN:** Optional body sub-heading dividing topics under the main subject.
+- **DE:** Optionale Zwischenüberschrift im Brieftext unterhalb des Hauptbetreffs.
 
 ## DOM-022: Werbliche Elemente
-
-- **English / Code term:** `promotionalElements`
-- **Definition (EN):** Optional promotional or supplemental remarks placed at the end of a letter below the closing (e.g., a *PS* / postscript or promotional notice).
-- **Definition (DE):** Optionale werbliche oder ergänzende Hinweise am Ende eines Briefes unterhalb des Briefschlusses (z. B. *PS* / Postskriptum oder Werbehinweis).
+- `promotionalElements`
+- **EN:** Optional promotional or supplemental remarks below the closing (e.g., *PS* / postscript).
+- **DE:** Optionale werbliche oder ergänzende Hinweise unter dem Briefschluss (z. B. *PS* / Postskriptum).
 
 ## DOM-023: Textfeld
-
-- **English / Code term:** `textArea`
-- **Definition (EN):** Main content container of a letter spanning from the subject through the closing and optional supplemental remarks, bounded by the binding margin and page margins, and excluding the letterhead, address field, information block, footer, and page numbering.
-- **Definition (DE):** Hauptinhaltsbereich eines Briefes vom Betreff über den Brieftext und Briefschluss bis zu optionalen abschließenden Vermerken, begrenzt durch Heftrand und Seitenränder, ohne Briefkopf, Anschriftfeld, Informationsblock, Fußzeile und Seitennummerierung.
-- **Aliases:** Textbereich, Schreibfeld
-- **Related:** `[DOM-010]`, `[DOM-011]`, `[DOM-012]`, `[DOM-013]`, `[DOM-014]`, `[DOM-015]`, `[DOM-016]`, `[DOM-018]`, `[DOM-021]`, `[DOM-022]`
+- `textArea` · Aliases: Textbereich, Schreibfeld · Related: `[DOM-010]`, `[DOM-011]`, `[DOM-012]`, `[DOM-013]`, `[DOM-014]`, `[DOM-015]`, `[DOM-016]`, `[DOM-018]`, `[DOM-021]`, `[DOM-022]`
+- **EN:** Main content area (subject through closing/remarks) bounded by binding and page margins, excluding letterhead, address field, info block, footer, and page numbering.
+- **DE:** Hauptinhaltsbereich (Betreff bis Schluss/Vermerke) innerhalb von Heftrand und Seitenrändern, ohne Briefkopf, Anschriftfeld, Informationsblock, Fußzeile, Seitennummerierung.
 
 ## DOM-024: Fußzeile
-
-- **English / Code term:** `footer`
-- **Definition (EN):** Bottom layout zone of a letter page reserved for business disclosures, positioned below the text area and any page numbering, and above the bottom page margin.
-- **Definition (DE):** Unterer Layoutbereich einer Briefseite für Geschäftsangaben, positioniert unterhalb des Textfeldes und einer eventuellen Seitennummerierung sowie oberhalb des unteren Seitenrandes.
-- **Related:** `[DOM-017]`, `[DOM-023]`
+- `footer` · Related: `[DOM-017]`, `[DOM-023]`
+- **EN:** Bottom zone for business disclosures, below text area/page numbering and above bottom margin.
+- **DE:** Unterer Bereich für Geschäftsangaben, unter Textfeld/Seitennummerierung und über dem unteren Seitenrand.
 
 ## DOM-025: Seitennummerierung
-
-- **English / Code term:** `pageNumbering`
-- **Definition (EN):** Page number indicator positioned between the text area and the footer on multi-page letters to identify the page sequence (omitted on single-page letters).
-- **Definition (DE):** Seitenangabe zwischen dem Textfeld und der Fußzeile bei mehrseitigen Briefen zur Kennzeichnung der Seitenfolge (entfällt bei einseitigen Briefen).
-- **Aliases:** Seitenangabe, Seitenzahl
-- **Related:** `[DOM-023]`, `[DOM-024]`
+- `pageNumbering` · Aliases: Seitenangabe, Seitenzahl · Related: `[DOM-023]`, `[DOM-024]`
+- **EN:** Page indicator between text area and footer on multi-page letters (omitted on single-page letters).
+- **DE:** Seitenangabe zwischen Textfeld und Fußzeile bei mehrseitigen Briefen (entfällt bei einseitigen Briefen).
 
 ## DOM-026: Bezugszeichen
-
-- **English / Code term:** `referenceCodes`
-- **Definition (EN):** Structured reference metadata in the information block linking correspondence to prior letters or internal files (e.g., recipient reference, recipient message date, sender reference, sender message date).
-- **Definition (DE):** Strukturierte Zuordnungsangaben im Informationsblock zur Verknüpfung mit vorheriger Korrespondenz oder Vorgängen (z. B. *Ihr Zeichen*, *Ihre Nachricht vom*, *Unser Zeichen*, *Unsere Nachricht vom*).
-- **Related:** `[DOM-009]`
+- `referenceCodes` · Related: `[DOM-009]`
+- **EN:** Reference metadata linking prior correspondence/files (*Ihr Zeichen*, *Ihre Nachricht vom*, *Unser Zeichen*, *Unsere Nachricht vom*).
+- **DE:** Zuordnungsangaben für Vorgänge (*Ihr Zeichen*, *Ihre Nachricht vom*, *Unser Zeichen*, *Unsere Nachricht vom*).
 
 ## DOM-027: Kommunikationsangaben
-
-- **English / Code term:** `contactDetails`
-- **Definition (EN):** Sender contact details in the information block enabling direct follow-up (e.g., contact person, telephone, fax, email, website).
-- **Definition (DE):** Kontaktdaten des Absenders im Informationsblock für direkte Rückfragen (z. B. Ansprechperson, Telefon, Telefax, E-Mail, Internet).
-- **Related:** `[DOM-009]`
+- `contactDetails` · Related: `[DOM-009]`
+- **EN:** Sender contact info for follow-up (contact person, phone, fax, email, website).
+- **DE:** Absender-Kontaktdaten für Rückfragen (Ansprechperson, Telefon, Telefax, E-Mail, Internet).
 
 ## DOM-028: Standardinformationsblock
-
-- **English / Code term:** `standardInformationBlock`
-- **Definition (EN):** Standardized DIN 5008 variant of the information block using fixed canonical labels (`Leitwort [DOM-030]`) terminated by a colon (`:`), followed by a single space and the value inline on the same line (e.g., *Name: Peter Scholz*), without a shared secondary alignment line.
-- **Definition (DE):** Standardisierte DIN-5008-Variante des Informationsblocks mit festen kanonischen Leitwörtern (`Leitwort [DOM-030]`), jeweils abgeschlossen durch einen Doppelpunkt (`:`), gefolgt von einem einzelnen Leerzeichen und dem Wert in derselben Zeile (z. B. *Name: Peter Scholz*), ohne gemeinsame neue Fluchtlinie.
-- **Related:** `[DOM-009]`, `[DOM-026]`, `[DOM-027]`, `[DOM-029]`, `[DOM-030]`
+- `standardInformationBlock` · Related: `[DOM-009]`, `[DOM-026]`, `[DOM-027]`, `[DOM-029]`, `[DOM-030]`
+- **EN:** Standardized info block with fixed colon-terminated `Leitwort [DOM-030]` + single space + inline value (e.g., *Name: Peter Scholz*), no shared secondary alignment line.
+- **DE:** Standardisierter Informationsblock mit festen Leitwörtern (`[DOM-030]`), `:`, einem Leerzeichen und Wert inline (z. B. *Name: Peter Scholz*), ohne neue Fluchtlinie.
 
 ## DOM-029: Gestalteter Informationsblock
-
-- **English / Code term:** `customInformationBlock`
-- **Definition (EN):** Designed DIN 5008 variant of the information block permitting custom layout and alignment (such as a shared secondary alignment line / *neue Fluchtlinie* separating labels and values) as well as optional custom entries within the information block zone.
-- **Definition (DE):** Gestalterisch angepasste DIN-5008-Variante des Informationsblocks mit freierer Anordnung und Ausrichtung (z. B. gemeinsame neue Fluchtlinie zur Trennung von Leitwörtern und Werten) sowie optional frei wählbaren Angaben innerhalb des Informationsblocks.
-- **Related:** `[DOM-009]`, `[DOM-028]`, `[DOM-030]`
+- `customInformationBlock` · Related: `[DOM-009]`, `[DOM-028]`, `[DOM-030]`
+- **EN:** Designed info block allowing custom alignment (e.g., shared *neue Fluchtlinie* separating labels and values) and optional custom entries.
+- **DE:** Gestalterischer Informationsblock mit freierer Ausrichtung (z. B. gemeinsame *neue Fluchtlinie*) und optional frei wählbaren Angaben.
 
 ## DOM-030: Leitwort
-
-- **English / Code term:** `fieldLabel`
-- **Definition (EN):** Short German descriptor preceding a metadata value in the information block, terminated by a colon (`:`) when rendered (e.g., *Ihr Zeichen:*, *Name:*, *Datum:*).
-- **Definition (DE):** Kurzes beschreibendes Stichwort vor einer Angabe im Informationsblock, bei der Darstellung abgeschlossen durch einen Doppelpunkt (`:`) (z. B. *Ihr Zeichen:*, *Name:*, *Datum:*).
-- **Aliases:** Leitwörter
-- **Related:** `[DOM-009]`, `[DOM-026]`, `[DOM-027]`, `[DOM-028]`, `[DOM-029]`
+- `fieldLabel` · Aliases: Leitwörter · Related: `[DOM-009]`, `[DOM-026]`, `[DOM-027]`, `[DOM-028]`, `[DOM-029]`
+- **EN:** Short German label before an info-block value, rendered with trailing `:` (e.g., *Ihr Zeichen:*, *Name:*, *Datum:*).
+- **DE:** Kurzes Stichwort vor einem Wert im Informationsblock mit abschließendem `:` (z. B. *Ihr Zeichen:*, *Name:*, *Datum:*).
