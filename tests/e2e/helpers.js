@@ -141,6 +141,51 @@ export async function expectFormBMarksWithinMm(page, tolerance = TOLERANCE_MM) {
 }
 
 /**
+ * Returns Playwright locators for the `Anschrift` tab (`<address-tab>`) fields.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export function getAddressFields(page) {
+  const tab = page.locator("address-tab");
+  const senderGroup = tab.getByRole("group", { name: "Absenderangaben" });
+  const recipientGroup = tab.getByRole("group", { name: "Empfängeranschrift" });
+  return {
+    tab,
+    sender: {
+      group: senderGroup,
+      name: senderGroup.getByLabel("Name / Bezeichnung"),
+      street: senderGroup.getByLabel("Straße und Hausnummer / Postfach"),
+      postalCode: senderGroup.getByLabel("Postleitzahl"),
+      city: senderGroup.getByLabel("Ort"),
+    },
+    returnAddress: {
+      off: tab.getByRole("radio", { name: "Aus", exact: true }),
+      auto: tab.getByRole("radio", { name: "Auto", exact: true }),
+      custom: tab.getByRole("radio", { name: "Benutzerdefiniert", exact: true }),
+      autoPreview: tab.getByLabel("Automatische Rücksendeangabe"),
+      delimiterDot: tab.getByRole("radio", { name: "Mittelpunkt (·)" }),
+      delimiterComma: tab.getByRole("radio", { name: "Komma (,)" }),
+      customInput: tab.getByLabel("Benutzerdefinierte Rücksendeangabe"),
+      notice: tab.locator('[data-notice="returnAddress"]'),
+    },
+    endorsements: {
+      input: tab.getByLabel("Zusätze und Vermerke"),
+      notice: tab.locator('[data-notice="endorsements"]'),
+      counter: tab.locator('[data-counter="endorsements"]'),
+    },
+    recipient: {
+      group: recipientGroup,
+      addressee: recipientGroup.getByLabel("Empfängerbezeichnung"),
+      street: recipientGroup.getByLabel("Straße und Hausnummer / Postfach"),
+      postalCode: recipientGroup.getByLabel("Postleitzahl"),
+      city: recipientGroup.getByLabel("Bestimmungsort"),
+      notice: tab.locator('[data-notice="recipientAddress"]'),
+      counter: tab.locator('[data-counter="recipientAddress"]'),
+    },
+  };
+}
+
+/**
  * Returns Playwright locators for the `Info` tab (`<info-tab>`) fields and capacity notice.
  *
  * @param {import('@playwright/test').Page} page
@@ -271,19 +316,212 @@ export async function readTypography(page, selector) {
 }
 
 /**
- * Asserts zero WCAG 2.1 AA axe-core violations (optionally scoped to `includeSelector`).
+ * @typedef {{
+ *   sender?: { name?: string, street?: string, postalCode?: string, city?: string },
+ *   endorsements?: string,
+ *   recipient?: { addressee?: string, street?: string, postalCode?: string, city?: string },
+ *   info?: {
+ *     yourRef?: string,
+ *     ourRef?: string,
+ *     yourMsgDate?: string,
+ *     ourMsgDate?: string,
+ *     name?: string,
+ *     phone?: string,
+ *     fax?: string,
+ *     email?: string,
+ *     date?: string,
+ *   },
+ *   text?: {
+ *     subject?: string,
+ *     subjectTopBlankLines?: 2 | 3,
+ *     salutation?: string,
+ *     body?: string,
+ *     close?: string,
+ *     signer?: string,
+ *   },
+ * }} LetterFixture
+ */
+
+/**
+ * Deterministic German DIN 5008 sample letter with umlauts, `ß`, and ISO/IEC 10646
+ * punctuation (`„…“`, `–`, `·`) for geometry, visual, and privacy verification.
+ */
+export const SAMPLE_LETTER_FIXTURE = Object.freeze({
+  sender: Object.freeze({
+    name: "Erika Mustermann",
+    street: "Musterstraße 12",
+    postalCode: "10115",
+    city: "Berlin",
+  }),
+  endorsements: "Einschreiben\nPersönlich",
+  recipient: Object.freeze({
+    addressee: "Wohnungsbau GmbH\nAbteilung Mietverwaltung",
+    street: "Ämterstraße 7",
+    postalCode: "80331",
+    city: "München",
+  }),
+  info: Object.freeze({
+    date: "2026-12-29",
+  }),
+  text: Object.freeze({
+    subject:
+      "Fristgerechte Kündigung des Mietvertrags „Wohnung 3. OG links“ – Bitte um schriftliche Bestätigung",
+    subjectTopBlankLines: /** @type {const} */ (2),
+    salutation: "Sehr geehrte Damen und Herren,",
+    body: [
+      "hiermit kündige ich den bestehenden Mietvertrag „Standard-Tarif“ für die Wohnung in der Musterstraße 12 fristgerecht zum nächstmöglichen Termin – bitte bestätigen Sie mir das Beendigungsdatum schriftlich.",
+      "Für die Übergabe der Schlüssel sowie die abschließende Abnahme schlage ich folgende Termine vor: Montag · Mittwoch · Freitag jeweils ab 14:00 Uhr. Über eine kurze Rückmeldung freue ich mich sehr.",
+    ].join("\n\n"),
+    close: "Mit freundlichen Grüßen",
+    signer: "Erika Mustermann",
+  }),
+});
+
+/**
+ * Full 3-group `Informationsblock` fixture whose rendered height exceeds `y = 90 mm`
+ * (pushing `Textfeld` dynamically downward per REQ-005 / REQ-009).
+ */
+export const TALL_INFO_FIXTURE = Object.freeze({
+  yourRef: "MV-2026-4418 / Objekt Nord",
+  ourRef: "EM-2026-1229-KDG",
+  yourMsgDate: "2026-11-15",
+  ourMsgDate: "2026-12-01",
+  name: "Erika Mustermann (Mietpartei 3. OG)",
+  phone: "+49 30 12345678",
+  fax: "+49 30 12345679",
+  email: "erika.mustermann@beispiel-domain.de",
+  date: "2026-12-29",
+});
+
+/**
+ * Populates a letter through the real authoring UI tabs (`Anschrift`, `Info`, `Text`).
  *
  * @param {import('@playwright/test').Page} page
- * @param {string} [includeSelector]
+ * @param {LetterFixture} fixture
  */
-export async function expectWcagAA(page, includeSelector) {
+export async function fillLetter(page, fixture) {
+  if (fixture.sender || fixture.endorsements !== undefined || fixture.recipient) {
+    await page.getByRole("tab", { name: "Anschrift" }).click();
+    const addr = getAddressFields(page);
+    if (fixture.sender) {
+      if (fixture.sender.name !== undefined) await addr.sender.name.fill(fixture.sender.name);
+      if (fixture.sender.street !== undefined) await addr.sender.street.fill(fixture.sender.street);
+      if (fixture.sender.postalCode !== undefined) {
+        await addr.sender.postalCode.fill(fixture.sender.postalCode);
+      }
+      if (fixture.sender.city !== undefined) await addr.sender.city.fill(fixture.sender.city);
+    }
+    if (fixture.endorsements !== undefined) {
+      await addr.endorsements.input.fill(fixture.endorsements);
+    }
+    if (fixture.recipient) {
+      if (fixture.recipient.addressee !== undefined) {
+        await addr.recipient.addressee.fill(fixture.recipient.addressee);
+      }
+      if (fixture.recipient.street !== undefined) {
+        await addr.recipient.street.fill(fixture.recipient.street);
+      }
+      if (fixture.recipient.postalCode !== undefined) {
+        await addr.recipient.postalCode.fill(fixture.recipient.postalCode);
+      }
+      if (fixture.recipient.city !== undefined) {
+        await addr.recipient.city.fill(fixture.recipient.city);
+      }
+    }
+  }
+
+  if (fixture.info) {
+    await page.getByRole("tab", { name: "Info" }).click();
+    const info = getInfoFields(page);
+    const infoEntries = /** @type {const} */ ([
+      ["yourRef", info.yourRef],
+      ["ourRef", info.ourRef],
+      ["yourMsgDate", info.yourMsgDate],
+      ["ourMsgDate", info.ourMsgDate],
+      ["name", info.name],
+      ["phone", info.phone],
+      ["fax", info.fax],
+      ["email", info.email],
+      ["date", info.date],
+    ]);
+    for (const [key, locator] of infoEntries) {
+      const value = fixture.info[key];
+      if (value !== undefined) await locator.fill(value);
+    }
+  }
+
+  if (fixture.text) {
+    await page.getByRole("tab", { name: "Text" }).click();
+    const text = getTextFields(page);
+    if (fixture.text.subject !== undefined) await text.subject.fill(fixture.text.subject);
+    if (fixture.text.subjectTopBlankLines === 2) await text.standardSpacing.click();
+    if (fixture.text.subjectTopBlankLines === 3) await text.sensitiveSpacing.click();
+    if (fixture.text.salutation !== undefined) await text.salutation.fill(fixture.text.salutation);
+    if (fixture.text.body !== undefined) await text.body.fill(fixture.text.body);
+    if (fixture.text.close !== undefined) await text.close.fill(fixture.text.close);
+    if (fixture.text.signer !== undefined) await text.signer.fill(fixture.text.signer);
+  }
+}
+
+/**
+ * Extracts exact visual line wraps from all text nodes inside `selector`
+ * for scale-invariance / zero-reflow checks across viewports (REQ-015, TC-008).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} selector
+ * @returns {Promise<string[]>}
+ */
+export async function measureWrappedLines(page, selector) {
+  return page.evaluate((sel) => {
+    const root = document.querySelector(sel);
+    if (!root) throw new Error(`Missing element: ${sel}`);
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    /** @type {Array<{ top: number, text: string }>} */
+    const lineBuckets = [];
+
+    let node = walker.nextNode();
+    while (node) {
+      const text = node.textContent ?? "";
+      for (let i = 0; i < text.length; i += 1) {
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const rect = range.getClientRects()[0];
+        if (!rect || rect.height === 0) continue;
+        const last = lineBuckets[lineBuckets.length - 1];
+        if (!last || Math.abs(rect.top - last.top) > rect.height * 0.5) {
+          lineBuckets.push({ top: rect.top, text: text[i] ?? "" });
+        } else {
+          last.text += text[i] ?? "";
+        }
+      }
+      node = walker.nextNode();
+    }
+    return lineBuckets.map((entry) => entry.text.trim()).filter(Boolean);
+  }, selector);
+}
+
+/**
+ * Asserts zero WCAG 2.1 AA axe-core violations.
+ * Supports passing a CSS selector string (include) or `{ include, exclude }`.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string | { include?: string, exclude?: string }} [scope]
+ */
+export async function expectWcagAA(page, scope) {
   const builder = new AxeBuilder({ page }).withTags([
     "wcag2a",
     "wcag2aa",
     "wcag21a",
     "wcag21aa",
   ]);
-  if (includeSelector) builder.include(includeSelector);
+  if (typeof scope === "string") {
+    builder.include(scope);
+  } else if (scope) {
+    if (scope.include) builder.include(scope.include);
+    if (scope.exclude) builder.exclude(scope.exclude);
+  }
   const results = await builder.analyze();
   expect(results.violations).toEqual([]);
 }

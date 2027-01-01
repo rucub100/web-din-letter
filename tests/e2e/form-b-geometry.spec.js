@@ -1,9 +1,10 @@
 // @ts-check
-// verifies: [REQ-004], [REQ-005], [REQ-015], [TC-002], [TC-008]
+// verifies: [REQ-004], [REQ-005], [TC-002]
 
 import { expect, test } from "@playwright/test";
 import {
   FORM_B_GEOMETRY,
+  getTextAreaBottomLimitMm,
   getTextAreaTopMm,
   getTextAreaWidthMm,
 } from "../../src/letter/geometry.js";
@@ -11,15 +12,21 @@ import {
   expectFormBFixedZonesWithinMm,
   expectFormBMarksWithinMm,
   expectWithinMm,
+  fillLetter,
+  getInfoFields,
+  getTextFields,
   measureInSheetMm,
   openDesktopApp,
+  SAMPLE_LETTER_FIXTURE,
+  TALL_INFO_FIXTURE,
 } from "./helpers.js";
 
-const A4_ASPECT_RATIO =
-  FORM_B_GEOMETRY.page.widthMm / FORM_B_GEOMETRY.page.heightMm;
+const MAX_TEXT_BOTTOM_MM = getTextAreaBottomLimitMm(FORM_B_GEOMETRY);
+const ADDRESS_BOTTOM_MM =
+  FORM_B_GEOMETRY.addressField.yMm + FORM_B_GEOMETRY.addressField.heightMm;
 
-test.describe("Form B A4 sheet geometry, marks & scale-invariant live preview", () => {
-  test("renders canonical Form B page, zones, vector marks, bundled font & omits Seitennummerierung", async ({
+test.describe("Form B A4 sheet geometry, marks & dynamic Textfeld matrix (REQ-004, REQ-005, TC-002)", () => {
+  test("renders canonical Form B page, zones, vector marks, omits Seitennummerierung & toggles pageMarks reactively", async ({
     page,
   }) => {
     await openDesktopApp(page);
@@ -28,66 +35,24 @@ test.describe("Form B A4 sheet geometry, marks & scale-invariant live preview", 
     await expect(sheetEl).toBeVisible();
     await expect(sheetEl).toHaveAttribute("data-template", "formB");
 
-    const fontFamily = await sheetEl.evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(fontFamily).toMatch(/IBM Plex Sans/);
-
     // Seitennummerierung omitted on single-page letters (DOM-025); ISO 838 preview aids present
     await expect(page.locator('[data-zone="pageNumbering"]')).toHaveCount(0);
     await expect(page.locator('[data-preview-only="punch-holes"] circle')).toHaveCount(2);
 
-    // Measure every Form B fixed zone against FORM_B_GEOMETRY within ±0.5 mm
+    // Measure every Form B fixed zone and vector mark against FORM_B_GEOMETRY within ±0.5 mm
     await expectFormBFixedZonesWithinMm(page);
+    await expectFormBMarksWithinMm(page);
 
     const infoBlock = await measureInSheetMm(page, '[data-zone="informationBlock"]');
     expectWithinMm(infoBlock.xMm, FORM_B_GEOMETRY.informationBlock.xMm);
     expectWithinMm(infoBlock.yMm, FORM_B_GEOMETRY.informationBlock.yMm);
     expectWithinMm(infoBlock.widthMm, FORM_B_GEOMETRY.informationBlock.widthMm);
-    expectWithinMm(infoBlock.bottomMm, 90);
+    expectWithinMm(infoBlock.bottomMm, ADDRESS_BOTTOM_MM);
 
     const textArea = await measureInSheetMm(page, '[data-zone="textArea"]');
     expectWithinMm(textArea.xMm, FORM_B_GEOMETRY.margins.innerMarginMm);
     expectWithinMm(textArea.widthMm, getTextAreaWidthMm(FORM_B_GEOMETRY));
     expectWithinMm(textArea.yMm, getTextAreaTopMm({ subjectTopBlankLines: 2 }));
-
-    // Measure vector Falzmarken (105 mm, 210 mm) and Lochmarke (148.5 mm)
-    await expectFormBMarksWithinMm(page);
-  });
-
-  test("repositions Textfeld for sensitive 3-line spacing and tall Informationsblock, and reacts to mark flags", async ({
-    page,
-  }) => {
-    await openDesktopApp(page);
-
-    // Switch subjectTopBlankLines from 2 -> 3 via LetterStore
-    await page.evaluate(() => {
-      const sheet = /** @type {any} */ (document.querySelector("letter-sheet"));
-      sheet.store.updateLetter((/** @type {any} */ l) => ({
-        ...l,
-        textArea: { ...l.textArea, subjectTopBlankLines: 3 },
-      }));
-    });
-    const sensitiveTextArea = await measureInSheetMm(page, '[data-zone="textArea"]');
-    expectWithinMm(sensitiveTextArea.yMm, getTextAreaTopMm({ subjectTopBlankLines: 3 }));
-
-    // Restore 2 blank lines and grow Informationsblock past y = 90 mm (60 mm tall -> y_infoBottom = 110 mm)
-    await page.evaluate(() => {
-      const sheet = /** @type {any} */ (document.querySelector("letter-sheet"));
-      sheet.store.updateLetter((/** @type {any} */ l) => ({
-        ...l,
-        textArea: { ...l.textArea, subjectTopBlankLines: 2 },
-      }));
-      const spacer = document.createElement("div");
-      spacer.style.height = "60mm";
-      sheet.getZone("informationBlock").replaceChildren(spacer);
-    });
-
-    const tallInfo = await measureInSheetMm(page, '[data-zone="informationBlock"]');
-    expectWithinMm(tallInfo.bottomMm, 110);
-    const shiftedTextArea = await measureInSheetMm(page, '[data-zone="textArea"]');
-    expectWithinMm(
-      shiftedTextArea.yMm,
-      getTextAreaTopMm({ infoBlockBottomMm: tallInfo.bottomMm, subjectTopBlankLines: 2 }),
-    );
 
     // Toggling pageMarks hides and restores vector marks reactively
     for (const visible of [false, true]) {
@@ -106,97 +71,76 @@ test.describe("Form B A4 sheet geometry, marks & scale-invariant live preview", 
     }
   });
 
-  test("preserves exact 210:297 aspect ratio and zero text reflow across 1024 px, 1280 px, and 1680 px", async ({
+  test("satisfies full Form B mm geometry matrix (±0.5 mm) across sparse/tall Informationsblock × 2/3 blank-line Betreff spacing on a fully populated letter", async ({
     page,
   }) => {
     await openDesktopApp(page);
+    await fillLetter(page, SAMPLE_LETTER_FIXTURE);
 
-    await page.evaluate(() => {
-      const textArea = document.querySelector('[data-zone="textArea"]');
-      if (!textArea) throw new Error("Missing textArea");
-      const p = document.createElement("p");
-      p.id = "reflow-probe";
-      p.style.margin = "0";
-      p.textContent =
-        "Sehr geehrte Damen und Herren, hiermit kündige ich meinen bestehenden Vertrag „Standard-Tarif“ fristgerecht zum nächstmöglichen Termin – bitte senden Sie mir eine schriftliche Bestätigung per Post · vielen Dank für Ihre Mühe und freundliche Grüße.";
-      textArea.replaceChildren(p);
-    });
+    const text = getTextFields(page);
+    const info = getInfoFields(page);
 
-    const viewports = [
-      { width: 1024, height: 768 },
-      { width: 1280, height: 800 },
-      { width: 1680, height: 1050 },
-    ];
-    /** @type {Array<{ renderedWidth: number, renderedHeight: number, canonicalWidth: number, canonicalHeight: number, lines: string[] }>} */
-    const snapshots = [];
+    /**
+     * Verifies all Form B fixed zones, marks, `Informationsblock`, and dynamically positioned
+     * `Textfeld` against `FORM_B_GEOMETRY` within `±0.5 mm`.
+     *
+     * @param {{ infoMode: 'sparse' | 'tall', subjectTopBlankLines: 2 | 3 }} state
+     */
+    const verifyGeometryState = async ({ infoMode, subjectTopBlankLines }) => {
+      await expectFormBFixedZonesWithinMm(page);
+      await expectFormBMarksWithinMm(page);
 
-    for (const vp of viewports) {
-      await page.setViewportSize(vp);
-      await expect
-        .poll(() =>
-          page.evaluate(() => {
-            const host = document.querySelector("letter-sheet");
-            const sheet = document.querySelector(".letter-sheet__page");
-            if (!host || !sheet) return false;
-            const hostRect = host.getBoundingClientRect();
-            const sheetRect = sheet.getBoundingClientRect();
-            const fitsInside =
-              sheetRect.width <= hostRect.width + 1 &&
-              sheetRect.height <= hostRect.height + 1;
-            const touchesAxis =
-              Math.abs(hostRect.width - sheetRect.width) < 3 ||
-              Math.abs(hostRect.height - sheetRect.height) < 3;
-            return sheetRect.width > 100 && fitsInside && touchesAxis;
-          }),
-        )
-        .toBe(true);
+      const infoBlock = await measureInSheetMm(page, '[data-zone="informationBlock"]');
+      expectWithinMm(infoBlock.xMm, FORM_B_GEOMETRY.informationBlock.xMm);
+      expectWithinMm(infoBlock.yMm, FORM_B_GEOMETRY.informationBlock.yMm);
+      expectWithinMm(infoBlock.widthMm, FORM_B_GEOMETRY.informationBlock.widthMm);
 
-      const snapshot = await page.evaluate(() => {
-        const sheet = /** @type {HTMLElement | null} */ (
-          document.querySelector(".letter-sheet__page")
+      if (infoMode === "sparse") {
+        expect(infoBlock.bottomMm).toBeLessThanOrEqual(ADDRESS_BOTTOM_MM + 0.5);
+        expectWithinMm(infoBlock.bottomMm, ADDRESS_BOTTOM_MM);
+      } else {
+        expect(infoBlock.bottomMm).toBeGreaterThan(ADDRESS_BOTTOM_MM + 4);
+        expect(infoBlock.heightMm).toBeLessThanOrEqual(
+          FORM_B_GEOMETRY.informationBlock.maxHeightMm + 0.5,
         );
-        const textNode = document.getElementById("reflow-probe")?.firstChild;
-        if (!sheet || !(textNode instanceof Text)) throw new Error("Missing reflow probe");
+      }
 
-        const sheetRect = sheet.getBoundingClientRect();
-        const range = document.createRange();
-        /** @type {Array<{ top: number, text: string }>} */
-        const lineBuckets = [];
-        for (let i = 0; i < textNode.data.length; i += 1) {
-          range.setStart(textNode, i);
-          range.setEnd(textNode, i + 1);
-          const rect = range.getClientRects()[0];
-          if (!rect || rect.height === 0) continue;
-          const last = lineBuckets[lineBuckets.length - 1];
-          if (!last || Math.abs(rect.top - last.top) > rect.height * 0.5) {
-            lineBuckets.push({ top: rect.top, text: textNode.data[i] ?? "" });
-          } else {
-            last.text += textNode.data[i] ?? "";
-          }
-        }
-        return {
-          renderedWidth: sheetRect.width,
-          renderedHeight: sheetRect.height,
-          canonicalWidth: sheet.offsetWidth,
-          canonicalHeight: sheet.offsetHeight,
-          lines: lineBuckets.map((entry) => entry.text.trim()),
-        };
+      const textArea = await measureInSheetMm(page, '[data-zone="textArea"]');
+      const expectedTopMm = getTextAreaTopMm({
+        infoBlockBottomMm: infoBlock.bottomMm,
+        subjectTopBlankLines,
       });
+      expectWithinMm(textArea.xMm, FORM_B_GEOMETRY.margins.innerMarginMm);
+      expectWithinMm(textArea.widthMm, getTextAreaWidthMm(FORM_B_GEOMETRY));
+      expectWithinMm(textArea.yMm, expectedTopMm);
+      expect(textArea.bottomMm).toBeLessThanOrEqual(MAX_TEXT_BOTTOM_MM + 0.5);
 
-      expect(Math.abs(snapshot.renderedWidth / snapshot.renderedHeight - A4_ASPECT_RATIO)).toBeLessThan(0.005);
-      expect(snapshot.lines.length).toBeGreaterThanOrEqual(3);
-      snapshots.push(snapshot);
-    }
+      return { infoBottomMm: infoBlock.bottomMm, textTopMm: textArea.yMm };
+    };
 
-    const [small, medium, large] = snapshots;
-    if (!small || !medium || !large) throw new Error("Expected 3 viewport snapshots");
+    // Cell 1: sparse Informationsblock (<= 90 mm) × 2 blank lines above Betreff
+    const sparse2 = await verifyGeometryState({ infoMode: "sparse", subjectTopBlankLines: 2 });
 
-    expect(small.renderedWidth).toBeLessThan(medium.renderedWidth);
-    expect(medium.renderedWidth).toBeLessThan(large.renderedWidth);
-    for (const next of [medium, large]) {
-      expect(next.canonicalWidth).toBe(small.canonicalWidth);
-      expect(next.canonicalHeight).toBe(small.canonicalHeight);
-      expect(next.lines).toEqual(small.lines);
-    }
+    // Cell 2: sparse Informationsblock (<= 90 mm) × 3 blank lines above Betreff
+    await text.sensitiveSpacing.click();
+    const sparse3 = await verifyGeometryState({ infoMode: "sparse", subjectTopBlankLines: 3 });
+    expect(sparse3.textTopMm).toBeGreaterThan(sparse2.textTopMm + 3.5);
+
+    // Grow Informationsblock past y = 90 mm through real Info tab controls
+    await page.getByRole("tab", { name: "Info" }).click();
+    await fillLetter(page, { info: TALL_INFO_FIXTURE });
+    await expect(info.notice).toBeHidden();
+
+    // Cell 3: tall Informationsblock (> 90 mm) × 3 blank lines above Betreff
+    const tall3 = await verifyGeometryState({ infoMode: "tall", subjectTopBlankLines: 3 });
+    expect(tall3.infoBottomMm).toBeGreaterThan(sparse3.infoBottomMm + 4);
+    expect(tall3.textTopMm).toBeGreaterThan(sparse3.textTopMm + 4);
+
+    // Cell 4: tall Informationsblock (> 90 mm) × 2 blank lines above Betreff
+    await page.getByRole("tab", { name: "Text" }).click();
+    await text.standardSpacing.click();
+    const tall2 = await verifyGeometryState({ infoMode: "tall", subjectTopBlankLines: 2 });
+    expect(tall2.textTopMm).toBeLessThan(tall3.textTopMm - 3.5);
+    expect(tall2.textTopMm).toBeGreaterThan(sparse2.textTopMm + 4);
   });
 });

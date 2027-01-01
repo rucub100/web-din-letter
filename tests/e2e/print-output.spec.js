@@ -12,12 +12,14 @@ import {
   expectFormBFixedZonesWithinMm,
   expectFormBMarksWithinMm,
   expectWithinMm,
+  fillLetter,
   getInfoFields,
   getTextFields,
   installPrintSpy,
   makeNumberedLines,
   measureInSheetMm,
   openDesktopApp,
+  SAMPLE_LETTER_FIXTURE,
 } from "./helpers.js";
 import { inspectPdfBuffer } from "./pdf-helpers.js";
 
@@ -32,26 +34,20 @@ const A4_HEIGHT_PT = 841.89;
  * @param {import('@playwright/test').Page} page
  */
 async function composeSampleLetterWithActiveWarning(page) {
-  const senderGroup = page.getByRole("group", { name: "Absenderangaben" });
-  await senderGroup.getByLabel("Name / Bezeichnung").fill("Erika Mustermann");
-  await senderGroup.getByLabel("Straße und Hausnummer / Postfach").fill("Musterstraße 12");
-  await senderGroup.getByLabel("Postleitzahl").fill("10115");
-  await senderGroup.getByLabel("Ort").fill("Berlin");
+  await fillLetter(page, {
+    sender: SAMPLE_LETTER_FIXTURE.sender,
+    recipient: {
+      ...SAMPLE_LETTER_FIXTURE.recipient,
+      addressee: "Wohnungsbau GmbH",
+    },
+    info: SAMPLE_LETTER_FIXTURE.info,
+    text: {
+      subject: "Kündigung Mietvertrag",
+      salutation: "Sehr geehrte Damen und Herren,",
+    },
+  });
 
-  const recipientGroup = page.getByRole("group", { name: "Empfängeranschrift" });
-  await recipientGroup.getByLabel("Empfängerbezeichnung").fill("Wohnungsbau GmbH");
-  await recipientGroup.getByLabel("Straße und Hausnummer / Postfach").fill("Ämterstraße 7");
-  await recipientGroup.getByLabel("Postleitzahl").fill("80331");
-  await recipientGroup.getByLabel("Bestimmungsort").fill("München");
-
-  await page.getByRole("tab", { name: "Info" }).click();
-  const info = getInfoFields(page);
-  await info.date.fill("2026-12-29");
-
-  await page.getByRole("tab", { name: "Text" }).click();
   const text = getTextFields(page);
-  await text.subject.fill("Kündigung Mietvertrag");
-  await text.salutation.fill("Sehr geehrte Damen und Herren,");
   await dispatchRichPaste(
     text.body,
     makeNumberedLines(55),

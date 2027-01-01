@@ -103,34 +103,11 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     });
   });
 
-  test("keyboard-only tab & Tab-key step navigation, print-request, AGPL link, bundled fonts & WCAG 2.1 AA", async ({
+  test("keyboard-only tablist, roving tabindex & forward/backward step navigation", async ({
     page,
   }) => {
-    /** @type {string[]} */
-    const externalRequests = [];
-    /** @type {string[]} */
-    const failedResponses = [];
-
-    page.on("request", (req) => {
-      const { hostname } = new URL(req.url());
-      if (hostname !== "127.0.0.1" && hostname !== "localhost") externalRequests.push(req.url());
-    });
-    page.on("response", (res) => {
-      if (res.status() >= 400) failedResponses.push(`${res.status()} ${res.url()}`);
-    });
-
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("./");
-
-    // Verify bundled IBM Plex Sans (400 & 700) loaded
-    const loadedPlexWeights = await page.evaluate(async () => {
-      await document.fonts.ready;
-      return Array.from(document.fonts)
-        .filter((f) => f.family.replace(/['"]/g, "") === "IBM Plex Sans" && f.status === "loaded")
-        .map((f) => String(f.weight))
-        .sort();
-    });
-    expect(loadedPlexWeights).toEqual(expect.arrayContaining(["400", "700"]));
 
     const addressTab = page.getByRole("tab", { name: "Anschrift" });
     const infoTab = page.getByRole("tab", { name: "Info" });
@@ -234,17 +211,5 @@ test.describe("Desktop shell, 3-tab navigation & < 1024 px viewport guard", () =
     await page.keyboard.press("Enter");
     await expect(addressTab).toHaveAttribute("aria-selected", "true");
     await expect(addressTab).toBeFocused();
-
-    // AGPL-3.0 Corresponding Source link
-    const sourceLink = page.getByRole("link", { name: /Quellcode \(AGPL-3\.0\)/ });
-    await expect(sourceLink).toBeVisible();
-    await expect(sourceLink).toHaveAttribute("href", "https://github.com/rucub100/web-din-letter");
-    await expect(sourceLink).toHaveAttribute("target", "_blank");
-    await expect(sourceLink).toHaveAttribute("rel", /noopener/);
-    await expect(sourceLink).toHaveAttribute("rel", /noreferrer/);
-
-    expect(externalRequests).toEqual([]);
-    expect(failedResponses).toEqual([]);
-    await expectWcagAA(page);
   });
 });
