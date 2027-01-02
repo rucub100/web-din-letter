@@ -1,7 +1,7 @@
 # NOW
 
 **Updated:** 2027-01-02 · **Branch:** `main` · **Milestone:** `[VIS-101]` (M1 complete) → `[VIS-102]` (M2: Structured Multi-Page Letter & Refactored Workspace)  
-**Phase:** M1 complete; M2 & M3 specifications (`VIS-102..103`, `DOM-031..039`, `CON-008`, `UC-003..010`, `REQ-017..052`, `NFR-004..006`, `DES-003..007`) and M2 data contracts (`DAT-001..005`) authored → M2 architecture (`ARC`), test plan (`TC-014+`), and vertical slices next
+**Phase:** M1 complete; M2 & M3 specs (`VIS-102..103`, `DOM-031..039`, `CON-008`, `UC-003..010`, `REQ-017..052`, `NFR-004..006`, `DES-003..007`) plus M2 architecture (`ARC-001..002`), data contracts (`DAT-001..005`), and test plan (`TC-014..025`) complete → ready to define M2 GitHub issues & design assets
 
 ## Done (M1)
 
@@ -14,5 +14,5 @@
 
 ## Next
 
-1. M2 architecture & verification prep: promote M1 `ARC` items to `As-Built`, extend `ARC-002` for M2 shell/storage/pagination, and add M2 `TC-014+` cases in `docs/04-testing/test-plan.md`.
-2. Start `[VIS-102]` (M2) vertical slices (starting with workspace shell/favicon `#23`, local persistence, and `DAT-001` `v1 → v2` schema + `FORM_A_GEOMETRY`).
+1. Define `[VIS-102]` (M2) GitHub `Task` (wireframes for `DES-003`/`DES-004`) and vertical-slice `Story` issues tracing to `UC-003..007`, `REQ-017..042`, `DAT-001..005`, and `TC-014..025`.
+2. Start M2 implementation slices (domain core `v1 → v2` + Form A, local persistence, workspace shell/theme/favicon `#23`, multi-page pagination, advanced zones, templates & `.json` save/load).
