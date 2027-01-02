@@ -10,9 +10,9 @@
 - **Statement:** MUST deploy as a purely static client-side app compatible with free hosting (e.g., GitHub Pages); MUST NOT require paid backends, managed databases, or recurring cloud services.
 - **Rationale:** Free open-source project with zero budget and no server maintenance.
 
-## CON-003: ISO 216 A4 Paper Format Only
+## CON-003: ISO 216 A4 Paper Format for Letters
 - **Traces to:** `[VIS-003]` · **Category:** Standard
-- **Statement:** All letters, previews, and outputs MUST strictly use ISO 216 A4 portrait; other formats (US Letter, A5) MUST NOT be supported.
+- **Statement:** All letter sheets, letter previews, and letter outputs MUST strictly use ISO 216 A4 portrait; other letter formats (US Letter, A5) MUST NOT be supported. (Dedicated envelope formats in `[VIS-103]` are governed separately by DIN 678-1 / DIN 680.)
 - **Rationale:** DIN 5008 targets A4 portrait for German envelopes and printers.
 
 ## CON-004: DIN 5008:2020-03 Normative Baseline
@@ -34,3 +34,8 @@
 - **Traces to:** `[VIS-002]`, `[VIS-004]` · **Category:** Standard
 - **Statement:** UI labels, DIN 5008 *Leitwörter*, notifications, and `lang="de"` MUST be German (`de`); other UI languages MUST NOT be supported.
 - **Rationale:** Aligns with German DIN 5008 terminology and avoids unnecessary localization complexity.
+
+## CON-008: DIN 678-1 / DIN 680 Envelope Standard Baseline
+- **Traces to:** `[VIS-003]`, `[VIS-103]`, `[DOM-038]`, `[DOM-039]` · **Category:** Standard
+- **Statement:** Envelope (*Briefhülle*) formats, window placement, franking zones, and printable regions MUST conform to **DIN 678-1** (`DL`, `C6/5`, `C5`, `C4`) and **DIN 680** (address-window geometry per envelope format).
+- **Rationale:** Ensures printed envelopes and non-printing window overlays align physically with German postal sorting and A4 DIN 5008 folding geometry.

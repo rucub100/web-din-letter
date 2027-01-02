@@ -28,3 +28,13 @@
 - **Traces to:** `[VIS-003]`
 - **Scope:** Single-page DIN 5008 letter with one template, plain-text body (no rich text), live preview, and browser print / Save as PDF.
 - **Exit Criteria:** User opens the app, composes a single-page plain-text DIN 5008 letter with accurate live preview, and prints or saves it as PDF via browser print.
+
+## VIS-102: M2 — Structured Multi-Page Letter & Refactored Workspace
+- **Traces to:** `[VIS-003]`, `[VIS-101]`
+- **Scope:** Refactored desktop shell (slim left rail, collapsible/resizable sidebar, floating canvas dock, canvas-only zoom, light/dark UI theme, favicon), auto-persisted local browser state, multi-page flow & numbering, Form A/B switching with envelope hints, private vs. business letter mode (header templates & business footer), advanced domestic/international addresses (`Formular` vs. `Freitext`, autocomplete, smart return-address shortening), flexible `Informationsblock` (custom groups, DIN icons, permitted date & *Ort, Datum* formats), `Textfeld` `Formular` vs. `Freitext`, multiple signers, `Anlagen`/`Verteiler`/`PS`, visual overlays, command palette & keyboard shortcuts, local `.json` save/load, and built-in public letter templates.
+- **Exit Criteria:** User composes, saves/reloads, inspects with DIN overlays, and prints multi-page private or business Form A/B letters without layout errors or data loss on refresh.
+
+## VIS-103: M3 — Rich Authoring, Validated Data & DIN Ecosystem
+- **Traces to:** `[VIS-003]`, `[VIS-102]`
+- **Scope:** Rich-text body & subject formatting (sections, `Teilbetreff`, 2-column blocks, lists, free-standing lines, emphasis, footnotes, tables, embedded images, per-paragraph spacing), DIN 5008 special-character picker, validated special-data inserter (IBAN, currency, physical units, geo coordinates), offline abbreviation dictionary with inline micro-suggestions, dedicated *Briefhüllen* (envelope) mode, and searchable copy-ready DIN 5008 reference panel.
+- **Exit Criteria:** User authors complex DIN 5008 letters with rich structures and validated data, verifies or prints matching DIN 678/680 envelopes, and consults built-in DIN 5008 references entirely offline.

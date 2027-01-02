@@ -40,25 +40,29 @@ Static, zero-build, local-first web app for DIN 5008:2020-03 A4 letters (`AGPL-3
 | Need | File | IDs |
 | --- | --- | --- |
 | Checkpoint / current status | `docs/NOW.md` | — |
-| German DIN terms & code names | `docs/00-context/glossary.md` | `DOM-001..030` |
-| Hard constraints (units, A4, license, lang) | `docs/01-requirements/constraints.md` | `CON-001..007` |
-| User flows & exceptions | `docs/01-requirements/use-cases.md` | `UC-001..002` |
-| Normative rules & mm/pt geometry | `docs/01-requirements/functional.md` | `REQ-001..016` |
-| Compatibility, privacy, WCAG 2.1 AA | `docs/01-requirements/non-functional.md` | `NFR-001..003` |
-| Wireframe notes & M1 vs. deferred UI | `docs/02-design/index.md` | `DES-001..002` |
+| Vision, non-goals & milestones (M1–M3) | `docs/00-context/vision.md` | `VIS-001..004`, `VIS-101..103` |
+| German DIN terms & code names | `docs/00-context/glossary.md` | `DOM-001..039` |
+| Hard constraints (units, A4, DIN 678/680, license, lang) | `docs/01-requirements/constraints.md` | `CON-001..008` |
+| User flows & exceptions | `docs/01-requirements/use-cases.md` | `UC-001..010` |
+| Normative rules & mm/pt geometry (M1–M3) | `docs/01-requirements/functional.md` | `REQ-001..052` |
+| Compatibility, privacy, durability, perf, WCAG 2.1 AA | `docs/01-requirements/non-functional.md` | `NFR-001..006` |
+| Wireframes, shell, dock, themes & M1–M3 UI notes | `docs/02-design/index.md` | `DES-001..007` |
 | System blueprint & GitHub Pages infra | `docs/03-architecture/overview.md`, `infrastructure.md` | `ARC-001..002`, `ARC-101` |
-| Letter schema / Form B constants / fonts | `docs/03-architecture/contracts/{letter-model,form-b-geometry,font-catalog}.md` | `DAT-001..003` |
+| Letter schema, DIN geometry, fonts, workspace & presets | `docs/03-architecture/contracts/{letter-model,form-b-geometry,font-catalog,workspace-state,templates-and-presets}.md` | `DAT-001..005` |
 | Test cases & traceability targets | `docs/04-testing/test-plan.md` | `TC-001..013` |
 | Architecture decisions (read only if changing arch) | `docs/03-architecture/adr/001..004-*.md` | `ADR-001..004` |
 
 ### Quick `REQ` / `TC` Index
 
-- **Typography & defaults:** `REQ-001..003` (sizes/line-height), `REQ-014` (bundled fonts), `TC-001`
-- **Form B / A geometry & preview:** `REQ-004..006`, `REQ-015`, `TC-002`, `TC-008`
-- **Address field (`Anschrift`):** `REQ-007` (`Zusatz-/Vermerkzone`, `TC-003`), `REQ-008` (`Anschriftzone`, `TC-004`)
-- **Information block (`Info`):** `REQ-009`, `TC-005`
-- **Text area (`Text`) & capacity:** `REQ-010` (structure, `TC-006`), `REQ-012` (`y ≤ 277 mm`, `TC-007`), `REQ-013` (plain text)
-- **Viewport guard & a11y:** `REQ-011`, `NFR-003`, `TC-009`, `TC-012`
+- **Typography & defaults:** `REQ-001..003` (sizes/line-height), `REQ-014` (bundled fonts), `REQ-029` (M2 controls/alignment/spacing), `TC-001`
+- **Form B / A geometry, multi-page & preview:** `REQ-004..006`, `REQ-015`, `REQ-025..028` (Form A/B, Privat-/Geschäftsbrief, Folgeseiten, Seitennummerierung), `REQ-030` (Briefkopf/Fußzeile), `TC-002`, `TC-008`
+- **Workspace shell, canvas zoom, themes, overlays & shortcuts (M2):** `REQ-017..024`, `NFR-004..006`, `DES-003..005`, `DES-007`, `DAT-004`
+- **Address field (`Anschrift`):** `REQ-007` (`Zusatz-/Vermerkzone`, `TC-003`), `REQ-008` (`Anschriftzone`, `TC-004`), `REQ-031..033` (Formular/Freitext, smart shortening, Auslandsanschrift)
+- **Information block (`Info`):** `REQ-009` (`TC-005`), `REQ-034..035` (custom groups, DIN icons, date formats & Ort/Datum)
+- **Text area (`Text`), capacity & helpers:** `REQ-010` (`TC-006`), `REQ-012` (`y ≤ 277 mm`, `TC-007`), `REQ-013` (plain text), `REQ-036..040` (Formular/Freitext, multi-signer, Anlagen/Verteiler/PS, autocomplete, micro-helpers)
+- **Local files & public templates (M2):** `REQ-041..042`, `DAT-005`
+- **Rich text, special chars/data, envelopes & DIN reference (M3):** `REQ-043..052`, `CON-008`, `DES-006`
+- **Viewport guard & a11y:** `REQ-011`, `NFR-003`, `NFR-006`, `TC-009`, `TC-012`
 - **Print / Save-as-PDF & privacy:** `REQ-016`, `NFR-002`, `TC-010`, `TC-011`, `TC-013`
 
 ## Workflow Rules

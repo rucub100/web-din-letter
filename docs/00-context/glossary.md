@@ -78,7 +78,7 @@ Canonical German DIN 5008 headings with `Code` identifiers for contracts/code. N
 - **DE:** Hinweis auf oder Auflistung beigefügter Anlagen.
 
 ## DOM-016: Verteilvermerk
-- `distributionNote`
+- `distributionNote` · Aliases: Verteilervermerk
 - **EN:** Note listing additional copy recipients.
 - **DE:** Hinweis auf weitere Empfänger einer Briefkopie.
 
@@ -151,3 +151,48 @@ Canonical German DIN 5008 headings with `Code` identifiers for contracts/code. N
 - `fieldLabel` · Aliases: Leitwörter · Related: `[DOM-009]`, `[DOM-026]`, `[DOM-027]`, `[DOM-028]`, `[DOM-029]`
 - **EN:** Short German label before an info-block value, rendered with trailing `:` (e.g., *Ihr Zeichen:*, *Name:*, *Datum:*).
 - **DE:** Kurzes Stichwort vor einem Wert im Informationsblock mit abschließendem `:` (z. B. *Ihr Zeichen:*, *Name:*, *Datum:*).
+
+## DOM-031: Privatbrief
+- `privateLetter` · Related: `[DOM-001]`, `[DOM-032]`
+- **EN:** Personal formal letter by a private individual, typically omitting commercial footer disclosures and optionally using a compact date/place line.
+- **DE:** Formeller Brief einer Privatperson, üblicherweise ohne geschäftliche Fußzeilenangaben und optional mit kompakter Orts-/Datumszeile.
+
+## DOM-032: Geschäftsbrief
+- `businessLetter` · Related: `[DOM-001]`, `[DOM-004]`, `[DOM-009]`, `[DOM-017]`, `[DOM-024]`, `[DOM-031]`
+- **EN:** Commercial or organizational formal letter supporting letterhead, structured information block, representation prefixes, and statutory business footer disclosures.
+- **DE:** Geschäftlicher oder behördlicher Brief mit Briefkopf, strukturiertem Informationsblock, Unterschriftszusätzen und geschäftlichen Fußzeilenangaben.
+
+## DOM-033: Inlandsanschrift
+- `domesticAddress` · Related: `[DOM-008]`, `[DOM-034]`
+- **EN:** Recipient postal address within Germany structured per DIN 5008 and Deutsche Post conventions (addressee, optional district, street/PO Box with optional unit locator, postal code and city).
+- **DE:** Empfänger-Postanschrift innerhalb Deutschlands nach DIN 5008 und Vorgaben der Deutschen Post (Empfänger, optional Ortsteil, Straße/Postfach mit optionalem Wohnungs-/Gebäudezusatz, PLZ und Ort).
+
+## DOM-034: Auslandsanschrift
+- `internationalAddress` · Related: `[DOM-008]`, `[DOM-033]`
+- **EN:** Recipient postal address outside Germany following DIN 5008 and UPU conventions, ending with the destination locality and German uppercase destination country name without a country prefix before the postal code.
+- **DE:** Empfänger-Postanschrift ins Ausland nach DIN 5008 und UPU-Vorgaben, abschließend mit Bestimmungsort und Bestimmungsland in Großbuchstaben ohne Länderkennzeichen vor der Postleitzahl.
+
+## DOM-035: Folgeseite
+- `continuationPage` · Aliases: Fortsetzungsseite · Related: `[DOM-023]`, `[DOM-024]`, `[DOM-025]`
+- **EN:** Second or subsequent page of a multi-page letter carrying continued text area content, optional continuation header/footer, and page numbering (omitting address field, information block, and fold marks).
+- **DE:** Zweite oder weitere Seite eines mehrseitigen Briefes mit fortlaufendem Textfeld, optionaler Kopf-/Fußzeile und Seitennummerierung (ohne Anschriftfeld, Informationsblock und Falzmarken).
+
+## DOM-036: Freistehende Textzeile
+- `freestandingLine` · Aliases: Freistehende Zeile · Related: `[DOM-012]`, `[DOM-023]`
+- **EN:** Standalone single line in the letter body separated by blank lines before and after, typically without a trailing period.
+- **DE:** Alleinstehende einzelne Textzeile im Brieftext mit je einer Leerzeile davor und danach, üblicherweise ohne abschließenden Punkt.
+
+## DOM-037: Fußnote
+- `footnote` · Related: `[DOM-012]`, `[DOM-023]`, `[DOM-024]`, `[DOM-025]`
+- **EN:** Numbered supplemental note referenced via superscript in the letter body and placed at the bottom of the same page above page numbering and footer.
+- **DE:** Nummerierte ergänzende Anmerkung mit hochgestelltem Verweis im Brieftext am unteren Ende derselben Seite oberhalb von Seitennummerierung und Fußzeile.
+
+## DOM-038: Briefhülle
+- `envelope` · Aliases: Briefumschlag, Versandtasche · Related: `[DOM-005]`, `[DOM-007]`, `[DOM-039]`
+- **EN:** Standardized mailing envelope (windowed or non-windowed) matching folded or flat A4 letters for postal dispatch.
+- **DE:** Genormter Briefumschlag bzw. genormte Versandtasche (mit oder ohne Sichtfenster) für den Postversand gefalteter oder ungefalteter A4-Briefe.
+
+## DOM-039: Frankierzone
+- `frankingZone` · Related: `[DOM-038]`
+- **EN:** Reserved upper-right area on an envelope kept clear for postage stamps or franking marks.
+- **DE:** Reservierter Bereich oben rechts auf einer Briefhülle für Briefmarken oder Frankiervermerke.
